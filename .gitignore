@@ -7,4 +7,9 @@ backups
 .features-gen
 .e2e-state
 test-results
+poc/fixtures
+poc/tail.jsonl
+poc/*.sql
+poc/*.bin
+poc/out-*.webp
 playwright-report

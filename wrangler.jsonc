@@ -15,7 +15,7 @@
       "migrations_dir": "migrations"
     }
   ],
-  "kv_namespaces": [{ "binding": "PHOTOS", "id": "10516acd475047469f2ef05b0993fd86" }],
+  "kv_namespaces": [{ "binding": "PHOTOS", "id": "173954e273034a96a97498523b4c2b91" }],
   "images": { "binding": "IMAGES" },
   "triggers": { "crons": ["17 3 * * *"] },
   "vars": { "PUBLIC_ORIGIN": "https://karmicstones.co.uk" }

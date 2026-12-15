@@ -11,6 +11,7 @@ import stylistic from "@stylistic/eslint-plugin";
 import tseslint from "typescript-eslint";
 
 const eslintConfig = tseslint.config(
+  { ignores: ["poc/**"] },
   {
     ignores: ["dist", ".wrangler", ".features-gen", ".e2e-state", "worker-configuration.d.ts"],
     extends: [

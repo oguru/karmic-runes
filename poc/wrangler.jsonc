@@ -1,0 +1,16 @@
+{
+  "name": "karmic-runes-poc",
+  "main": "worker.ts",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "karmic-runes-poc",
+      "database_id": "REPLACE_WITH_SCRATCH_D1_ID",
+      "migrations_dir": "../migrations"
+    }
+  ],
+  "kv_namespaces": [{ "binding": "PHOTOS", "id": "REPLACE_WITH_SCRATCH_KV_ID" }],
+  "images": { "binding": "IMAGES" }
+}

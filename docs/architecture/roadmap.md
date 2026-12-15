@@ -19,7 +19,7 @@ The tracking document for the build. Each slice is sized for one working session
 
 ## Phase 0 — Accounts and proof of concept
 
-No production code. A throwaway Worker on `workers.dev` is deleted at the end. Record results by updating the doc each task names.
+No production code. A throwaway Worker on `workers.dev` is deleted at the end. Record results by updating the doc each task names. The steps for each task, and the scripts for POC-2 to POC-5, POC-7 and POC-12, are in [`poc/README.md`](../../poc/README.md). None of it blocks building: the app runs on the defaults in the [open decisions](#open-decisions).
 
 ### Slice 0.1 Accounts, domain and services
 
