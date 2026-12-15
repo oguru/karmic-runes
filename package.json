@@ -9,10 +9,15 @@
     "preview": "vite preview",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
-    "format": "prettier --write src worker vite.config.ts",
-    "format:check": "prettier --check src worker vite.config.ts",
+    "format": "prettier --write src worker e2e vite.config.ts playwright.config.ts",
+    "format:check": "prettier --check src worker e2e vite.config.ts playwright.config.ts",
     "tsc": "tsc -b",
     "cf-typegen": "wrangler types",
+    "db:migrate": "wrangler d1 migrations apply karmic-runes --local",
+    "db:seed": "node scripts/seed.mjs",
+    "e2e": "bddgen && playwright test",
+    "e2e:wip": "bddgen --tags @wip && playwright test",
+    "e2e:steps": "bddgen export",
     "check": "npm run lint && npm run format:check && npm run tsc && npm run build"
   },
   "overrides": {
@@ -26,12 +31,14 @@
     "hono": "^5.0.3",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "react-router": "^7.18.7"
+    "react-router": "^7.18.7",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@babel/core": "^7.29.19",
     "@cloudflare/vite-plugin": "^1.72.2",
     "@eslint/js": "^9.39.5",
+    "@playwright/test": "^1.66.0",
     "@rolldown/plugin-babel": "^0.3.2",
     "@stylistic/eslint-plugin": "^6.1.0",
     "@types/babel__core": "^7.20.5",
@@ -49,6 +56,7 @@
     "eslint-plugin-react-refresh": "^0.5.8",
     "eslint-plugin-simple-import-sort": "^14.0.0",
     "globals": "^17.15.0",
+    "playwright-bdd": "^9.2.1",
     "prettier": "^3.10.3",
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.76.0",

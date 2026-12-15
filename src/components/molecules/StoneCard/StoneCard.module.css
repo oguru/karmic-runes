@@ -1,0 +1,42 @@
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--size-2);
+  padding: var(--size-4);
+  border-radius: var(--radius-2);
+  background: var(--colour-paper-deep);
+  transition: transform 0.2s ease;
+}
+
+.card:hover {
+  transform: translateY(calc(var(--size-1) * -1));
+}
+
+.title {
+  margin: var(--size-2) 0 0;
+  font-size: var(--text-lg);
+}
+
+.link {
+  color: var(--colour-ink);
+  text-decoration: none;
+}
+
+.link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.tagline {
+  margin: 0;
+  color: var(--colour-ink-soft);
+}
+
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--size-2);
+  margin: 0;
+}

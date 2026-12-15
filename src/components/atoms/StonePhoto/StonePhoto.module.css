@@ -1,0 +1,32 @@
+.frame {
+  --frame-colour: var(--colour-ink);
+  overflow: hidden;
+  border: var(--size-1) solid var(--frame-colour);
+  border-radius: var(--radius-1);
+  background: var(--colour-paper-deep);
+}
+
+.niche {
+  border-radius: 50% 50% var(--radius-1) var(--radius-1) / 28% 28% var(--radius-1) var(--radius-1);
+}
+
+.rarity-uncommon {
+  --frame-colour: var(--colour-moss);
+}
+
+.rarity-rare {
+  --frame-colour: var(--colour-rare);
+}
+
+.rarity-epic {
+  --frame-colour: var(--colour-berry);
+}
+
+.rarity-legendary {
+  --frame-colour: var(--colour-lantern);
+}
+
+.image {
+  width: 100%;
+  object-fit: cover;
+}

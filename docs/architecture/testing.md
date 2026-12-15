@@ -37,8 +37,9 @@ The `.feature` files in `e2e/features/` are the specification. They are written 
 
 - Playwright with `playwright-bdd`, per the repo's rules. Projects: `chromium` and `mobile` (iPhone 14). A `tablet` project is not needed for a critical-only suite.
 - Scripts match what the repo skills expect: `e2e`, `e2e:wip`, `e2e:steps`.
-- They run against the production build served by the Cloudflare Vite plugin's preview (workerd with local D1, KV and the Images simulator), with state recreated per run from the migrations and a small SQL seed.
-- Admin scenarios seed a session row straight into local D1 and set the cookie. The app has no test-only login route.
+- They run against the production build served by the Cloudflare Vite plugin's preview (workerd with local D1, KV and the Images simulator) on port 4173, with state recreated per run from the migrations (`scripts/e2eServer.mjs`, state in the git-ignored `.e2e-state`). Playwright runs one worker, so scenarios never share the database at the same time.
+- Each scenario starts from an empty database. Its `Given` steps write the runes, traits and chapters they name straight into the local D1 file (`e2e/support/seeding/seeding.ts`), so every value a scenario asserts is visible in its text. The app has no test-only routes.
+- Admin scenarios seed a session row the same way and set the cookie. The app has no test-only login route.
 - Turnstile uses Cloudflare's documented dummy keys, so verification still calls Cloudflare and needs network access.
 - Fixtures: a small JPEG carrying EXIF GPS and XMP, and a text file named `.jpg`.
 

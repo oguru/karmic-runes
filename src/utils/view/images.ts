@@ -1,0 +1,8 @@
+import { THUMB_LONG_EDGE } from "@/constants/uploads";
+import { type PublicImage } from "@/models/stones/PublicImage";
+
+export const getImageUrl = (id: string, variant: "large" | "thumb") =>
+  variant === "large" ? `/images/${id}` : `/images/${id}/thumb`;
+
+export const getThumbWidth = ({ width, height }: PublicImage) =>
+  Math.round(width * Math.min(1, THUMB_LONG_EDGE / Math.max(width, height)));

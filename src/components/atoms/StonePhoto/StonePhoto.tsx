@@ -1,0 +1,35 @@
+import { type PublicImage } from "@/models/stones/PublicImage";
+import { classNames } from "@/utils/view/classNames";
+import { getImageUrl, getThumbWidth } from "@/utils/view/images";
+
+import styles from "./StonePhoto.module.css";
+
+type StonePhotoProps = {
+  image: PublicImage;
+  sizes: string;
+  shape?: "niche" | "plain";
+  rarity?: string | null;
+  priority?: boolean;
+};
+
+export const StonePhoto = ({
+  image,
+  sizes,
+  shape = "plain",
+  rarity = null,
+  priority = false
+}: StonePhotoProps) => (
+  <div className={classNames(styles.frame, styles[shape], rarity && styles[`rarity-${rarity}`])}>
+    <img
+      className={styles.image}
+      src={getImageUrl(image.id, "large")}
+      srcSet={`${getImageUrl(image.id, "thumb")} ${getThumbWidth(image)}w, ${getImageUrl(image.id, "large")} ${image.width}w`}
+      sizes={sizes}
+      width={image.width}
+      height={image.height}
+      alt={image.alt ?? ""}
+      loading={priority ? undefined : "lazy"}
+      fetchPriority={priority ? "high" : undefined}
+    />
+  </div>
+);

@@ -23,6 +23,10 @@
       "@/*": ["./src/*"]
     }
   },
-  "include": ["src", "e2e"],
-  "references": [{ "path": "./tsconfig.node.json" }, { "path": "./tsconfig.worker.json" }]
+  "include": ["src"],
+  "references": [
+    { "path": "./tsconfig.node.json" },
+    { "path": "./tsconfig.worker.json" },
+    { "path": "./tsconfig.e2e.json" }
+  ]
 }

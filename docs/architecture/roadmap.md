@@ -62,16 +62,16 @@ No production code. A throwaway Worker on `workers.dev` is deleted at the end. R
 
 ### Slice 1.2 Database and seed (no user-visible behaviour)
 
-- [ ] `migrations/0001_init.sql` from [data-model](data-model.md#schema), with `settings` seeded from the [defaults](abuse-and-moderation.md#defaults)
-- [ ] Dev seed: three sample runes with chapters and sample WebP portraits written to local KV
-- [ ] Public read queries in `worker/lib/`, with the whereabouts rule written once
+- [x] `migrations/0001_init.sql` from [data-model](data-model.md#schema), with `settings` seeded from the [defaults](abuse-and-moderation.md#defaults)
+- [x] Dev seed: three sample runes with chapters and sample WebP portraits written to local KV
+- [x] Public read queries in `worker/lib/`, with the whereabouts rule written once
 
 ### Slice 1.3 Public read API and pages (delivers **C1**)
 
-- [ ] Ask whether to run `create-specification` for C1; set up the minimal Playwright-BDD harness (two projects, per-run state, `e2e` and `e2e:wip`); replace the TurnKeeper content of `.agents/skills/create-specification/project-context.md` with Karmic Runes settings
-- [ ] Worker routes: `GET /api/stones`, `/api/stones/:id`, `/api/stones/:id/events`; `/images/:id` and `/thumb` with the view check, ETag and headers; HTML shell with boot JSON and Open Graph tags; canonical redirects, 404, archived handling, `sitemap.xml`, `robots.txt`
-- [ ] Pages: Home, Stone, About, NotFound, built from the [components](../design-brief.md#components)
-- [ ] Mobile-first responsive pass, focus order, image dimensions set to avoid layout shift
+- [x] Ask whether to run `create-specification` for C1; set up the minimal Playwright-BDD harness (two projects, per-run state, `e2e` and `e2e:wip`); replace the TurnKeeper content of `.agents/skills/create-specification/project-context.md` with Karmic Runes settings
+- [x] Worker routes: `GET /api/stones`, `/api/stones/:id`, `/api/stones/:id/events`; `/images/:id` and `/thumb` with the view check, ETag and headers; HTML shell with boot JSON and Open Graph tags; canonical redirects, 404, archived handling, `sitemap.xml`, `robots.txt`
+- [x] Pages: Home, Stone, About, NotFound, built from the [components](../design-brief.md#components)
+- [x] Mobile-first responsive pass, focus order, image dimensions set to avoid layout shift
 
 ### Slice 1.4 First deploy (no user-visible behaviour)
 

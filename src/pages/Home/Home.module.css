@@ -1,7 +1,65 @@
-.home {
+.empty {
   padding-block: var(--size-8);
 }
 
-.home h1 {
+.hero {
+  margin-block: var(--size-5);
+  padding: var(--size-7) var(--size-5);
+  border-radius: var(--radius-2);
+  background: linear-gradient(160deg, var(--colour-night), var(--colour-night-glow));
+  color: var(--colour-paper);
+}
+
+.hero h1 {
   font-size: var(--text-3xl);
+}
+
+.heroLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--size-3);
+  margin: var(--size-5) 0 0;
+}
+
+.heroLink {
+  padding: var(--size-3) var(--size-5);
+  border-radius: var(--radius-pill);
+  background: var(--colour-lantern);
+  color: var(--colour-night);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.heroLink:focus-visible {
+  outline-color: var(--colour-lantern);
+}
+
+.section {
+  margin-block: var(--size-7);
+}
+
+.steps {
+  display: grid;
+  gap: var(--size-3);
+  margin: 0;
+  padding-inline-start: var(--size-5);
+}
+
+.strip,
+.grid {
+  display: grid;
+  gap: var(--size-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.strip {
+  grid-auto-flow: column;
+  grid-auto-columns: min(80%, 18rem);
+  overflow-x: auto;
+}
+
+.grid {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
 }

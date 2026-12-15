@@ -173,7 +173,7 @@ Foreign keys have no `ON DELETE CASCADE` on purpose: deleting images means delet
 
 ### Whereabouts
 
-Derived on read from the latest approved chapter that affects whereabouts (by `occurred_at`, then `id`). It is computed once in `worker/lib/` and sent in API payloads, so the client never repeats the rule.
+Derived on read from the latest approved chapter that affects whereabouts (by `occurred_at`, then `id`). It is computed once in `worker/lib/whereabouts.ts` and sent as text in API payloads, so the client never repeats the rule. A chapter missing the place its row needs gives "Whereabouts unknown", and a `found` chapter without an outcome reads as `left_in_place`.
 
 | Latest chapter | Whereabouts |
 |----|----|

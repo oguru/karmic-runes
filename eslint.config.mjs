@@ -12,7 +12,7 @@ import tseslint from "typescript-eslint";
 
 const eslintConfig = tseslint.config(
   {
-    ignores: ["dist", ".wrangler", "worker-configuration.d.ts"],
+    ignores: ["dist", ".wrangler", ".features-gen", ".e2e-state", "worker-configuration.d.ts"],
     extends: [
       js.configs.recommended,
       react.configs.flat.recommended,

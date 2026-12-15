@@ -1,0 +1,5 @@
+.loadMore {
+  display: grid;
+  justify-items: center;
+  margin-top: var(--size-6);
+}

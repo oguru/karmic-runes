@@ -27,6 +27,7 @@ Tuned by eye and contrast-checked in Slice 1.1 (values unchanged); they are toke
 | `--colour-lantern` | `#e3a53b` | Highlights, focus on dark, legendary foil |
 | `--colour-moss` | `#2f6f62` | Links, success |
 | `--colour-berry` | `#a23b5c` | Primary call to action |
+| `--colour-rare` | `#5a54c8` | Rare rarity frame and badge (blue-violet, borders only) |
 
 Element accents: earth `#7a8f4a`, water `#3f84a8`, fire `#d2603a`, air `#8aa5c9`, aether `#8d5fd3`. Rarity is shown by the frame around a photograph: common (ink line), uncommon (moss), rare (blue-violet), epic (berry), legendary (animated lantern foil).
 

@@ -1,0 +1,29 @@
+import styles from "./About.module.css";
+
+export const About = () => (
+  <article className={styles.about}>
+    <h1>About Karmic Runes</h1>
+    <section aria-labelledby="what-heading">
+      <h2 id="what-heading">What this is</h2>
+      <p>
+        Karmic Runes are hand-painted stones, each with a number, a story and a journey. They are
+        released into the world for people to find, photograph and leave for the next person.
+      </p>
+    </section>
+    <section aria-labelledby="taking-part-heading">
+      <h2 id="taking-part-heading">Taking part</h2>
+      <p>
+        Found one? Scan its code, tell us where you found it and what you did with it. Please place
+        runes only where it is safe and allowed, and never in protected sites.
+      </p>
+    </section>
+    <section aria-labelledby="privacy-heading">
+      <h2 id="privacy-heading">Privacy</h2>
+      <p>
+        There are no accounts and no tracking cookies. When you report a find we keep your
+        photograph and your words, plus a scrambled network fingerprint for 30 days to stop abuse.
+        Photographs are public, so please avoid faces, number plates and house numbers.
+      </p>
+    </section>
+  </article>
+);

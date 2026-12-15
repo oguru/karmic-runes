@@ -23,5 +23,11 @@
       "@/*": ["./src/*"]
     }
   },
-  "include": ["worker", "worker-configuration.d.ts"]
+  "include": [
+    "worker",
+    "worker-configuration.d.ts",
+    "src/constants",
+    "src/models",
+    "src/utils/runes"
+  ]
 }

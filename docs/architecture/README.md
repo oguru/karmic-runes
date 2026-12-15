@@ -93,7 +93,6 @@ Target shape of `wrangler.jsonc`. The file exists from Slice 1.1 without the cro
   "compatibility_date": "2026-12-01",
   "workers_dev": true, // false at launch
   "assets": {
-    "not_found_handling": "single-page-application", // until Slice 1.3 adds real 404s
     "binding": "ASSETS",
     "run_worker_first": ["/*", "!/assets/*", "!/static/*"]
   },
@@ -137,15 +136,15 @@ Types, constants and pure helpers needed by both the app and the Worker live in 
 
 The repo already contains ESLint, Prettier and TypeScript configs (`eslint.config.mjs`, `.prettierrc`, `.prettierignore`, `tsconfig.json`, `tsconfig.node.json`), carried over from another project. They are used as supplied, apart from these changes made in Slice 1.1:
 
-- `tsconfig.json`: `vitest/globals` and `stories` are removed, the `@/` alias is kept, and it references the other two projects.
-- `tsconfig.worker.json` (new): the Worker uses the generated Workers types, which clash with the DOM types the app needs, so `worker/` has its own project without the DOM library. `tsconfig.node.json` covers `vite.config.ts`. Both are `composite` with declaration-only output under `node_modules/.tmp`, because `tsc -b` requires referenced projects to emit.
-- `eslint.config.mjs`: `ignores` gains `.wrangler` and the generated Workers types (BDD output joins in Slice 1.3), and the plugins it imports are installed (React, React Compiler, hooks, refresh, jsx-a11y, simple-import-sort, `@stylistic`, `typescript-eslint`, `eslint-config-prettier`, `globals`).
+- `tsconfig.json`: `vitest/globals` and `stories` are removed, the `@/` alias is kept, and it references the other projects.
+- `tsconfig.worker.json` (new): the Worker uses the generated Workers types, which clash with the DOM types the app needs, so `worker/` has its own project without the DOM library. It also includes the shared `src/models`, `src/constants` and `src/utils/runes` that the Worker imports. `tsconfig.node.json` covers `vite.config.ts`, and `tsconfig.e2e.json` covers `e2e/`, `playwright.config.ts` and the `src/models` and `src/constants` the scenarios import. All are `composite` with declaration-only output under `node_modules/.tmp`, because `tsc -b` requires referenced projects to emit.
+- `eslint.config.mjs`: `ignores` gains `.wrangler`, the generated Workers types, `.features-gen` (BDD output) and `.e2e-state`, and the plugins it imports are installed (React, React Compiler, hooks, refresh, jsx-a11y, simple-import-sort, `@stylistic`, `typescript-eslint`, `eslint-config-prettier`, `globals`).
 - Speed beats strictness: `strict` and the supplied rules are kept, and nothing has needed relaxing. If friction appears, the candidates are `noUnusedLocals`, `noUnusedParameters` and the `@stylistic` padding rules.
 - Version pins, to revisit as the ecosystem catches up: TypeScript `~6.0` (typescript-eslint does not support 7 yet), ESLint 9 (`eslint-plugin-react` is not ESLint 10 compatible), `@cloudflare/vite-plugin` 1.x (2.x replaces `wrangler.jsonc` with `cloudflare.config.ts`), and an `overrides` entry giving `eslint-plugin-react-hooks` `zod-validation-error` 4.x. `npm audit` reports a high-severity `zod` advisory inside the deprecated `eslint-plugin-react-compiler`; that is a lint-time dependency and never reaches the build.
 - The React Compiler runs through `@rolldown/plugin-babel` with `reactCompilerPreset`, because `@vitejs/plugin-react` 6 has no `babel` option.
 - Formatting is Prettier (width 100, double quotes, no trailing commas) plus ESLint `--fix`, applied on save. ESLint does not run Prettier, so `npm run format` formats and `npm run check` verifies. `.prettierignore` excludes `*.md` and `*.mdc`.
 - `no-console` allows only `warn` and `error`, which is what Worker logging uses. Logs never contain addresses, tokens or photograph data.
-- Scripts: `dev`, `build`, `preview`, `lint`, `lint:fix`, `format`, `format:check`, `tsc` (`tsc -b`), `cf-typegen` and `check` (lint, Prettier check, type-check, build). `e2e`, `e2e:wip` and `e2e:steps` arrive with Playwright in Slice 1.3, and `backup` in Slice 5.4.
+- Scripts: `dev`, `build`, `preview`, `lint`, `lint:fix`, `format`, `format:check`, `tsc` (`tsc -b`), `cf-typegen`, `db:migrate`, `db:seed` and `check` (lint, Prettier check, type-check, build). `e2e`, `e2e:wip` and `e2e:steps` (Playwright with `playwright-bdd`, see [testing](testing.md#running-the-scenarios)); `backup` arrives in Slice 5.4.
 
 ## Dependencies
 
@@ -153,6 +152,6 @@ Kept deliberately small. Versions are chosen at scaffold time; at planning Hono 
 
 | Runtime | Development |
 |----|----|
-| `react`, `react-dom`, `react-router`, `hono`, `@fontsource-variable/fraunces`, `@fontsource-variable/figtree`; later `zod`, `oauth4webapi`, `jose`, `uqr` (admin only) | `vite`, `@vitejs/plugin-react`, `@rolldown/plugin-babel` with `@babel/core` and `babel-plugin-react-compiler`, `@cloudflare/vite-plugin`, `wrangler`, `typescript`, `eslint` and its plugins, `prettier`; later `@playwright/test`, `playwright-bdd` |
+| `react`, `react-dom`, `react-router`, `hono`, `zod`, `@fontsource-variable/fraunces`, `@fontsource-variable/figtree`; later `oauth4webapi`, `jose`, `uqr` (admin only) | `vite`, `@vitejs/plugin-react`, `@rolldown/plugin-babel` with `@babel/core` and `babel-plugin-react-compiler`, `@cloudflare/vite-plugin`, `wrangler`, `typescript`, `eslint` and its plugins, `prettier`, `@playwright/test`, `playwright-bdd` |
 
 Deliberately absent: a UI kit, CSS framework, state library, ORM, Storybook, Vitest or React Testing Library, and `browser-image-compression`.

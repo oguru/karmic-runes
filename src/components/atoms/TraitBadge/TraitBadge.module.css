@@ -1,0 +1,47 @@
+.badge {
+  --badge-colour: var(--colour-ink-soft);
+  display: inline-block;
+  padding: 0 var(--size-3);
+  border: 2px solid var(--badge-colour);
+  border-radius: var(--radius-pill);
+  background: var(--colour-paper);
+  color: var(--colour-ink);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.element-earth {
+  --badge-colour: var(--colour-earth);
+}
+
+.element-water {
+  --badge-colour: var(--colour-water);
+}
+
+.element-fire {
+  --badge-colour: var(--colour-fire);
+}
+
+.element-air {
+  --badge-colour: var(--colour-air);
+}
+
+.element-aether {
+  --badge-colour: var(--colour-aether);
+}
+
+.rarity-uncommon {
+  --badge-colour: var(--colour-moss);
+}
+
+.rarity-rare {
+  --badge-colour: var(--colour-rare);
+}
+
+.rarity-epic {
+  --badge-colour: var(--colour-berry);
+}
+
+.rarity-legendary {
+  --badge-colour: var(--colour-lantern);
+}

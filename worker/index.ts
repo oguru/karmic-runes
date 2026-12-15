@@ -1,8 +1,17 @@
 import { Hono } from "hono";
 
-const app = new Hono<{ Bindings: Env }>();
+import { images } from "./routes/images";
+import { pages, renderNotFound } from "./routes/pages";
+import { publicApi } from "./routes/publicApi";
+import { seo } from "./routes/seo";
 
+const app = new Hono<{ Bindings: Env }>({ strict: false });
+
+app.route("/api", publicApi);
+app.route("/images", images);
+app.route("/", seo);
+app.route("/", pages);
 app.all("/api/*", (context) => context.json({ error: "not_found" }, 404));
-app.all("*", (context) => context.env.ASSETS.fetch(context.req.raw));
+app.notFound(renderNotFound);
 
 export default app;

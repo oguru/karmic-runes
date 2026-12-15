@@ -4,3 +4,7 @@ dist
 .dev.vars
 backups
 *.tsbuildinfo
+.features-gen
+.e2e-state
+test-results
+playwright-report

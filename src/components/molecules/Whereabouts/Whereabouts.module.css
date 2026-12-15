@@ -1,0 +1,17 @@
+.whereabouts {
+  margin: 0;
+  color: var(--colour-ink-soft);
+}
+
+.banner {
+  padding: var(--size-3) var(--size-4);
+  border-radius: var(--radius-1);
+  background: var(--colour-paper-deep);
+  color: var(--colour-ink);
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+}
+
+.compact {
+  font-size: var(--text-sm);
+}

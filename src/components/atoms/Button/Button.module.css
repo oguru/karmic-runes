@@ -1,0 +1,16 @@
+.button {
+  min-height: var(--size-7);
+  padding: var(--size-3) var(--size-5);
+  border: 2px solid var(--colour-ink-soft);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--colour-ink);
+  cursor: pointer;
+  font: inherit;
+  font-weight: 600;
+}
+
+.button:disabled {
+  cursor: progress;
+  opacity: 0.6;
+}
