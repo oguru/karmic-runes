@@ -1,23 +1,10 @@
 import { MAX_VARIANT_BYTES, TRANSFORMATIONS_PER_PHOTO } from "@/constants/uploads";
 
+import { countPendingFinds, sumStoredBytes } from "../usageCounts";
 import { FindRefusedError } from "./findRefusals";
 import { type FindSettings } from "./readSettings";
 
 const WORST_CASE_PHOTO_BYTES = MAX_VARIANT_BYTES * TRANSFORMATIONS_PER_PHOTO;
-
-const countPendingFinds = async (db: D1Database) =>
-  (
-    await db.prepare("SELECT COUNT(*) AS total FROM events WHERE status = 'pending'").first<{
-      total: number;
-    }>()
-  )?.total ?? 0;
-
-const sumStoredBytes = async (db: D1Database) =>
-  (
-    await db
-      .prepare("SELECT COALESCE(SUM(large_bytes + thumb_bytes), 0) AS total FROM images")
-      .first<{ total: number }>()
-  )?.total ?? 0;
 
 /**
  * Refuses a find while the unreviewed backlog is at its cap, or while storing one more photograph

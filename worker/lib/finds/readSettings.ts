@@ -1,6 +1,8 @@
+import { type ModerationMode } from "@/models/settings/ModerationMode";
+
 export type FindSettings = {
   submissions_enabled: number;
-  moderation_mode: "manual" | "auto";
+  moderation_mode: ModerationMode;
   limit_ip_hour: number;
   limit_ip_day: number;
   limit_stone_day: number;

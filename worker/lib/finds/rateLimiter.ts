@@ -2,6 +2,10 @@ import { SECONDS_PER_DAY, SECONDS_PER_HOUR } from "@/constants/time";
 
 export type LimitWindow = { start: number; end: number };
 
+export const FINDS_TODAY_BUCKET = "global:day";
+
+export const TRANSFORMATIONS_BUCKET = "transformations:month";
+
 export type Bucket = { bucket: string; window: LimitWindow; limit: number; cost?: number };
 
 const fixedWindow = (now: number, length: number): LimitWindow => {

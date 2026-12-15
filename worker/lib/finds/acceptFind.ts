@@ -15,7 +15,14 @@ import { assertRoomForFind } from "./assertRoomForFind";
 import { holdsLink, IDEMPOTENCY_KEY_PATTERN, parseFindInput } from "./findInput";
 import { type FindStatus, prepareFinaliseFind, reserveFind } from "./findRecords";
 import { FindRefusedError } from "./findRefusals";
-import { dayWindow, hourWindow, monthWindow, takeFromBucket } from "./rateLimiter";
+import {
+  dayWindow,
+  FINDS_TODAY_BUCKET,
+  hourWindow,
+  monthWindow,
+  takeFromBucket,
+  TRANSFORMATIONS_BUCKET
+} from "./rateLimiter";
 import { readNetwork } from "./readNetwork";
 import { type FindSettings, readSettings } from "./readSettings";
 import { takeLimits } from "./takeLimits";
@@ -64,7 +71,7 @@ const takeFindLimits = async (
       { bucket: `ip:${networkHash}:hour`, window: hourWindow(now), limit: settings.limit_ip_hour },
       { bucket: `ip:${networkHash}:day`, window: dayWindow(now), limit: settings.limit_ip_day },
       { bucket: `stone:${stoneId}:day`, window: dayWindow(now), limit: settings.limit_stone_day },
-      { bucket: "global:day", window: dayWindow(now), limit: settings.limit_global_day }
+      { bucket: FINDS_TODAY_BUCKET, window: dayWindow(now), limit: settings.limit_global_day }
     ],
     { refusal: "limit_reached", now }
   );
@@ -123,7 +130,7 @@ export const acceptFind = async (
 
   const imageId = await reserveImage(env.DB, { stoneId, eventId: reservation.id });
   const hasBudget = await takeFromBucket(env.DB, {
-    bucket: "transformations:month",
+    bucket: TRANSFORMATIONS_BUCKET,
     window: monthWindow(now),
     limit: settings.limit_transformations_month,
     cost: TRANSFORMATIONS_PER_PHOTO

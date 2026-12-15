@@ -1,6 +1,11 @@
 import { z } from "zod";
 
 import {
+  MAX_STORAGE_CAP_BYTES,
+  MAX_TRANSFORMATIONS_LIMIT,
+  MODERATION_MODES
+} from "@/constants/settings";
+import {
   CHAPTER_LIMITS,
   ELEMENTS,
   IMAGE_ALT_LIMIT,
@@ -64,3 +69,19 @@ export const imageAltSchema = z.object({ alt: optionalText(IMAGE_ALT_LIMIT) });
 export const imageOrderSchema = z.object({
   ids: z.array(z.string().regex(IMAGE_ID)).min(1).max(99)
 });
+
+const countLimit = (max = Number.MAX_SAFE_INTEGER) => z.int().min(0).max(max);
+
+export const settingsSchema = z.object({
+  submissionsEnabled: z.boolean(),
+  moderationMode: z.enum(MODERATION_MODES),
+  limitIpHour: countLimit(),
+  limitIpDay: countLimit(),
+  limitStoneDay: countLimit(),
+  limitGlobalDay: countLimit(),
+  limitPending: countLimit(),
+  limitTransformationsMonth: countLimit(MAX_TRANSFORMATIONS_LIMIT),
+  storageCapBytes: countLimit(MAX_STORAGE_CAP_BYTES)
+});
+
+export type SettingsUpdate = z.output<typeof settingsSchema>;

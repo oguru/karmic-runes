@@ -3,3 +3,5 @@ export const JOURNEY_HEADING = "Journey";
 export const PROPERTIES_HEADING = "Properties";
 export const QUEUE_HEADING = "Queue";
 export const REPORTS_HEADING = "Reports";
+export const SETTINGS_HEADING = "Settings";
+export const USAGE_HEADING = "Usage";

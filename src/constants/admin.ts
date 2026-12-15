@@ -1,12 +1,15 @@
 export const ADMIN_ROUTE_ID = "admin";
 export const ADMIN_PAGE_PATH = "/admin";
 export const ADMIN_QUEUE_PAGE_PATH = "/admin/queue";
+export const ADMIN_SETTINGS_PAGE_PATH = "/admin/settings";
 
 export const ADMIN_STONES_PATH = "/api/admin/stones";
 export const ADMIN_EVENTS_PATH = "/api/admin/events";
 export const ADMIN_IMAGES_PATH = "/api/admin/images";
 export const ADMIN_QUEUE_PATH = "/api/admin/queue";
 export const ADMIN_REPORTS_PATH = "/api/admin/reports";
+export const ADMIN_SETTINGS_PATH = "/api/admin/settings";
+export const ADMIN_USAGE_PATH = "/api/admin/usage";
 
 export const APPROVE_FIND_LABEL = "Approve";
 export const REJECT_FIND_LABEL = "Reject";

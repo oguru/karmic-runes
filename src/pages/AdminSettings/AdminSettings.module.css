@@ -1,0 +1,12 @@
+.form {
+  display: grid;
+  gap: var(--size-4);
+  margin-block-start: var(--size-6);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--size-3);
+}

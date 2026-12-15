@@ -60,7 +60,7 @@ Admin sign-in only: Worker <----> Google OpenID Connect
 | `/:id` | A rune (digits only; `/008` and `/8/` redirect to `/8`) |
 | `/:id/found` | The find form |
 | `/about` | About, privacy and terms |
-| `/admin`, `/admin/:id`, `/admin/queue` | Admin rune list, editor and finds to review, in their own layout |
+| `/admin`, `/admin/:id`, `/admin/queue`, `/admin/settings` | Admin rune list, editor, finds and reports to review, and settings with usage, in their own layout |
 | `/sitemap.xml`, `/robots.txt` | Generated; admin, API and auth paths disallowed |
 
 | Public API | Purpose |
@@ -81,7 +81,7 @@ Admin sign-in only: Worker <----> Google OpenID Connect
 | `queue`, `events/:id/approve`, `events/:id/reject` | Pending finds oldest first, paged by `before` (the last find already listed), and the decision on one: it and its photographs become approved or rejected together, and a find that is not pending is a 404 |
 | `events/:id/moderation`, `images/:id/reject` | Edit or clear a pending find's place, where it was moved to and comment, with an optional `moderation_note` (`PUT`); reject one pending photograph and leave the find as text (`POST`). Anything not pending is a 404 |
 | `reports`, `reports/:id/hide`, `reports/:id/dismiss` | Open reports newest first, paged by `before`, each with its chapter; hide rejects the chapter and its photographs and closes every open report on it, dismiss closes one. A report that is not open is a 404 |
-| `settings`, `usage` | Switches, limits and counters |
+| `settings`, `usage` | Read and replace (`PUT`, 204) the switches, moderation mode, limits and storage cap, validated against the maxima (storage cap 950,000,000 bytes, transformations 5,000); read the counters against them: storage used, finds today, transformations this month, pending finds, open reports |
 
 Auth routes: `GET /auth/google`, `GET /auth/google/callback`, `POST /auth/logout`, `POST /auth/logout-everywhere`. Without `GOOGLE_CLIENT_ID` and `AUTH_COOKIE_SECRET` they answer 503.
 

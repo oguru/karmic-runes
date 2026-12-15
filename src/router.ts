@@ -47,6 +47,17 @@ export const router = createBrowserRouter([
         }
       },
       {
+        path: "settings",
+        lazy: async () => {
+          const [{ AdminSettings }, { adminSettingsLoader }] = await Promise.all([
+            import("@/pages/AdminSettings/AdminSettings"),
+            import("@/pages/AdminSettings/adminSettingsLoader")
+          ]);
+
+          return { Component: AdminSettings, loader: adminSettingsLoader };
+        }
+      },
+      {
         path: ":id",
         lazy: async () => {
           const [{ AdminStone }, { adminStoneLoader }] = await Promise.all([

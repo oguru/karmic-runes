@@ -135,8 +135,8 @@ No production code. A throwaway Worker on `workers.dev` is deleted at the end. R
 
 ### Slice 4.3 Dashboard and settings (no automated tests)
 
-- [ ] Usage panel (storage against the cap with a warning at 80%, transformations this month, finds today, pending, open reports)
-- [ ] Settings form (switches, moderation mode, limits, storage cap up to 950 MB)
+- [x] Usage panel (storage against the cap with a warning at 80%, transformations this month, finds today, pending, open reports)
+- [x] Settings form (switches, moderation mode, limits, storage cap up to 950 MB)
 
 ## Phase 5 — Polish and launch
 
