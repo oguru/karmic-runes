@@ -29,6 +29,8 @@
     "src/constants",
     "src/models",
     "src/utils/crypto",
+    "src/utils/dates",
+    "src/utils/events",
     "src/utils/images",
     "src/utils/runes"
   ]

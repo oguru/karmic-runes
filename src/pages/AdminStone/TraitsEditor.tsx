@@ -1,0 +1,57 @@
+import { Button } from "@/components/atoms/Button/Button";
+import { TextField } from "@/components/atoms/TextField/TextField";
+import { Ledger, LedgerRow } from "@/components/molecules/Ledger/Ledger";
+import { CURSE_LABEL, STONE_LIMITS } from "@/constants/stones";
+import { type Trait } from "@/models/stones/Trait";
+
+import styles from "./AdminStone.module.css";
+
+type TraitsEditorProps = { traits: Trait[]; onChange: (traits: Trait[]) => void };
+
+export const TraitsEditor = ({ traits, onChange }: TraitsEditorProps) => {
+  const update = (index: number, patch: Partial<Trait>) =>
+    onChange(traits.map((trait, i) => (i === index ? { ...trait, ...patch } : trait)));
+
+  return (
+    <>
+      {traits.length > 0 && (
+        <Ledger>
+          {traits.map((trait, index) => (
+            <LedgerRow
+              key={index}
+              curse={trait.label === CURSE_LABEL}
+              label={
+                <TextField
+                  hideLabel
+                  label={`Trait ${index + 1} name`}
+                  value={trait.label}
+                  maxLength={STONE_LIMITS.traitLabel}
+                  onChange={(event) => update(index, { label: event.target.value })}
+                />
+              }
+            >
+              <div className={styles.traitValue}>
+                <TextField
+                  hideLabel
+                  label={`Trait ${index + 1} value`}
+                  value={trait.value}
+                  maxLength={STONE_LIMITS.traitValue}
+                  onChange={(event) => update(index, { value: event.target.value })}
+                />
+                <Button onClick={() => onChange(traits.filter((_, i) => i !== index))}>
+                  Remove trait {index + 1}
+                </Button>
+              </div>
+            </LedgerRow>
+          ))}
+        </Ledger>
+      )}
+      <Button
+        onClick={() => onChange([...traits, { label: "", value: "" }])}
+        disabled={traits.length >= STONE_LIMITS.traits}
+      >
+        Add a trait
+      </Button>
+    </>
+  );
+};

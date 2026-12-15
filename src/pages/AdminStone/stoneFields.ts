@@ -1,0 +1,13 @@
+import { type AdminStone } from "@/models/stones/AdminStone";
+import { type AdminStoneFields } from "@/models/stones/AdminStoneFields";
+
+export const toStoneFields = (stone: AdminStone): AdminStoneFields => ({
+  name: stone.name ?? "",
+  tagline: stone.tagline ?? "",
+  lore: stone.lore,
+  paintedOn: stone.paintedOn ?? "",
+  element: stone.element ?? "",
+  rarity: stone.rarity ?? "",
+  traits: stone.traits,
+  featured: stone.featured
+});

@@ -1,0 +1,40 @@
+.field {
+  display: grid;
+  gap: var(--size-1);
+  text-align: start;
+}
+
+.label {
+  font-weight: 600;
+}
+
+.hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.hint {
+  margin: 0;
+  font-size: var(--text-sm);
+  opacity: 0.85;
+}
+
+.control {
+  width: 100%;
+  min-height: var(--size-7);
+  padding: var(--size-2) var(--size-3);
+  border: 2px solid var(--colour-ink-soft);
+  border-radius: var(--radius-1);
+  background: var(--colour-paper);
+  color: var(--colour-ink);
+  font: inherit;
+}
+
+textarea.control {
+  min-height: var(--size-9);
+  resize: vertical;
+}

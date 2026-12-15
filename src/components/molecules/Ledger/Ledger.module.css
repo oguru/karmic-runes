@@ -1,0 +1,28 @@
+.ledger {
+  display: grid;
+  gap: var(--size-2);
+  margin: 0;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--size-1) var(--size-4);
+  padding: var(--size-3) var(--size-4);
+  border-radius: var(--radius-1);
+  background: var(--colour-paper-deep);
+}
+
+.row dt {
+  min-width: 8rem;
+  color: var(--colour-ink-soft);
+  font-weight: 600;
+}
+
+.row dd {
+  margin: 0;
+}
+
+.curse {
+  border: 2px solid var(--colour-berry);
+}

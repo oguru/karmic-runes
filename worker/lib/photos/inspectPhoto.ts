@@ -1,35 +1,26 @@
 import { MAX_IMAGE_BYTES, MAX_LONG_EDGE, MAX_PIXELS, MIN_SHORT_EDGE } from "@/constants/uploads";
+import {
+  detectPhotoFormat,
+  type PhotoFormat,
+  PNG_SIGNATURE
+} from "@/utils/images/detectPhotoFormat";
 import { readFourCc } from "@/utils/images/readFourCc";
 import { readWebpChunks } from "@/utils/images/webpChunks";
 
 import { bytesToStream } from "./bytesToStream";
 import { PhotoRefusedError } from "./photoErrors";
 
-type PhotoFormat = "image/jpeg" | "image/png" | "image/webp";
-
-const JPEG_SIGNATURE = [0xff, 0xd8, 0xff];
-const PNG_SIGNATURE = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
-const RIFF_SIGNATURE = [0x52, 0x49, 0x46, 0x46];
-const WEBP_SIGNATURE = [0x57, 0x45, 0x42, 0x50];
-const WEBP_FORMAT_OFFSET = 8;
 const WEBP_ANIMATION_FLAG = 0x02;
 const PNG_CHUNK_TYPE_OFFSET = 4;
 const PNG_CHUNK_HEADER_BYTES = 8;
 const PNG_CHUNK_FRAME_BYTES = 12;
 
-const startsWith = (bytes: Uint8Array, signature: number[], offset = 0) =>
-  signature.every((byte, index) => bytes[offset + index] === byte);
-
 const sniffFormat = (bytes: Uint8Array): PhotoFormat => {
-  if (startsWith(bytes, JPEG_SIGNATURE)) return "image/jpeg";
+  const format = detectPhotoFormat(bytes);
 
-  if (startsWith(bytes, PNG_SIGNATURE)) return "image/png";
+  if (!format) throw new PhotoRefusedError("unsupported_type");
 
-  if (startsWith(bytes, RIFF_SIGNATURE) && startsWith(bytes, WEBP_SIGNATURE, WEBP_FORMAT_OFFSET)) {
-    return "image/webp";
-  }
-
-  throw new PhotoRefusedError("unsupported_type");
+  return format;
 };
 
 const isAnimatedPng = (bytes: Uint8Array<ArrayBuffer>) => {

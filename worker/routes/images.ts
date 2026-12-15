@@ -2,20 +2,14 @@ import { type Context, Hono } from "hono";
 
 import { type ImageVariant } from "@/models/images/ImageVariant";
 
+import { IMAGE_HEADERS, IMAGE_ID } from "../lib/photos/imageResponse";
 import { getPhoto } from "../lib/photos/photoStorage";
 import { publicImageExists } from "../lib/publicQueries";
 
-const IMAGE_ID = /^[A-Za-z0-9_-]{22}$/;
 const IMAGE_CACHE_SECONDS = 3600;
 
-const BASE_HEADERS = {
-  "X-Content-Type-Options": "nosniff",
-  "Content-Security-Policy": "default-src 'none'; sandbox",
-  "Cross-Origin-Resource-Policy": "same-site"
-};
-
 const notFound = (context: Context) =>
-  context.json({ error: "not_found" }, 404, { ...BASE_HEADERS, "Cache-Control": "no-store" });
+  context.json({ error: "not_found" }, 404, { ...IMAGE_HEADERS, "Cache-Control": "no-store" });
 
 const matchesEtag = (ifNoneMatch: string | undefined, etag: string) =>
   ifNoneMatch?.split(",").some((candidate) => candidate.trim() === etag) ?? false;
@@ -29,7 +23,7 @@ const serveImage = async (context: Context<{ Bindings: Env }>, variant: ImageVar
 
   const etag = `"${id}-${variant}"`;
   const headers = {
-    ...BASE_HEADERS,
+    ...IMAGE_HEADERS,
     "Cache-Control": `public, max-age=${IMAGE_CACHE_SECONDS}`,
     ETag: etag
   };

@@ -17,8 +17,9 @@ type FinaliseImageInput = {
 };
 
 /**
- * Step one of writing a photograph: a `processing` row that nothing public can see. A photograph
- * belonging to a chapter is a `journey` image, otherwise a `portrait`.
+ * Step one of writing a photograph: a `processing` row that nothing public can see, placed after
+ * the owner's other photographs. A photograph belonging to a chapter is a `journey` image,
+ * otherwise a `portrait`.
  */
 export const reserveImage = async (
   db: D1Database,
@@ -28,8 +29,10 @@ export const reserveImage = async (
 
   await db
     .prepare(
-      `INSERT INTO images (id, stone_id, event_id, role, status, created_at)
-       VALUES (?, ?, ?, ?, 'processing', ?)`
+      `INSERT INTO images (id, stone_id, event_id, role, status, sort_order, created_at)
+       VALUES (?1, ?2, ?3, ?4, 'processing',
+         COALESCE((SELECT MAX(sort_order) + 1 FROM images WHERE stone_id = ?2 AND event_id IS ?3), 0),
+         ?5)`
     )
     .bind(id, stoneId, eventId, eventId === null ? "portrait" : "journey", nowInSeconds())
     .run();

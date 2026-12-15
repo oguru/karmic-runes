@@ -1,21 +1,12 @@
-import { data } from "react-router";
-
 import { ADMIN_SESSION_PATH, CSRF_HEADER } from "@/constants/auth";
 import { type AdminSession } from "@/models/api/AdminSession";
-
-const REFUSED_STATUSES = [401, 403];
+import { fetchJson } from "@/utils/api/fetchJson";
 
 /**
- * The signed-in admin's session, or null when there is none or it is no longer allowed.
+ * The signed-in admin's session. A visitor without one gets the refusal thrown, which the admin
+ * screens answer by going to sign in.
  */
-export const fetchAdminSession = async (): Promise<AdminSession | null> => {
-  const response = await fetch(ADMIN_SESSION_PATH);
-
-  if (REFUSED_STATUSES.includes(response.status)) return null;
-  if (!response.ok) throw data(null, { status: response.status });
-
-  return response.json();
-};
+export const fetchAdminSession = () => fetchJson<AdminSession>(ADMIN_SESSION_PATH);
 
 /**
  * Ends the session (or every session) on the server, then returns to the home page.

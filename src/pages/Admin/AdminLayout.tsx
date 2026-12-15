@@ -1,0 +1,35 @@
+import { Link, Outlet } from "react-router";
+
+import { Button } from "@/components/atoms/Button/Button";
+import { ADMIN_PAGE_PATH } from "@/constants/admin";
+import { SIGN_OUT_EVERYWHERE_PATH, SIGN_OUT_PATH } from "@/constants/auth";
+import { SITE_NAME } from "@/constants/site";
+import { useAdminSession } from "@/hooks/useAdminSession";
+import { signOut } from "@/utils/api/adminSession";
+
+import styles from "./AdminLayout.module.css";
+
+export const AdminLayout = () => {
+  const session = useAdminSession();
+
+  return (
+    <>
+      <header className={styles.header}>
+        <Link className={styles.wordmark} to={ADMIN_PAGE_PATH}>
+          {SITE_NAME} admin
+        </Link>
+        <nav className={styles.nav} aria-label="Admin">
+          <Link to={ADMIN_PAGE_PATH}>Runes</Link>
+          <Link to="/">Public site</Link>
+          <Button onClick={() => signOut(SIGN_OUT_PATH, session)}>Sign out</Button>
+          <Button onClick={() => signOut(SIGN_OUT_EVERYWHERE_PATH, session)}>
+            Sign out everywhere
+          </Button>
+        </nav>
+      </header>
+      <main className={styles.main}>
+        <Outlet />
+      </main>
+    </>
+  );
+};

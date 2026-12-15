@@ -10,7 +10,3 @@
 - source_spec: `_bmad-output/implementation-artifacts/spec-slice-2-1-image-pipeline.md`
   summary: `scripts/seed.mjs` builds the KV key `img:<id>:<variant>` itself instead of using `photoKey` in `worker/lib/photos/photoStorage.ts`, so a key-format change would leave `npm run db:seed` photographs unserved.
   evidence: The inline key already existed in `scripts/seed.mjs` before this slice. A plain Node script on Node 22.16 cannot import the Worker's TypeScript (type stripping is off by default there), and no scenario seeds photographs through that script.
-
-- source_spec: `_bmad-output/implementation-artifacts/spec-slice-2-2-admin-sign-in.md`
-  summary: The admin shell renders inside the public layout (public header and footer).
-  evidence: Slice 2.3 builds the admin screens; the design brief wants them utilitarian, so the layout is decided there.

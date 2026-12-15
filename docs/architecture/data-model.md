@@ -155,6 +155,7 @@ Foreign keys have no `ON DELETE CASCADE` on purpose: deleting images means delet
 ## Stones
 
 - `visibility`: `draft` (admin only), `published` (listed, accepts finds), `archived` ("retired": page stays readable, unlisted, no new finds).
+- Allowed changes: draft to published, published to draft (unpublish) or archived, archived to published. Only a draft can be deleted, which removes its chapters and photographs too. Publishing needs a name, an approved portrait and an approved `released` chapter with a place; the API refuses it otherwise and lists what is missing.
 - `element` and `rarity` are columns because they drive styling and later filtering. Allowed values are constants in `src/constants/stones.ts`; unknown values render unstyled.
 - Everything else flavourful is a trait: `traits` is an ordered JSON array of `{ "label": "Alignment", "value": "Chaotic Good" }` (at most 8, label up to 24 characters, value up to 80, rendered as plain text). Blessing, power and alignment live here.
 - **Cursed stones need no schema.** A curse and how to lift it are two traits plus a line of lore. If the idea sticks and needs filtering or a dedicated panel, promote it to columns by migration then.

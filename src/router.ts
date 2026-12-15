@@ -1,6 +1,7 @@
 import { createBrowserRouter } from "react-router";
 
 import { Layout } from "@/components/layout/Layout/Layout";
+import { ADMIN_PAGE_PATH, ADMIN_ROUTE_ID } from "@/constants/admin";
 import { About } from "@/pages/About/About";
 import { Home } from "@/pages/Home/Home";
 import { homeLoader } from "@/pages/Home/homeLoader";
@@ -11,6 +12,43 @@ import { stoneLoader } from "@/pages/Stone/stoneLoader";
 
 export const router = createBrowserRouter([
   {
+    id: ADMIN_ROUTE_ID,
+    path: ADMIN_PAGE_PATH,
+    lazy: async () => {
+      const [{ AdminLayout }, { AdminError }, { fetchAdminSession }] = await Promise.all([
+        import("@/pages/Admin/AdminLayout"),
+        import("@/pages/Admin/AdminError"),
+        import("@/utils/api/adminSession")
+      ]);
+
+      return { Component: AdminLayout, ErrorBoundary: AdminError, loader: fetchAdminSession };
+    },
+    children: [
+      {
+        index: true,
+        lazy: async () => {
+          const [{ AdminStones }, { adminStonesLoader }] = await Promise.all([
+            import("@/pages/AdminStones/AdminStones"),
+            import("@/pages/AdminStones/adminStonesLoader")
+          ]);
+
+          return { Component: AdminStones, loader: adminStonesLoader };
+        }
+      },
+      {
+        path: ":id",
+        lazy: async () => {
+          const [{ AdminStone }, { adminStoneLoader }] = await Promise.all([
+            import("@/pages/AdminStone/AdminStone"),
+            import("@/pages/AdminStone/adminStoneLoader")
+          ]);
+
+          return { Component: AdminStone, loader: adminStoneLoader };
+        }
+      }
+    ]
+  },
+  {
     Component: Layout,
     children: [
       {
@@ -18,17 +56,6 @@ export const router = createBrowserRouter([
         children: [
           { index: true, Component: Home, loader: homeLoader },
           { path: "about", Component: About },
-          {
-            path: "admin/*",
-            lazy: async () => {
-              const [{ Admin }, { fetchAdminSession }] = await Promise.all([
-                import("@/pages/Admin/Admin"),
-                import("@/utils/api/adminSession")
-              ]);
-
-              return { Component: Admin, loader: fetchAdminSession };
-            }
-          },
           { path: ":id", Component: Stone, loader: stoneLoader },
           { path: "*", Component: NotFound }
         ]

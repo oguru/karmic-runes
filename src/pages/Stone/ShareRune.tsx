@@ -1,6 +1,7 @@
 import { useState } from "react";
 
 import { Button } from "@/components/atoms/Button/Button";
+import { StoneSection } from "@/components/molecules/StoneSection/StoneSection";
 
 import styles from "./Stone.module.css";
 
@@ -27,8 +28,7 @@ export const ShareRune = ({ title }: ShareRuneProps) => {
     navigator.share({ title, url: window.location.href }).catch(() => undefined);
 
   return (
-    <section className={styles.section} aria-labelledby="share-heading">
-      <h2 id="share-heading">Share</h2>
+    <StoneSection headingId="share-heading" heading="Share">
       <p className={styles.actions}>
         <Button onClick={copyLink}>Copy link</Button>
         {canShare && <Button onClick={shareLink}>Share</Button>}
@@ -37,6 +37,6 @@ export const ShareRune = ({ title }: ShareRuneProps) => {
         {copyStatus === "copied" && "Link copied."}
         {copyStatus === "failed" && "Could not copy the link. Copy it from the address bar."}
       </p>
-    </section>
+    </StoneSection>
   );
 };

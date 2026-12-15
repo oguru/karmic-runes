@@ -1,3 +1,4 @@
+import { type ReactNode } from "react";
 import { Link } from "react-router";
 
 import { StonePhoto } from "@/components/atoms/StonePhoto/StonePhoto";
@@ -10,9 +11,21 @@ import styles from "./StoneCard.module.css";
 
 type StoneCardProps = {
   stone: PublicStoneSummary;
+  href?: string;
+  imageBasePath?: string;
+  footer?: ReactNode;
 };
 
-export const StoneCard = ({ stone }: StoneCardProps) => {
+/**
+ * A rune in a grid. The whole card links to `href` (the rune's public page unless told otherwise);
+ * anything in `footer` sits above that link so it can have controls of its own.
+ */
+export const StoneCard = ({
+  stone,
+  href = `/${stone.id}`,
+  imageBasePath,
+  footer
+}: StoneCardProps) => {
   const [portrait] = stone.portraits;
 
   return (
@@ -23,10 +36,11 @@ export const StoneCard = ({ stone }: StoneCardProps) => {
           sizes="(min-width: 48rem) 16rem, 70vw"
           shape="niche"
           rarity={stone.rarity}
+          basePath={imageBasePath}
         />
       )}
       <h3 className={styles.title}>
-        <Link className={styles.link} to={`/${stone.id}`}>
+        <Link className={styles.link} to={href}>
           {getStoneTitle(stone)}
         </Link>
       </h3>
@@ -36,6 +50,7 @@ export const StoneCard = ({ stone }: StoneCardProps) => {
         {stone.rarity && <TraitBadge type="rarity" value={stone.rarity} />}
       </p>
       <Whereabouts text={stone.whereabouts} compact />
+      {footer && <div className={styles.footer}>{footer}</div>}
     </article>
   );
 };

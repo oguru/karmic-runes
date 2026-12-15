@@ -26,6 +26,8 @@ Quality and size values are starting points tuned in POC-2 on real photographs.
 
 ## Client pipeline (UX only)
 
+Built as `processPhoto` (`src/utils/photos/`) and the `PhotoPicker` component, used by the admin screens now and the find form later. Step 7 (progress, idempotency key, Turnstile token) belongs to the find form.
+
 1. Two buttons: **Take a photo** (`capture="environment"`) and **Choose a photo**. `accept="image/jpeg,image/png,image/webp"`, explicitly restricted and omitting HEIC, which makes iOS convert HEIC to JPEG on selection (to confirm on device in POC-9).
 2. Sniff the first bytes, not `file.type`. A genuine HEIC that arrives anyway gets a friendly message; the server never accepts it.
 3. Decode with `createImageBitmap(file, { imageOrientation: "from-image" })`, falling back to an `<img>` decode. Orientation is applied, so rotated phone photos come out upright.
@@ -60,7 +62,7 @@ const variant = async (env: Env, bytes: Uint8Array, { edge, quality }: VariantSp
 
 Decoding and encoding happen in the Images service, so Worker CPU stays small (parse, sniff, scan, hash). POC-3 measures it against the 10 ms limit.
 
-In `worker/lib/photos/`, `readPhotoUpload` and `inspectPhoto` cover steps 1 to 4 and `transcodePhoto` covers steps 6 to 8, so step 5 can sit between the two calls. The admin portrait upload, `POST /api/admin/stones/:id/images`, is the first caller.
+In `worker/lib/photos/`, `readPhotoUpload` and `inspectPhoto` cover steps 1 to 4 and `transcodePhoto` covers steps 6 to 8, so step 5 can sit between the two calls. `storePhotoUpload` runs the whole pipeline for the admin routes `POST /api/admin/stones/:id/images` (portraits) and `POST /api/admin/events/:id/images` (at most six per chapter). Admin previews use `GET /api/admin/images/:id[/thumb]`, which also serves drafts and pending photographs.
 
 ### Refusals
 

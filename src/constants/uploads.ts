@@ -15,3 +15,12 @@ export const MAX_PIXELS = 6_000_000;
 export const MAX_REQUEST_BYTES = 3.25 * MEBIBYTE;
 export const MAX_IMAGE_BYTES = 3 * MEBIBYTE;
 export const MAX_VARIANT_BYTES = MEBIBYTE;
+
+export const PHOTO_FIELD = "photo";
+export const MAX_PHOTOS_PER_CHAPTER = 6;
+
+export const CLIENT_MAX_ORIGINAL_BYTES = 20 * MEBIBYTE;
+export const CLIENT_LONG_EDGE = 1600;
+export const CLIENT_JPEG_QUALITY = 0.85;
+export const CLIENT_RETRY_JPEG_QUALITY = 0.7;
+export const CLIENT_MAX_OUTPUT_BYTES = 2.5 * MEBIBYTE;

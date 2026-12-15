@@ -45,21 +45,13 @@
   padding-inline-start: var(--size-5);
 }
 
-.strip,
-.grid {
+.strip {
   display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: min(80%, 18rem);
   gap: var(--size-5);
   margin: 0;
   padding: 0;
   list-style: none;
-}
-
-.strip {
-  grid-auto-flow: column;
-  grid-auto-columns: min(80%, 18rem);
   overflow-x: auto;
-}
-
-.grid {
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
 }

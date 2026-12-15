@@ -2,19 +2,20 @@ import { useLoaderData } from "react-router";
 
 import { StonePhoto } from "@/components/atoms/StonePhoto/StonePhoto";
 import { TraitBadge } from "@/components/atoms/TraitBadge/TraitBadge";
+import { Ledger, LedgerRow } from "@/components/molecules/Ledger/Ledger";
+import { StoneSection } from "@/components/molecules/StoneSection/StoneSection";
 import { Whereabouts } from "@/components/molecules/Whereabouts/Whereabouts";
+import { StoneHeaderPanel } from "@/components/organisms/StoneHeaderPanel/StoneHeaderPanel";
+import { StoneJourney } from "@/components/organisms/StoneJourney/StoneJourney";
 import { PROPERTIES_HEADING } from "@/constants/pageHeadings";
-import { classNames } from "@/utils/view/classNames";
+import { CURSE_LABEL } from "@/constants/stones";
 import { formatDate } from "@/utils/view/dates";
 import { getStoneTitle } from "@/utils/view/stones";
 import { capitalise } from "@/utils/view/text";
 
 import { ShareRune } from "./ShareRune";
 import styles from "./Stone.module.css";
-import { StoneJourney } from "./StoneJourney";
 import { type StoneLoaderData } from "./stoneLoader";
-
-const CURSE_LABEL = "Curse";
 
 export const Stone = () => {
   const { stone, events } = useLoaderData<StoneLoaderData>();
@@ -27,14 +28,13 @@ export const Stone = () => {
 
   return (
     <article>
-      <header
-        className={classNames(styles.header, stone.element && styles[`glow-${stone.element}`])}
-      >
-        <p className={styles.seal}>No. {stone.id}</p>
-        <h1>{getStoneTitle(stone)}</h1>
-        {stone.tagline && <p className={styles.tagline}>{stone.tagline}</p>}
-        {portrait && (
-          <div className={styles.portrait}>
+      <StoneHeaderPanel
+        id={stone.id}
+        element={stone.element}
+        heading={<h1>{getStoneTitle(stone)}</h1>}
+        tagline={stone.tagline}
+        portrait={
+          portrait && (
             <StonePhoto
               image={portrait}
               sizes="(min-width: 48rem) 24rem, 80vw"
@@ -42,14 +42,17 @@ export const Stone = () => {
               rarity={stone.rarity}
               priority
             />
-          </div>
-        )}
-        <p className={styles.badges}>
-          {stone.element && <TraitBadge type="element" value={stone.element} />}
-          {stone.rarity && <TraitBadge type="rarity" value={stone.rarity} />}
-        </p>
+          )
+        }
+        badges={
+          <>
+            {stone.element && <TraitBadge type="element" value={stone.element} />}
+            {stone.rarity && <TraitBadge type="rarity" value={stone.rarity} />}
+          </>
+        }
+      >
         {stone.paintedOn && <p>Painted on {formatDate(new Date(stone.paintedOn))}</p>}
-      </header>
+      </StoneHeaderPanel>
       {stone.visibility === "archived" && (
         <p className={styles.retired}>
           This rune has retired. Its story stays here, but it no longer takes new finds.
@@ -57,32 +60,26 @@ export const Stone = () => {
       )}
       <Whereabouts text={stone.whereabouts} />
       {stone.lore && (
-        <section className={styles.section} aria-labelledby="story-heading">
-          <h2 id="story-heading">The story</h2>
+        <StoneSection headingId="story-heading" heading="The story">
           {stone.lore.split("\n\n").map((paragraph, index) => (
             <p key={index} className={styles.lore}>
               {paragraph}
             </p>
           ))}
-        </section>
+        </StoneSection>
       )}
       {properties.length > 0 && (
-        <section className={styles.section} aria-labelledby="properties-heading">
-          <h2 id="properties-heading">{PROPERTIES_HEADING}</h2>
-          <dl className={styles.ledger}>
+        <StoneSection headingId="properties-heading" heading={PROPERTIES_HEADING}>
+          <Ledger>
             {properties.map(({ label, value }, index) => (
-              <div
-                key={index}
-                className={classNames(styles.row, label === CURSE_LABEL && styles.curse)}
-              >
-                <dt>{label}</dt>
-                <dd>{value}</dd>
-              </div>
+              <LedgerRow key={index} label={label} curse={label === CURSE_LABEL}>
+                {value}
+              </LedgerRow>
             ))}
-          </dl>
-        </section>
+          </Ledger>
+        </StoneSection>
       )}
-      <StoneJourney key={stone.id} stoneId={stone.id} firstPage={events} />
+      <StoneJourney eventsPath={`/api/stones/${stone.id}/events`} firstPage={events} />
       <ShareRune title={getStoneTitle(stone)} />
     </article>
   );

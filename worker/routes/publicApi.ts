@@ -1,36 +1,17 @@
 import { Hono } from "hono";
-import { z } from "zod";
 
 import { parseRuneNumber } from "@/utils/runes/parseRuneNumber";
 
-import { encodeEventCursor, parseEventCursor } from "../lib/eventCursor";
-import { EVENTS_PAGE_SIZE, MAX_PAGE_SIZE, STONES_PAGE_SIZE, toApiPage } from "../lib/paging";
+import { INVALID_REQUEST, NOT_FOUND } from "../lib/apiErrors";
+import { encodeEventCursor } from "../lib/eventCursor";
+import { eventsQuery, stonesQuery } from "../lib/pageQueries";
+import { toApiPage } from "../lib/paging";
 import {
   getPublicStone,
   listPublicEvents,
   listPublishedStones,
   publicStoneExists
 } from "../lib/publicQueries";
-
-const NOT_FOUND = { error: "not_found" };
-const INVALID_REQUEST = { error: "invalid_request" };
-
-const limitSchema = (defaultLimit: number) =>
-  z.coerce.number().int().min(1).max(MAX_PAGE_SIZE).default(defaultLimit);
-
-const stonesQuery = z.object({
-  before: z.coerce.number().int().positive().optional(),
-  limit: limitSchema(STONES_PAGE_SIZE)
-});
-
-const eventsQuery = z.object({
-  before: z
-    .string()
-    .transform(parseEventCursor)
-    .pipe(z.object({ occurredAt: z.number(), id: z.number() }))
-    .optional(),
-  limit: limitSchema(EVENTS_PAGE_SIZE)
-});
 
 export const publicApi = new Hono<{ Bindings: Env }>();
 

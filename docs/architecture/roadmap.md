@@ -95,9 +95,9 @@ No production code. A throwaway Worker on `workers.dev` is deleted at the end. R
 
 ### Slice 2.3 Stone management (no automated tests)
 
-- [ ] Admin API and screens: list, create, edit (name, tagline, lore, painted date, element, rarity, traits editor, featured), publish, unpublish, archive, delete a draft
-- [ ] Portrait upload screen using the 2.1 endpoint, with alt text and ordering
-- [ ] Chapters: release chapter (place, optional photographs), notes, edit and remove; preview as the public sees it
+- [x] Admin API and screens: list, create, edit (name, tagline, lore, painted date, element, rarity, traits editor, featured), publish, unpublish, archive, delete a draft
+- [x] Portrait upload screen using the 2.1 endpoint, with alt text and ordering
+- [x] Chapters: release chapter (place, optional photographs), notes, edit and remove; preview as the public sees it
 
 ### Slice 2.4 QR codes and printing (no automated tests)
 
@@ -109,7 +109,7 @@ No production code. A throwaway Worker on `workers.dev` is deleted at the end. R
 
 ### Slice 3.1 Find form (no automated tests)
 
-- [ ] Lazy route `/:id/found`: photo picker (take or choose), client pipeline per [uploads](uploads.md#client-pipeline-ux-only), preview, progress, error and retry states
+- [ ] Lazy route `/:id/found`: photo picker (take or choose; the picker and client pipeline already exist from Slice 2.3), client pipeline per [uploads](uploads.md#client-pipeline-ux-only), preview, progress, error and retry states
 - [ ] Fields (place, outcome, where moved, comment), Turnstile and idempotency key
 - [ ] Confirmation screen with moderation expectations, privacy hint and etiquette copy
 

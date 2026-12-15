@@ -1,5 +1,6 @@
 import { LoadMore } from "@/components/molecules/LoadMore/LoadMore";
 import { StoneCard } from "@/components/molecules/StoneCard/StoneCard";
+import { StoneGrid } from "@/components/molecules/StoneGrid/StoneGrid";
 import { useLoadMore } from "@/hooks/useLoadMore";
 import { type ApiPage } from "@/models/api/ApiPage";
 import { type PublicStoneSummary } from "@/models/stones/PublicStoneSummary";
@@ -56,13 +57,13 @@ export const HomeRunes = ({ firstPage }: HomeRunesProps) => {
       )}
       <section className={styles.section} aria-labelledby="runes">
         <h2 id="runes">All runes</h2>
-        <ul className={styles.grid}>
+        <StoneGrid>
           {items.map((stone) => (
             <li key={stone.id}>
               <StoneCard stone={stone} />
             </li>
           ))}
-        </ul>
+        </StoneGrid>
         <LoadMore label="Show more" hasMore={hasMore} status={status} onLoadMore={loadMore} />
       </section>
     </>

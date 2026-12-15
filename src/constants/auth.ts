@@ -14,3 +14,5 @@ export const SIGN_IN_CALLBACK_PATH = "/auth/google/callback";
 export const SIGN_OUT_PATH = "/auth/logout";
 export const SIGN_OUT_EVERYWHERE_PATH = "/auth/logout-everywhere";
 export const ADMIN_SESSION_PATH = "/api/admin/session";
+
+export const REFUSED_STATUSES = [401, 403];

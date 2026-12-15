@@ -1,8 +1,7 @@
-import { MAX_REQUEST_BYTES } from "@/constants/uploads";
+import { MAX_REQUEST_BYTES, PHOTO_FIELD } from "@/constants/uploads";
 
 import { PhotoRefusedError } from "./photoErrors";
 
-const PHOTO_FIELD = "photo";
 const MULTIPART_TYPE = "multipart/form-data";
 
 /**

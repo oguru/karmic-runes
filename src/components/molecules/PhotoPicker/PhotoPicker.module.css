@@ -1,0 +1,25 @@
+.picker {
+  display: grid;
+  gap: var(--size-3);
+}
+
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--size-3);
+}
+
+.input {
+  display: none;
+}
+
+.preview {
+  display: grid;
+  gap: var(--size-3);
+}
+
+.image {
+  max-height: 20rem;
+  border-radius: var(--radius-1);
+  object-fit: contain;
+}

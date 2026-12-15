@@ -60,7 +60,7 @@ Admin sign-in only: Worker <----> Google OpenID Connect
 | `/:id` | A rune (digits only; `/008` and `/8/` redirect to `/8`) |
 | `/:id/found` | The find form |
 | `/about` | About, privacy and terms |
-| `/admin/*` | Admin shell |
+| `/admin`, `/admin/:id` | Admin rune list and editor, in their own layout |
 | `/sitemap.xml`, `/robots.txt` | Generated; admin, API and auth paths disallowed |
 
 | Public API | Purpose |
@@ -75,8 +75,10 @@ Admin sign-in only: Worker <----> Google OpenID Connect
 | Admin API (`/api/admin`, session and CSRF) | Purpose |
 |----|----|
 | `session` | Current session and CSRF token |
-| `stones`, `stones/:id/images`, `stones/:id/events` | Manage runes, portraits and chapters |
-| `queue`, `events/:id/approve`, `events/:id/reject`, `images/:id` | Moderate finds and preview private photographs |
+| `stones`, `stones/:id`, `stones/:id/visibility` | List, create (a draft), edit, change visibility and delete a draft |
+| `stones/:id/events`, `events/:id`, `stones/:id/images`, `events/:id/images` | Add, edit and remove release and note chapters; upload portraits and chapter photographs |
+| `images/:id`, `images/:id/thumb`, `images/order` | Preview any photograph, describe, reorder and remove them |
+| `queue`, `events/:id/approve`, `events/:id/reject` | Moderate finds |
 | `reports` | List and resolve reports |
 | `settings`, `usage` | Switches, limits and counters |
 

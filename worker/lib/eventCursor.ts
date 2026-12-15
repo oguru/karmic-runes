@@ -1,4 +1,4 @@
-import { type EventCursor } from "./publicQueries";
+import { type EventCursor } from "./stoneReads";
 
 const EVENT_CURSOR = /^(?<occurredAt>[0-9]{1,12})\.(?<id>[0-9]{1,12})$/;
 

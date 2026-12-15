@@ -1,0 +1,36 @@
+.manager {
+  display: grid;
+  gap: var(--size-4);
+}
+
+.list {
+  display: grid;
+  gap: var(--size-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: grid;
+  grid-template-columns: 8rem 1fr;
+  gap: var(--size-4);
+  align-items: start;
+}
+
+.details {
+  display: grid;
+  gap: var(--size-3);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--size-2);
+}
+
+@media (width < 32rem) {
+  .item {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1,0 +1,262 @@
+import { type EventOutcome } from "@/models/events/EventOutcome";
+import { type EventType } from "@/models/events/EventType";
+import { type PublicEvent } from "@/models/events/PublicEvent";
+import { type AdminStoneSummary } from "@/models/stones/AdminStoneSummary";
+import { type PublicImage } from "@/models/stones/PublicImage";
+import { type PublicStone } from "@/models/stones/PublicStone";
+import { type StoneVisibility } from "@/models/stones/StoneVisibility";
+
+import { type Page, toPage } from "./paging";
+import { parseTraits } from "./traits";
+import { describeWhereabouts, type WhereaboutsChapter } from "./whereabouts";
+
+export type EventCursor = { occurredAt: number; id: number };
+
+/**
+ * Where rows are read from. The public source is the views, so what is visible stays decided in
+ * one place; the admin source adds drafts and reads the approved chapters and photographs directly.
+ */
+export type RowSource = { stones: string; events: string; images: string; listed: string };
+
+export const PUBLIC_SOURCE: RowSource = {
+  stones: "public_stones",
+  events: "public_events",
+  images: "public_images",
+  listed: "s.visibility = 'published'"
+};
+
+export const ADMIN_SOURCE: RowSource = {
+  stones: "stones",
+  events:
+    "(SELECT id, stone_id, type, occurred_at, place, outcome, left_place, body FROM events WHERE status = 'approved')",
+  images:
+    "(SELECT id, stone_id, event_id, role, sort_order, alt, width, height FROM images WHERE status = 'approved')",
+  listed: "1 = 1"
+};
+
+type StoneSummaryRow = {
+  id: number;
+  name: string | null;
+  tagline: string | null;
+  element: string | null;
+  rarity: string | null;
+  featured: 0 | 1;
+  visibility: StoneVisibility;
+  whereabouts_type: WhereaboutsChapter["type"] | null;
+  whereabouts_outcome: WhereaboutsChapter["outcome"];
+  whereabouts_place: string | null;
+  whereabouts_left_place: string | null;
+};
+
+type StoneRow<Visibility extends StoneVisibility> = Omit<StoneSummaryRow, "visibility"> & {
+  visibility: Visibility;
+  lore: string;
+  painted_on: string | null;
+  traits: string;
+};
+
+type EventRow = {
+  id: number;
+  type: EventType;
+  occurred_at: number;
+  place: string | null;
+  outcome: EventOutcome | null;
+  left_place: string | null;
+  body: string | null;
+};
+
+type ImageRow = {
+  id: string;
+  stone_id: number;
+  event_id: number | null;
+  alt: string | null;
+  width: number;
+  height: number;
+};
+
+const NO_CURSOR_ID = Number.MAX_SAFE_INTEGER;
+
+const SUMMARY_COLUMNS = `s.id, s.name, s.tagline, s.element, s.rarity, s.featured, s.visibility,
+  w.type AS whereabouts_type, w.outcome AS whereabouts_outcome,
+  w.place AS whereabouts_place, w.left_place AS whereabouts_left_place`;
+
+/**
+ * The latest whereabouts chapter is picked from the source's chapters (so visibility stays decided
+ * there) and read back by primary key, which avoids materialising the whole view.
+ */
+const withWhereabouts = ({ stones, events }: RowSource) => `FROM ${stones} s
+  LEFT JOIN events w ON w.id = (
+    SELECT id FROM ${events}
+    WHERE stone_id = s.id AND type IN ('released', 'found', 'moved')
+    ORDER BY occurred_at DESC, id DESC LIMIT 1
+  )`;
+
+const placeholders = (count: number) => Array(count).fill("?").join(", ");
+
+const toPublicImage = ({ id, alt, width, height }: ImageRow): PublicImage => ({
+  id,
+  alt,
+  width,
+  height
+});
+
+const toWhereabouts = (row: StoneSummaryRow) =>
+  describeWhereabouts(
+    row.whereabouts_type && {
+      type: row.whereabouts_type,
+      outcome: row.whereabouts_outcome,
+      place: row.whereabouts_place,
+      leftPlace: row.whereabouts_left_place
+    }
+  );
+
+const toStoneSummary = (row: StoneSummaryRow, portraits: PublicImage[]): AdminStoneSummary => ({
+  id: row.id,
+  name: row.name,
+  tagline: row.tagline,
+  element: row.element,
+  rarity: row.rarity,
+  featured: row.featured === 1,
+  visibility: row.visibility,
+  whereabouts: toWhereabouts(row),
+  portraits
+});
+
+const IMAGE_OWNER_COLUMNS = { portrait: "stone_id", journey: "event_id" } as const;
+
+const listImages = async (
+  db: D1Database,
+  { images }: RowSource,
+  role: keyof typeof IMAGE_OWNER_COLUMNS,
+  ids: number[]
+): Promise<ImageRow[]> => {
+  if (ids.length === 0) return [];
+
+  const { results } = await db
+    .prepare(
+      `SELECT id, stone_id, event_id, alt, width, height FROM ${images}
+       WHERE role = ? AND ${IMAGE_OWNER_COLUMNS[role]} IN (${placeholders(ids.length)})
+       ORDER BY sort_order, id`
+    )
+    .bind(role, ...ids)
+    .all<ImageRow>();
+
+  return results;
+};
+
+const groupImages = (rows: ImageRow[], keyOf: (row: ImageRow) => number | null) => {
+  const groups = new Map<number | null, PublicImage[]>();
+
+  for (const row of rows) {
+    const key = keyOf(row);
+
+    groups.set(key, [...(groups.get(key) ?? []), toPublicImage(row)]);
+  }
+
+  return groups;
+};
+
+/**
+ * Listed runes, newest number first. `limit` stays at or below 99 because D1 allows 100 bound
+ * parameters per statement.
+ */
+export const listStones = async (
+  db: D1Database,
+  source: RowSource,
+  { before, limit }: { before: number | null; limit: number }
+): Promise<Page<AdminStoneSummary, number>> => {
+  const { results } = await db
+    .prepare(
+      `SELECT ${SUMMARY_COLUMNS} ${withWhereabouts(source)}
+       WHERE ${source.listed} AND s.id < ?
+       ORDER BY s.id DESC LIMIT ?`
+    )
+    .bind(before ?? NO_CURSOR_ID, limit + 1)
+    .all<StoneSummaryRow>();
+  const page = toPage(results, limit, (row) => row.id);
+  const portraitRows = await listImages(
+    db,
+    source,
+    "portrait",
+    page.items.map(({ id }) => id)
+  );
+  const portraits = groupImages(portraitRows, (row) => row.stone_id);
+
+  return {
+    items: page.items.map((row) => toStoneSummary(row, portraits.get(row.id) ?? [])),
+    next: page.next
+  };
+};
+
+/**
+ * One rune with its portraits, or `null` when the source does not show it.
+ */
+export const getStone = async <Visibility extends StoneVisibility>(
+  db: D1Database,
+  source: RowSource,
+  id: number
+): Promise<(Omit<PublicStone, "visibility"> & { visibility: Visibility }) | null> => {
+  const [stoneRow, portraitRows] = await Promise.all([
+    db
+      .prepare(
+        `SELECT ${SUMMARY_COLUMNS}, s.lore, s.painted_on, s.traits ${withWhereabouts(source)}
+         WHERE s.id = ?`
+      )
+      .bind(id)
+      .first<StoneRow<Visibility>>(),
+    listImages(db, source, "portrait", [id])
+  ]);
+
+  if (!stoneRow) return null;
+
+  return {
+    ...toStoneSummary(stoneRow, portraitRows.map(toPublicImage)),
+    lore: stoneRow.lore,
+    paintedOn: stoneRow.painted_on,
+    traits: parseTraits(stoneRow.traits),
+    visibility: stoneRow.visibility
+  };
+};
+
+/**
+ * Chapters of a rune, newest first, with their photographs. `limit` stays at or below 99 for the
+ * same reason as `listStones`.
+ */
+export const listEvents = async (
+  db: D1Database,
+  source: RowSource,
+  stoneId: number,
+  { before, limit }: { before: EventCursor | null; limit: number }
+): Promise<Page<PublicEvent, EventCursor>> => {
+  const cursor = before ?? { occurredAt: NO_CURSOR_ID, id: NO_CURSOR_ID };
+  const { results } = await db
+    .prepare(
+      `SELECT id, type, occurred_at, place, outcome, left_place, body FROM ${source.events}
+       WHERE stone_id = ? AND (occurred_at < ? OR (occurred_at = ? AND id < ?))
+       ORDER BY occurred_at DESC, id DESC LIMIT ?`
+    )
+    .bind(stoneId, cursor.occurredAt, cursor.occurredAt, cursor.id, limit + 1)
+    .all<EventRow>();
+  const page = toPage(results, limit, (row) => ({ occurredAt: row.occurred_at, id: row.id }));
+  const imageRows = await listImages(
+    db,
+    source,
+    "journey",
+    page.items.map(({ id }) => id)
+  );
+  const images = groupImages(imageRows, (row) => row.event_id);
+
+  return {
+    items: page.items.map((row) => ({
+      id: row.id,
+      type: row.type,
+      occurredAt: row.occurred_at,
+      place: row.place,
+      outcome: row.outcome,
+      leftPlace: row.left_place,
+      body: row.body,
+      images: images.get(row.id) ?? []
+    })),
+    next: page.next
+  };
+};

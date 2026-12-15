@@ -1,0 +1,35 @@
+.header,
+.main {
+  width: min(100% - var(--size-5) * 2, var(--width-content));
+  margin-inline: auto;
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--size-3);
+  padding-block: var(--size-4);
+}
+
+.wordmark {
+  color: var(--colour-ink);
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--size-3);
+}
+
+.main {
+  display: grid;
+  gap: var(--size-5);
+  padding-block: var(--size-6);
+}

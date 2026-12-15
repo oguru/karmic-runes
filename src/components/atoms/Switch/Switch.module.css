@@ -1,0 +1,13 @@
+.switch {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--size-3);
+  min-height: var(--size-7);
+  font-weight: 600;
+}
+
+.input {
+  width: var(--size-5);
+  height: var(--size-5);
+  accent-color: var(--colour-moss);
+}
