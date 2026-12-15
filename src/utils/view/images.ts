@@ -8,3 +8,6 @@ export const getImageUrl = (id: string, variant: ImageVariant, basePath = PUBLIC
 
 export const getThumbWidth = ({ width, height }: PublicImage) =>
   Math.round(width * Math.min(1, THUMB_LONG_EDGE / Math.max(width, height)));
+
+export const getImageSrcSet = (image: PublicImage, basePath = PUBLIC_IMAGES_PATH) =>
+  `${getImageUrl(image.id, "thumb", basePath)} ${getThumbWidth(image)}w, ${getImageUrl(image.id, "large", basePath)} ${image.width}w`;

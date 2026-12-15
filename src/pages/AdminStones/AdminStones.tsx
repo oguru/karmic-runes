@@ -8,6 +8,7 @@ import { ADMIN_IMAGES_PATH, ADMIN_PAGE_PATH, ADMIN_STONES_PATH } from "@/constan
 import { VISIBILITY_LABELS } from "@/constants/stones";
 import { useAdminAction } from "@/hooks/useAdminAction";
 import { useLoadMore } from "@/hooks/useLoadMore";
+import targets from "@/styles/targets.module.css";
 
 import { type adminStonesLoader } from "./adminStonesLoader";
 
@@ -50,7 +51,9 @@ export const AdminStones = () => {
                     {stone.featured && " · Featured"}
                   </p>
                   {stone.visibility !== "draft" && (
-                    <Link to={`/${stone.id}`}>View public page</Link>
+                    <Link className={targets.tapTarget} to={`/${stone.id}`}>
+                      View public page
+                    </Link>
                   )}
                 </>
               }

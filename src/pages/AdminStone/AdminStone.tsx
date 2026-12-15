@@ -12,7 +12,7 @@ import { PhotoManager } from "@/components/organisms/PhotoManager/PhotoManager";
 import { StoneHeaderPanel } from "@/components/organisms/StoneHeaderPanel/StoneHeaderPanel";
 import { ADMIN_IMAGES_PATH, ADMIN_STONES_PATH } from "@/constants/admin";
 import { PROPERTIES_HEADING } from "@/constants/pageHeadings";
-import { ELEMENTS, RARITIES, STONE_LIMITS } from "@/constants/stones";
+import { ELEMENTS, RARITIES, STONE_LIMITS, STONE_PORTRAIT_SIZES } from "@/constants/stones";
 import { type AdminStoneFields } from "@/models/stones/AdminStoneFields";
 import { capitalise } from "@/utils/view/text";
 
@@ -81,7 +81,7 @@ export const AdminStone = () => {
           portrait && (
             <StonePhoto
               image={portrait}
-              sizes="(min-width: 48rem) 24rem, 80vw"
+              sizes={STONE_PORTRAIT_SIZES}
               shape="niche"
               rarity={fields.rarity || null}
               basePath={ADMIN_IMAGES_PATH}

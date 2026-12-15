@@ -2,9 +2,12 @@ import { type Context } from "hono";
 
 import { BOOT_ELEMENT_ID } from "@/constants/boot";
 import { DEFAULT_SHARE_IMAGE_PATH, SITE_NAME } from "@/constants/site";
+import { STONE_PORTRAIT_SIZES } from "@/constants/stones";
 import { TURNSTILE_SITE_KEY_META } from "@/constants/turnstile";
 import { type BootData } from "@/models/api/BootData";
 import { type BootPayload } from "@/models/api/BootPayload";
+import { type PublicImage } from "@/models/stones/PublicImage";
+import { getImageSrcSet, getImageUrl } from "@/utils/view/images";
 
 import { escapeHtml } from "./escapeHtml";
 
@@ -13,7 +16,7 @@ export type ShellPage = {
   path: string;
   title: string;
   description: string;
-  imageId: string | null;
+  portrait?: PublicImage;
   data: BootData | null;
   noindex?: boolean;
 };
@@ -28,13 +31,15 @@ const metaTag = (attribute: "name" | "property", key: string, content: string) =
   `<meta ${attribute}="${key}" content="${escapeHtml(content)}">`;
 
 const metaTags = (
-  { status, path, title, description, imageId, noindex }: ShellPage,
+  { status, path, title, description, portrait, noindex }: ShellPage,
   origin: string
 ) => {
   if (status === 404 || noindex) return metaTag("name", "robots", "noindex");
 
   const url = path === "/" ? origin : `${origin}${path}`;
-  const imageUrl = imageId ? `${origin}/images/${imageId}` : `${origin}${DEFAULT_SHARE_IMAGE_PATH}`;
+  const imageUrl = portrait
+    ? `${origin}${getImageUrl(portrait.id, "large")}`
+    : `${origin}${DEFAULT_SHARE_IMAGE_PATH}`;
 
   return [
     metaTag("name", "description", description),
@@ -48,6 +53,12 @@ const metaTags = (
     metaTag("property", "og:image", imageUrl)
   ].join("");
 };
+
+/** Starts the portrait download while the HTML is parsed, matching the `srcset` and `sizes` of the rendered image. */
+const portraitPreloadTag = ({ status, noindex, portrait }: ShellPage) =>
+  status === 404 || noindex || !portrait
+    ? ""
+    : `<link rel="preload" as="image" fetchpriority="high" href="${escapeHtml(getImageUrl(portrait.id, "large"))}" imagesrcset="${escapeHtml(getImageSrcSet(portrait))}" imagesizes="${escapeHtml(STONE_PORTRAIT_SIZES)}">`;
 
 const siteKeyTag = (siteKey: string | undefined) =>
   siteKey ? metaTag("name", TURNSTILE_SITE_KEY_META, siteKey) : "";
@@ -69,7 +80,9 @@ export const renderShell = async (context: Context<{ Bindings: Env }>, page: She
     .on("head", {
       element: (element) =>
         void element.append(
-          metaTags(page, context.env.PUBLIC_ORIGIN) + siteKeyTag(context.env.TURNSTILE_SITE_KEY),
+          metaTags(page, context.env.PUBLIC_ORIGIN) +
+            portraitPreloadTag(page) +
+            siteKeyTag(context.env.TURNSTILE_SITE_KEY),
           { html: true }
         )
     })

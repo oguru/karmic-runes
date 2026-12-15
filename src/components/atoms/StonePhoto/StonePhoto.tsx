@@ -2,7 +2,7 @@ import { PUBLIC_IMAGES_PATH } from "@/constants/admin";
 import { useImageRetry } from "@/hooks/useImageRetry";
 import { type PublicImage } from "@/models/stones/PublicImage";
 import { classNames } from "@/utils/view/classNames";
-import { getImageUrl, getThumbWidth } from "@/utils/view/images";
+import { getImageSrcSet, getImageUrl } from "@/utils/view/images";
 
 import styles from "./StonePhoto.module.css";
 
@@ -32,7 +32,7 @@ export const StonePhoto = ({
         onError={retry}
         className={styles.image}
         src={getImageUrl(image.id, "large", basePath)}
-        srcSet={`${getImageUrl(image.id, "thumb", basePath)} ${getThumbWidth(image)}w, ${getImageUrl(image.id, "large", basePath)} ${image.width}w`}
+        srcSet={getImageSrcSet(image, basePath)}
         sizes={sizes}
         width={image.width}
         height={image.height}

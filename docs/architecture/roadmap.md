@@ -147,7 +147,8 @@ No production code. A throwaway Worker on `workers.dev` is deleted at the end. R
 
 ### Slice 5.2 Performance and accessibility
 
-- [ ] Meet the [budgets](../design-brief.md#performance-budget); Lighthouse on the stone page and form; keyboard and screen-reader pass; contrast and touch targets
+- [x] Meet the [budgets](../design-brief.md#performance-budget); Lighthouse on the stone page and form (local production build, brotli: performance 99 and 98, accessibility 100); keyboard pass; contrast and touch targets
+- [ ] Screen-reader pass by hand (VoiceOver on iPhone, TalkBack on Android) on the stone page and find form; re-run Lighthouse against production after the first deploy
 
 ### Slice 5.3 Security and compliance
 

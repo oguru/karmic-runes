@@ -22,7 +22,6 @@ export const renderNotFound = (context: PageContext) =>
     path: new URL(context.req.url).pathname,
     title: `Not found | ${SITE_NAME}`,
     description: "This page has wandered off.",
-    imageId: null,
     data: { type: "notFound" }
   });
 
@@ -42,7 +41,7 @@ const renderStone = async (context: PageContext, runeNumber: number) => {
     path: `/${stone.id}`,
     title,
     description: stone.tagline ?? stone.whereabouts,
-    imageId: stone.portraits[0]?.id ?? null,
+    portrait: stone.portraits[0],
     data: { type: "stone", stone, events: toApiPage(events, encodeEventCursor) }
   });
 };
@@ -57,7 +56,6 @@ const renderFind = async (context: PageContext, runeNumber: number) => {
     path: `/${stone.id}/found`,
     title: `Found ${stone.name ?? `Rune No. ${stone.id}`} | ${SITE_NAME}`,
     description: FIND_DESCRIPTION,
-    imageId: null,
     data: { type: "find", stone },
     noindex: true
   });
@@ -90,7 +88,6 @@ pages.get("/", async (context) => {
     path: "/",
     title: SITE_NAME,
     description: HOME_DESCRIPTION,
-    imageId: null,
     data: { type: "home", stones: toApiPage(stones, String) }
   });
 });
@@ -101,7 +98,6 @@ pages.get("/about", (context) =>
     path: "/about",
     title: `About | ${SITE_NAME}`,
     description: ABOUT_DESCRIPTION,
-    imageId: null,
     data: null
   })
 );
@@ -112,7 +108,6 @@ pages.get("/admin/*", (context) =>
     path: new URL(context.req.url).pathname,
     title: `Admin | ${SITE_NAME}`,
     description: ADMIN_DESCRIPTION,
-    imageId: null,
     data: null,
     noindex: true
   })

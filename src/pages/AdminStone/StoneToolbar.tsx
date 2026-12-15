@@ -13,6 +13,7 @@ import { useAdminAction } from "@/hooks/useAdminAction";
 import { type AdminStone } from "@/models/stones/AdminStone";
 import { type AdminStoneFields } from "@/models/stones/AdminStoneFields";
 import { type StoneVisibility } from "@/models/stones/StoneVisibility";
+import targets from "@/styles/targets.module.css";
 import { getStoneTitle } from "@/utils/view/stones";
 
 import styles from "./AdminStone.module.css";
@@ -67,7 +68,11 @@ export const StoneToolbar = ({ stone, fields, dirty }: StoneToolbarProps) => {
             Delete this draft
           </Button>
         )}
-        {stone.visibility !== "draft" && <Link to={`/${stone.id}`}>View public page</Link>}
+        {stone.visibility !== "draft" && (
+          <Link className={targets.tapTarget} to={`/${stone.id}`}>
+            View public page
+          </Link>
+        )}
       </div>
       {dirty && <p>Save your changes before changing whether the rune is shown.</p>}
       {stone.visibility !== "published" && missing.length > 0 && (

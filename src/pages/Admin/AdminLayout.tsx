@@ -10,7 +10,9 @@ import { SIGN_OUT_EVERYWHERE_PATH, SIGN_OUT_PATH } from "@/constants/auth";
 import { QUEUE_HEADING, SETTINGS_HEADING } from "@/constants/pageHeadings";
 import { SITE_NAME } from "@/constants/site";
 import { useAdminSession } from "@/hooks/useAdminSession";
+import targets from "@/styles/targets.module.css";
 import { signOut } from "@/utils/api/adminSession";
+import { classNames } from "@/utils/view/classNames";
 
 import styles from "./AdminLayout.module.css";
 
@@ -20,14 +22,22 @@ export const AdminLayout = () => {
   return (
     <>
       <header className={styles.header}>
-        <Link className={styles.wordmark} to={ADMIN_PAGE_PATH}>
+        <Link className={classNames(styles.wordmark, targets.tapTarget)} to={ADMIN_PAGE_PATH}>
           {SITE_NAME} admin
         </Link>
         <nav className={styles.nav} aria-label="Admin">
-          <Link to={ADMIN_PAGE_PATH}>Runes</Link>
-          <Link to={ADMIN_QUEUE_PAGE_PATH}>{QUEUE_HEADING}</Link>
-          <Link to={ADMIN_SETTINGS_PAGE_PATH}>{SETTINGS_HEADING}</Link>
-          <Link to="/">Public site</Link>
+          <Link className={targets.tapTarget} to={ADMIN_PAGE_PATH}>
+            Runes
+          </Link>
+          <Link className={targets.tapTarget} to={ADMIN_QUEUE_PAGE_PATH}>
+            {QUEUE_HEADING}
+          </Link>
+          <Link className={targets.tapTarget} to={ADMIN_SETTINGS_PAGE_PATH}>
+            {SETTINGS_HEADING}
+          </Link>
+          <Link className={targets.tapTarget} to="/">
+            Public site
+          </Link>
           <Button onClick={() => signOut(SIGN_OUT_PATH, session)}>Sign out</Button>
           <Button onClick={() => signOut(SIGN_OUT_EVERYWHERE_PATH, session)}>
             Sign out everywhere

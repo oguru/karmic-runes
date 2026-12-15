@@ -16,6 +16,8 @@ export const STONE_LIMITS = {
 
 export const CURSE_LABEL = "Curse";
 
+export const STONE_PORTRAIT_SIZES = "(min-width: 48rem) 24rem, 80vw";
+
 export const CHAPTER_LIMITS = { place: 120, body: 1000 };
 export const IMAGE_ALT_LIMIT = 200;
 

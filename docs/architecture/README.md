@@ -42,7 +42,7 @@ Admin sign-in only: Worker <----> Google OpenID Connect
 |----|----|
 | Hosting | One Worker with Static Assets on `karmicstones.co.uk`; free plans only |
 | Front end | React, Vite and TypeScript single-page app, React Router data router, CSS Modules and design tokens; no UI kit, state library or CSS framework |
-| First paint | The Worker inlines the page's data and Open Graph tags into the HTML, so a first visit needs no extra fetch |
+| First paint | The Worker inlines the page's data and Open Graph tags into the HTML, and a stone page also gets a preload hint for its portrait, so a first visit needs no extra fetch and the photograph downloads while the script loads |
 | API | Hono, Zod validation at every boundary, raw parameterised SQL |
 | Data | D1 for everything but photograph bytes; KV for photographs ([ADR-0003](../adr/0003-photographs-in-workers-kv.md)) |
 | Identifiers | Sequential rune numbers, never reused ([ADR-0001](../adr/0001-sequential-public-ids.md)) |

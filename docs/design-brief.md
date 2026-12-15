@@ -36,7 +36,7 @@ Element accents: earth `#7a8f4a`, water `#3f84a8`, fire `#d2603a`, air `#8aa5c9`
 - **Fraunces** (variable serif with optical sizing and a soft, quirky character) for headings and lore.
 - **Figtree** (clean, friendly sans) for forms, buttons and small text.
 - Both are open-licensed (SIL OFL); self-host Latin-subset `woff2`, `font-display: swap`, preload what is above the fold, at most 100 KB in total. If either disappoints, try Young Serif for display or Atkinson Hyperlegible for UI.
-- Slice 1.1 uses the Fontsource variable packages (Fraunces `opsz`, 66 KB Latin, plus Figtree, 20 KB, about 86 KB together). Fraunces' `SOFT` axis would give the softer shapes at display sizes (`@fontsource-variable/fraunces/soft.css`, 61 KB) but drops optical sizing; swapping is a one-line import. Preloading is left to Slice 5.2.
+- Slice 1.1 uses the Fontsource variable packages (Fraunces `opsz`, 66 KB Latin, plus Figtree, 20 KB, about 86 KB together). Fraunces' `SOFT` axis would give the softer shapes at display sizes (`@fontsource-variable/fraunces/soft.css`, 61 KB) but drops optical sizing; swapping is a one-line import. `index.html` preloads the two Latin files.
 - Fluid type steps as tokens; body at least 17 px on mobile because it is read outdoors.
 
 ### Shape, space and atmosphere
@@ -125,7 +125,7 @@ Each exists because it has at least two real uses; everything else is page-priva
 - One `h1` per page, landmarks, the journey as an ordered list, dates in `<time>`.
 - Every photograph has alt text: portraits written by the admin, finds generated ("Photo of {name} found at {place}"); decorative glyphs are `aria-hidden`.
 - Visible labels, inline errors linked with `aria-describedby`, focus moved to an error summary when a submit fails, native radio inputs.
-- Touch targets at least 44 px; works at 320 px width and 200% zoom. The lightbox traps focus, closes on Escape and returns focus.
+- Touch targets at least 44 px (`--size-tap`; standalone links use `src/styles/targets.module.css`, inline links in text and form controls inside a 48 px label are exempt); works at 320 px width and 200% zoom. The lightbox traps focus, closes on Escape and returns focus.
 
 ## Performance budget
 

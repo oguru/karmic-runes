@@ -8,7 +8,7 @@ import { Whereabouts } from "@/components/molecules/Whereabouts/Whereabouts";
 import { StoneHeaderPanel } from "@/components/organisms/StoneHeaderPanel/StoneHeaderPanel";
 import { StoneJourney } from "@/components/organisms/StoneJourney/StoneJourney";
 import { PROPERTIES_HEADING } from "@/constants/pageHeadings";
-import { CURSE_LABEL } from "@/constants/stones";
+import { CURSE_LABEL, STONE_PORTRAIT_SIZES } from "@/constants/stones";
 import { formatDate } from "@/utils/view/dates";
 import { getStoneTitle } from "@/utils/view/stones";
 import { capitalise } from "@/utils/view/text";
@@ -39,7 +39,7 @@ export const Stone = () => {
           portrait && (
             <StonePhoto
               image={portrait}
-              sizes="(min-width: 48rem) 24rem, 80vw"
+              sizes={STONE_PORTRAIT_SIZES}
               shape="niche"
               rarity={stone.rarity}
               priority

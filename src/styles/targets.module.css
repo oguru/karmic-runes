@@ -1,0 +1,6 @@
+.tapTarget {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--size-tap);
+  min-inline-size: var(--size-tap);
+}
