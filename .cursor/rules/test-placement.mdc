@@ -1,0 +1,15 @@
+---
+description: Test only critical functionality, with e2e scenarios; no unit tests
+alwaysApply: true
+---
+
+# Test Placement
+
+- Test **critical functionality only** (security, privacy, abuse limits, data loss, the core journey), as listed in `docs/architecture/testing.md`. Do not aim for coverage and do not test everything: anything that is not critical gets no automated test.
+- Critical behaviour a user can see or do is specified and tested as a Gherkin scenario in `e2e/features/`. Before writing any test, search `e2e/features/` for a scenario that already covers it and do not duplicate it.
+- If a critical behaviour has no scenario, do not write one yourself (scenarios are only written through the `create-specification` skill, at the user's request): stop and ask whether to run the `create-specification` skill using the AskQuestion tool.
+- **No unit or component tests** (no Vitest, no React Testing Library). If a critical rule truly cannot be reached by an e2e scenario, ask via AskQuestion before adding a unit test.
+- Each rule is proven once, in one scenario (`docs/architecture/testing.md#test-each-rule-once`).
+- Behaviour that depends on a touch screen is still a scenario: worded `using touch`, tagged `@touch`, and run on the `mobile` project only (`docs/architecture/testing.md#touch-behaviour`). A narrow viewport is not touch.
+- Bug fix: add a reproducing scenario only if the bug is on a critical path; otherwise add no test.
+- Detail: `.agents/skills/create-specification/SKILL.md`, `docs/architecture/testing.md#e2e-and-vertical-slices`.

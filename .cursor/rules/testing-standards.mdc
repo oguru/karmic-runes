@@ -1,0 +1,21 @@
+---
+description: Testing conventions: critical-only, e2e-first
+globs: "{e2e/**,**/*.test.{ts,tsx}}"
+alwaysApply: false
+---
+
+# Testing Standards
+
+## Coverage
+
+- Test critical functionality only, with e2e scenarios (`test-placement.mdc`, `docs/architecture/testing.md`). Coverage is not a goal and not everything needs a test.
+- Do not add unit or component tests (no Vitest, no React Testing Library). If one seems necessary, stop and ask via AskQuestion.
+- After a code change, check only whether a **critical** scenario needs adding or updating. Do not look for other tests to write.
+- A bug on a critical path gets a reproducing scenario. Other bugs get no test.
+
+## Test Names and Fixtures
+
+- A test name says what the behaviour is in terms a reader gets without opening the code ("a find stays hidden until approved"), not how the code does it ("sets status to pending").
+- Build fixtures from states the app can be in: one a user reaches through its features, or one that loaded data holds.
+- Do not test a state the app's own rules rule out: the test pins behaviour nobody can trigger and misleads a reader about the rules.
+- Seeding helpers take a named options object, and any value a scenario asserts on is stated in the scenario itself, not hidden in a helper default.

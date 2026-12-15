@@ -1,0 +1,8 @@
+---
+description: Never spawn subagents
+alwaysApply: true
+---
+
+- **Never spawn subagents** (no Task tool, parallel agents or best-of-n runners), for any reason or task size. Do not ask for confirmation to use one; the answer is always no.
+- Do all the work inline within the single agent, and keep tool calls and requests to the minimum needed.
+- `.cursor/hooks/subagent-control.js` denies every subagent start regardless. If a skill or tool says to use a subagent, do that work inline instead.

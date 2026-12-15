@@ -1,0 +1,15 @@
+---
+description: Terminal and shell command conventions
+alwaysApply: true
+---
+
+# Shell Commands
+
+- Avoid `Start-Sleep -Seconds [number]` unless absolutely necessary.
+ First check external process progress directly (terminal output, or `AwaitShell` where available). If that isn't possible, use a **small delay (e.g. 5 seconds)** instead.
+
+## Playwright (e2e)
+
+- The agent sandbox redirects tool caches into `%TEMP%\cursor-sandbox-cache\<hash>\`, including Playwright's browsers folder, which is empty. Every test then fails at once with `Executable doesn't exist at ...cursor-sandbox-cache...\playwright\...`. Begin any command that runs Playwright (`npx playwright test`, `npm run e2e`) with `$env:PLAYWRIGHT_BROWSERS_PATH = "$env:LOCALAPPDATA\ms-playwright"`, including inside background scripts.
+- Never run the full suite or `--repeat-each` stress runs unprompted. Run the one scenario or feature you need (`-g "<title>"`, `--project=mobile`). A long run goes in the background, at Below Normal priority (`[System.Diagnostics.Process]::GetCurrentProcess().PriorityClass = 'BelowNormal'`), with a watchdog that kills it after a few minutes.
+- A background shell outlives the chat: when you stop waiting on one, stop the process tree too (`taskkill /PID <pid> /T /F`) and check nothing is left running.

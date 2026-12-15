@@ -1,0 +1,100 @@
+# Photo uploads and serving
+
+Client-side processing is **UX only**. The Worker treats every upload as hostile and never publishes bytes it has not re-encoded and verified. No original is stored ([ADR-0002](../adr/0002-no-originals-retained.md)). Keep your own originals of portraits; the site keeps only the processed WebP.
+
+## Limits
+
+The single source for upload constants (`src/constants/uploads.ts`).
+
+| Constant | Value | Why |
+|----|----|----|
+| Photos per find | 1 | Keeps storage and moderation small |
+| Photos per admin chapter | 6 | Admin convenience |
+| Client: largest original accepted | 20 MB | Phone photos are 2 to 12 MB; stops absurd files before decoding |
+| Client: output long edge | 1,600 px, never upscaled | Enough for a 2x hero and a lightbox |
+| Client: output | JPEG, quality 0.85 | `canvas.toBlob` JPEG is universal; typically 250 to 600 KB |
+| Shorter edge, minimum | 480 px (client and server) | Rejects icons and tracking pixels |
+| Server: long edge, maximum | 2,400 px | Headroom over the client's 1,600 |
+| Server: pixel count, maximum | 6,000,000 | Bounds decode memory and time |
+| Server: request body, maximum | 3.25 MiB, image part 3 MiB | Enforced while streaming, not only from `Content-Length` |
+| Server: accepted input | JPEG, PNG, WebP (magic bytes) | Three decoders to trust, not ten |
+| Stored large variant | Long edge 1,600 px, WebP quality 80 | Target 150 to 400 KB |
+| Stored thumbnail | Long edge 640 px, WebP quality 75 | Target 20 to 60 KB |
+| Stored output, maximum | 1 MiB per variant | Anything larger signals a fault |
+
+Quality and size values are starting points tuned in POC-2 on real photographs.
+
+## Client pipeline (UX only)
+
+1. Two buttons: **Take a photo** (`capture="environment"`) and **Choose a photo**. `accept="image/jpeg,image/png,image/webp"`, explicitly restricted and omitting HEIC, which makes iOS convert HEIC to JPEG on selection (to confirm on device in POC-9).
+2. Sniff the first bytes, not `file.type`. A genuine HEIC that arrives anyway gets a friendly message; the server never accepts it.
+3. Decode with `createImageBitmap(file, { imageOrientation: "from-image" })`, falling back to an `<img>` decode. Orientation is applied, so rotated phone photos come out upright.
+4. Reject below 480 px or above 20 MB with a plain-English message and a "choose another" action.
+5. Draw to a canvas at the output edge and `toBlob("image/jpeg", 0.85)`. Re-encoding strips EXIF, including GPS, before anything leaves the phone. If the blob exceeds 2.5 MiB, re-encode once at quality 0.7.
+6. Show the processed preview before sending. Crop and rotate controls are a backlog item.
+7. Send with `XMLHttpRequest` for upload progress, with an `Idempotency-Key` (a fresh UUID per attempt) and the Turnstile token in headers. On a network failure the same key is retried; after a server error a new key is used.
+8. Plain Canvas is used instead of `browser-image-compression`: that package was last published in March 2023 and loads its worker from a CDN, which our CSP forbids.
+
+## Server pipeline (the security boundary)
+
+Gate order and failure responses are in [abuse-and-moderation](abuse-and-moderation.md#submission-gates). After the gates pass:
+
+1. **Stream the body** with a hard cap (3 MiB for the image). Over the cap stops reading and returns 413.
+2. **Sniff magic bytes** for JPEG (`FF D8 FF`), PNG (`89 50 4E 47 0D 0A 1A 0A`) and WebP (`RIFF....WEBP`). Anything else, including SVG, GIF, HEIC, TIFF and AVIF, is 415.
+3. **Reject animation** before decoding: WebP `ANIM`/`ANMF` chunks or the animation flag, PNG `acTL`.
+4. **`IMAGES.info()`** (free) must report an allowed format, size within the limits and a matching `fileSize`.
+5. **Reserve budget** in D1 for two transformations ([limiter](abuse-and-moderation.md#rate-limit-primitive)) before transforming.
+6. **Transform twice** from the original bytes: large and thumbnail, `fit: "scale-down"`, `.output({ format: "image/webp", quality, anim: false })`. The service applies orientation and colour information before filtering metadata.
+7. **Sanitise and verify** each output (below). A failure rejects the whole upload; nothing falls back to the original.
+8. **Hash** the large variant (SHA-256 via Web Crypto).
+9. **Write and finalise** as in [data-model](data-model.md#d1-and-kv-together).
+
+```ts
+const variant = async (env: Env, bytes: Uint8Array, { edge, quality }: VariantSpec) => {
+  const result = await env.IMAGES.input(streamOf(bytes))
+    .transform({ width: edge, height: edge, fit: "scale-down" })
+    .output({ format: "image/webp", quality, anim: false });
+  return sanitiseWebp(new Uint8Array(await result.response().arrayBuffer()));
+};
+```
+
+Decoding and encoding happen in the Images service, so Worker CPU stays small (parse, sniff, scan, hash). POC-3 measures it against the 10 ms limit.
+
+### WebP sanitiser
+
+The binding cannot be told to drop metadata, and may return the source unchanged, so the Worker rewrites the RIFF container:
+
+- Keep only `VP8 `, `VP8L`, `VP8X` and `ALPH` chunks; drop `EXIF`, `XMP `, `ICCP`, `C2PA` and anything unknown.
+- Clear the ICC, EXIF, XMP and animation flags in `VP8X`; reject any `ANIM` or `ANMF`.
+- Recompute the RIFF size; require every chunk to fit exactly inside the file.
+- Verify the result: only allowed chunks remain, dimensions are within limits, `IMAGES.info()` still reports WebP.
+- `ICCP` is dropped on the assumption that the service converts to sRGB. POC-2 checks a Display P3 photograph; if colours shift, a size-limited, header-checked profile is kept instead.
+
+### If the binding falls short (POC-2 fallback ladder)
+
+1. Binding unavailable on Free without a card: keep the client re-encode and add a server-side JPEG segment scrubber that copies only image segments and verifies dimensions; photographs stay pending-only.
+2. CPU over budget: split work (hash lazily, simplify scanning) and re-measure.
+3. Neither works: public photo uploads are switched off; finds become text-only and the admin attaches photographs.
+
+## Serving
+
+`GET /images/:id` (large) and `GET /images/:id/thumb`:
+
+1. Validate the id format; unknown shapes are 404 without touching D1.
+2. Look the id up in `public_images`. No row means 404, whatever KV holds.
+3. Conditional request: the ETag is `"<id>-<variant>"` (content is immutable per id), so a matching `If-None-Match` returns 304 without reading KV.
+4. Read KV (`cacheTtl` 3600), respond with the bytes.
+
+| Header | Approved image | Not found or not approved |
+|----|----|----|
+| `Content-Type` | `image/webp` (fixed) | `application/json` error |
+| `Cache-Control` | `public, max-age=3600` | `no-store` |
+| `X-Content-Type-Options` | `nosniff` | `nosniff` |
+| `Content-Security-Policy` | `default-src 'none'; sandbox` | same |
+| `Cross-Origin-Resource-Policy` | `same-site` | same |
+
+An hour balances Worker requests against takedowns: a hidden photograph is gone for new requests immediately and for browsers within an hour. Copies already downloaded cannot be recalled. Pending and rejected photographs are served only by `/api/admin/images/:id`, behind the admin session with `Cache-Control: private, no-store`. Admin previews may take about a minute to appear from another region because KV is eventually consistent; the UI retries.
+
+## Deleting
+
+Removing a photograph deletes `img:<id>:large` and `img:<id>:thumb`, then the row. KV allows 1,000 deletes a day, so purges run in batches of at most 400.

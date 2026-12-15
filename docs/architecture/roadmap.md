@@ -1,0 +1,189 @@
+# Roadmap
+
+The tracking document for the build. Each slice is sized for one working session. Slices with user-visible behaviour name the critical scenario they deliver ([testing](testing.md)); scenarios are specified through the `create-specification` skill before building. Everything else has no automated tests. Tick tasks as they are done.
+
+| Phase | Goal | Result |
+|----|----|----|
+| 0 | Accounts and proof of concept | Platform assumptions proven, go or no-go on server-side image processing |
+| 1 | Foundation and read-only public site | Live skeleton showing seeded runes |
+| 2 | Image pipeline and admin | You can publish real runes with photographs and QR codes |
+| 3 | Public submissions | Finders can report a find safely |
+| 4 | Moderation and reports | Finds are reviewed before they appear; reports work |
+| 5 | Polish and launch | Designed, checked, backed up and announced |
+
+## Planning (done)
+
+- [x] Brief refined and every service verified against vendor documentation on 15 December 2026 ([free-tier](free-tier.md))
+- [x] Data model, uploads, abuse and moderation, admin auth and operations documented
+- [x] Design brief, glossary, decision records and testing policy written
+
+## Phase 0 — Accounts and proof of concept
+
+No production code. A throwaway Worker on `workers.dev` is deleted at the end. Record results by updating the doc each task names.
+
+### Slice 0.1 Accounts, domain and services
+
+- [ ] **POC-1** Cloudflare account on Free with no payment method requested; copy existing DNS records, add the `karmicstones.co.uk` zone, change nameservers, wait for Active
+- [ ] Create D1 (`weur` hint), the KV namespace and a Turnstile widget; confirm the Images binding deploys on Free without a card
+- [ ] Create the Google Cloud project with no billing, consent configuration (Personal mode if offered) and the web client with its redirect URIs
+- [ ] Confirm the billing pages show no payment method and no paid plan anywhere
+
+### Slice 0.2 Core PoC: the image pipeline
+
+- [ ] **POC-2** Images binding: `.info()` on JPEG, PNG, WebP, garbage and a tiny PNG declaring huge dimensions; record errors and whether failures use allowance
+- [ ] **POC-2** `.output()` to WebP with `anim: false`: inspect the RIFF chunks for a source carrying EXIF GPS, XMP, an ICC Display P3 profile and C2PA; check whether a WebP input comes back unchanged; check orientation; record sizes at quality 70, 75, 80 and 85 on five real photographs
+- [ ] **POC-2** Decide ICC handling, quality and sizes; update the [limits](uploads.md#limits)
+- [ ] **POC-3** Run the whole pipeline (stream, sniff, scan, two transforms, sanitise, hash, KV put, D1 batch) 20 times and read CPU time per request; target under 10 ms, otherwise follow the [fallback ladder](uploads.md#if-the-binding-falls-short-poc-2-fallback-ladder)
+- [ ] **POC-4** KV: binary round trip is byte-identical; read-after-write from another region; cached misses on fresh keys; `cacheTtl` effect
+- [ ] **POC-5** D1: the limiter statement under 20 concurrent calls; `rows_written` per call; `db.batch()` rollback; foreign keys enforced; views and the `json_valid` check; `AUTOINCREMENT` not reused after a delete; `sqlite_sequence` readable; export includes views
+- [ ] Record go or no-go and update [data-model](data-model.md), [uploads](uploads.md) and [free-tier](free-tier.md) with measured numbers
+
+### Slice 0.3 Sign-in, bot protection and devices
+
+- [ ] **POC-6** Turnstile on an iPhone and an Android phone: token refresh, what cookies and storage it sets (for the privacy text), `siteverify` latency
+- [ ] **POC-7** Rate limiting: is the Rate Limiting binding available on Free; is the free WAF rule available; behaviour per location
+- [ ] **POC-8** Google sign-in end to end with `oauth4webapi` and `jose` on `workers.dev` and `localhost`; Personal mode availability; confirm what `oauth4webapi` verifies by itself; allowlist bootstrap page
+- [ ] **POC-9** Client photos on iPhone Safari (camera, library, HEIC, Live Photo, Display P3), Android Chrome and desktop: decode time and memory at 12 MP and 48 MP, output size, orientation, retry on a flaky network
+- [ ] **POC-10** Link previews with a WebP `og:image` in WhatsApp, iMessage, Facebook, X, Discord and Slack
+- [ ] **POC-11** QR: print 20, 25 and 30 mm codes at error correction Q and H on a sticker and on a painted stone; scan with iOS and Android cameras at distance and angle; confirm `uqr` gives version 3 for `https://karmicstones.co.uk/<id>`
+- [ ] **POC-12** Backup: `wrangler d1 export`, pick the KV fetch mechanism, restore into scratch D1 and KV
+- [ ] Delete the PoC Worker and data; fold results into the docs and the [open decisions](#open-decisions)
+
+## Phase 1 — Foundation and read-only public site
+
+### Slice 1.1 Scaffold and tooling (no user-visible behaviour)
+
+- [x] Vite, React (with the React Compiler) and TypeScript with the Cloudflare Vite plugin; `wrangler.jsonc` as in the [architecture overview](README.md#cloudflare-configuration); Hono Worker skeleton
+- [x] Adopt the supplied ESLint, Prettier and TypeScript configs with the changes listed under [tooling](README.md#tooling): install the plugins they import, drop `vitest/globals` and `stories`, add `tsconfig.worker.json`, extend the ESLint `ignores`; relax any rule that slows work
+- [x] Scripts `dev`, `build`, `preview`, `lint`, `lint:fix`, `format`, `format:check`, `tsc`, `cf-typegen` and `check` (lint, Prettier check, type-check, build)
+- [ ] Confirm Prettier and ESLint fix-on-save work in the editor (the CLI already formats and lints without conflict)
+- [x] `.gitignore` (`node_modules`, `dist`, `.wrangler`, `.dev.vars`, `backups`) and `.dev.vars.example`
+- [x] `src/styles/tokens.css` from the [design brief](../design-brief.md#visual-language); global styles, self-hosted fonts, layout shell and a React Router data router
+
+### Slice 1.2 Database and seed (no user-visible behaviour)
+
+- [ ] `migrations/0001_init.sql` from [data-model](data-model.md#schema), with `settings` seeded from the [defaults](abuse-and-moderation.md#defaults)
+- [ ] Dev seed: three sample runes with chapters and sample WebP portraits written to local KV
+- [ ] Public read queries in `worker/lib/`, with the whereabouts rule written once
+
+### Slice 1.3 Public read API and pages (delivers **C1**)
+
+- [ ] Ask whether to run `create-specification` for C1; set up the minimal Playwright-BDD harness (two projects, per-run state, `e2e` and `e2e:wip`); replace the TurnKeeper content of `.agents/skills/create-specification/project-context.md` with Karmic Runes settings
+- [ ] Worker routes: `GET /api/stones`, `/api/stones/:id`, `/api/stones/:id/events`; `/images/:id` and `/thumb` with the view check, ETag and headers; HTML shell with boot JSON and Open Graph tags; canonical redirects, 404, archived handling, `sitemap.xml`, `robots.txt`
+- [ ] Pages: Home, Stone, About, NotFound, built from the [components](../design-brief.md#components)
+- [ ] Mobile-first responsive pass, focus order, image dimensions set to avoid layout shift
+
+### Slice 1.4 First deploy (no user-visible behaviour)
+
+- [ ] Security headers and CSP in Worker middleware; `public/_headers` for hashed assets
+- [ ] Deploy to `workers.dev`, then attach `karmicstones.co.uk`; confirm hashed assets never invoke the Worker and Workers Cache is off
+- [ ] Production shows the empty state ("The first runes are being painted")
+
+## Phase 2 — Image pipeline and admin
+
+### Slice 2.1 Image pipeline (delivers **C2**)
+
+- [ ] `worker/lib/`: stream cap, sniff, animation scan, `info()` checks, two variants, WebP sanitiser and verifier, hash, `photos.ts` (KV put, get, delete), D1 reserve and finalise helpers, applying the PoC decisions
+- [ ] Specify and automate C2 at API level using a seeded session, a JPEG fixture with EXIF GPS and XMP, and a non-photo fixture
+
+### Slice 2.2 Admin sign-in (delivers **C3**)
+
+- [ ] Google flow, transaction cookie, ID-token verification, allowlist and bootstrap page, session table and cookie, CSRF and Origin checks, admin middleware, logout and sign out everywhere
+- [ ] Code-split admin shell and `GET /api/admin/session`
+- [ ] Specify and automate C3 (no session, expired or altered session refused; seeded session accepted)
+- [ ] By hand on production: real sign-in works and a different Google account is refused
+
+### Slice 2.3 Stone management (no automated tests)
+
+- [ ] Admin API and screens: list, create, edit (name, tagline, lore, painted date, element, rarity, traits editor, featured), publish, unpublish, archive, delete a draft
+- [ ] Portrait upload using 2.1, with alt text and ordering
+- [ ] Chapters: release chapter (place, optional photographs), notes, edit and remove; preview as the public sees it
+
+### Slice 2.4 QR codes and printing (no automated tests)
+
+- [ ] `uqr` SVG per stone from `PUBLIC_ORIGIN`, showing the exact URL; download SVG and PNG; error correction from POC-11
+- [ ] A4 print sheet in millimetres with "No. N" captions
+- [ ] Publish the first real runes; scan each on production
+
+## Phase 3 — Public submissions
+
+### Slice 3.1 Find form (no automated tests)
+
+- [ ] Lazy route `/:id/found`: photo picker (take or choose), client pipeline per [uploads](uploads.md#client-pipeline-ux-only), preview, progress, error and retry states
+- [ ] Fields (place, outcome, where moved, comment), Turnstile and idempotency key
+- [ ] Confirmation screen with moderation expectations, privacy hint and etiquette copy
+
+### Slice 3.2 Submit endpoint (delivers **C4**)
+
+- [ ] The [gates](abuse-and-moderation.md#submission-gates) in order, limiter primitive, settings and kill switches, pending, storage and monthly guards, pipeline reuse, status by moderation mode, link-hold rule, optional webhook
+- [ ] Error codes mapped to friendly messages
+- [ ] Specify and automate C4 (off switch, limit reached, no verification)
+
+### Slice 3.3 Cleanup cron (no automated tests)
+
+- [ ] Daily `scheduled()` handler: stale `processing`, expired limiter rows and sessions, purge of rejected items in batches of at most 400, null old `ip_hash`
+- [ ] Dry-run once against real data before the deletes are enabled
+
+## Phase 4 — Moderation and reports
+
+### Slice 4.1 Moderation queue (delivers **C5**)
+
+- [ ] Pending list with photograph preview through the admin image route (retry for KV propagation); approve, reject, remove a photograph only, edit or clear text, `moderation_note`
+- [ ] Specify and automate C5 (pending hidden including the direct photograph address; approved shows; rejected stays hidden)
+
+### Slice 4.2 Reports (no automated tests)
+
+- [ ] "Report this" dialog and endpoint with Turnstile, limits and uniqueness; admin list with hide and dismiss
+
+### Slice 4.3 Dashboard and settings (no automated tests)
+
+- [ ] Usage panel (storage against the cap with a warning at 80%, transformations this month, finds today, pending, open reports)
+- [ ] Settings form (switches, moderation mode, limits, storage cap up to 950 MB)
+
+## Phase 5 — Polish and launch
+
+### Slice 5.1 Visual polish
+
+- [ ] Motion (floating hero, legendary foil, scroll reveals, all honouring `prefers-reduced-motion`), textures, element glyphs, empty and error states, favicon and share image
+- [ ] JPEG `og` variant for portraits if POC-10 found a problem
+
+### Slice 5.2 Performance and accessibility
+
+- [ ] Meet the [budgets](../design-brief.md#performance-budget); Lighthouse on the stone page and form; keyboard and screen-reader pass; contrast and touch targets
+
+### Slice 5.3 Security and compliance
+
+- [ ] Work through the [admin auth checklist](admin-auth.md#review-checklist-phase-5); audit CSP and headers; search the built bundle for secret names
+- [ ] Record the Online Safety Act illegal-content risk assessment (due within three months of launch); About page terms, privacy and a named contact; check the report tool; rehearse the takedown runbook
+
+### Slice 5.4 Operations and launch
+
+- [ ] `npm run backup` and restore scripts; restore drill; put the routine checks in your calendar
+- [ ] Launch checklist: `workers_dev` and preview URLs off, `exiftool` on a served photograph, QR scan on iPhone and Android, print stickers, announce
+
+## Backlog
+
+Each becomes a slice when chosen.
+
+- Journey map: geolocation helper, nullable rounded coordinates, map view
+- Crop and rotate in the photo picker
+- Public "passed on" flow
+- Browse filters and search by element and rarity
+- Admin notifications by email or push
+- Cloudflare Web Analytics
+- Photographs to R2 ([ADR-0003](../adr/0003-photographs-in-workers-kv.md))
+- A second admin or passkeys
+
+## Open decisions
+
+| Decision | Settled by | Default until then |
+|----|----|----|
+| Server-side processing viable and within CPU | POC-2, POC-3 | Yes, with the fallback ladder |
+| ICC profile handling in the sanitiser | POC-2 | Drop it |
+| Variant sizes and qualities | POC-2 | 1,600 px at 80, 640 px at 75 |
+| Google consent mode | POC-8 | Personal; else External in Testing |
+| Use of the Rate Limiting binding and WAF rule | POC-7 | D1 limiter only |
+| Client HEIC handling | POC-9 | Restricted `accept`, friendly error |
+| JPEG `og` variant | POC-10 | Not built |
+| QR error correction and printed size | POC-11 | Q, 25 mm; H if scans fail |
+| KV backup fetch mechanism | POC-12 | `wrangler kv key get` loop |

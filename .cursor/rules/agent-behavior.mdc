@@ -1,0 +1,40 @@
+---
+description: Core behavioral rules for how the AI agent should operate
+alwaysApply: true
+---
+
+# Agent Behaviour
+
+## Scope
+
+- **Do NOT make out-of-scope changes** without explicit permission.
+  When future plans or upcoming features are described, that information is **only contextual** — intended to help design today's change in a way that supports future work.
+  **Do NOT implement future changes** unless explicitly instructed to.
+- Removing duplication in code you are already touching, or that your change directly relates to, is in scope (see `code-style.mdc`). Larger or unrelated refactors are not.
+
+## Prompting
+
+- **Do NOT end a turn with a plain-text question** (e.g. "Shall I make this change?") that needs a new prompt to continue; every extra turn costs credits. Do everything clearly within scope in the same turn.
+- When a decision is genuinely needed, **use the AskQuestion tool**, which is encouraged. Ask when:
+  - the instructions are ambiguous, OR
+  - fulfilling the request requires assumptions you cannot safely make, OR
+  - the change conflicts with existing patterns or best practices.
+  Complete the certain parts first, then ask with a recommended option instead of listing options in prose.
+
+## Precedence
+
+- This repo's instruction files (rules, docs, and the user-authored skills `component-design`, `build-next` and `create-specification`) take priority over third-party skills and generic advice.
+- If an instruction file conflicts with commonly known best practice, or seems wrong, ask via AskQuestion before deviating from it or changing it.
+
+## Formatting
+
+- Match existing file line density. Do not insert blank lines between every statement, css declaration, prop, or JSX attribute.
+
+# Data Migration
+
+- Do not assume that backwards compatibility with previously saved data is or is not required. If you are unsure whether a change could cause compatibility issues with existing persisted data or whether backwards compatibility is needed, use the AskQuestion tool to clarify how it should be handled before proceeding. Exception: If the package.json version is 0.0.0 and there is no connection to a cloud database then migrations are not needed, but tell the user that a change is breaking (along with other relevant information such as clearing localStorage or indexDb is required).
+
+# Interim Safeguards
+
+- Do not plan or build safety nets (confirmation dialogs, warnings, fallbacks, workarounds) into a feature just because a complementary feature does not exist yet (e.g. undo, restore, re-adding). Design for the shape of the final product and assume those features will arrive.
+- If you think a safeguard is genuinely needed, do not build it into the plan. Raise it with the AskQuestion tool, with a recommendation, while the work is being refined.

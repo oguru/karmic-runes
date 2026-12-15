@@ -1,0 +1,135 @@
+# Design brief
+
+The intended end-goal design: look, feel, structure and content. Behaviour is specified later by scenarios; architecture is in [docs/architecture](architecture/README.md).
+
+## Intent
+
+- A **cabinet of curiosities**, or a naturalist's field guide to tiny magical artefacts. Warm, crafted, slightly mysterious and playful. Not a game UI: no dark metal panels, gold-bordered buttons, medieval fonts or stat bars.
+- The photographs are the stars; everything else frames them.
+- Voice: warm, brief, gently whimsical, never twee. "This rune has wandered off." "Thank you. The curator checks every find; yours will appear soon."
+- Light, fast and mobile first. Most visits start with a phone scanning a code outdoors.
+
+## Visual language
+
+### Colour
+
+Tuned by eye and contrast-checked in Slice 1.1 (values unchanged); they are tokens in `src/styles/tokens.css`, the only place colour values live. Every text pair reaches 4.5:1 (the lowest is moss links on `--colour-paper-deep` at 4.58). `--colour-line` is only 1.4:1 against paper, so it is for decorative rules; the borders of controls use `--colour-ink-soft`.
+
+| Token | Value | Use |
+|----|----|----|
+| `--colour-paper` | `#f6f0e4` | Page background (warm parchment) |
+| `--colour-paper-deep` | `#ece2cf` | Cards and sections |
+| `--colour-line` | `#d9cdb4` | Borders and rules |
+| `--colour-ink` | `#1f1b3a` | Text and headings (deep indigo ink) |
+| `--colour-ink-soft` | `#4a4663` | Secondary text |
+| `--colour-night` | `#14122b` | Night panels |
+| `--colour-night-glow` | `#2b2757` | Gradient partner for night panels |
+| `--colour-lantern` | `#e3a53b` | Highlights, focus on dark, legendary foil |
+| `--colour-moss` | `#2f6f62` | Links, success |
+| `--colour-berry` | `#a23b5c` | Primary call to action |
+
+Element accents: earth `#7a8f4a`, water `#3f84a8`, fire `#d2603a`, air `#8aa5c9`, aether `#8d5fd3`. Rarity is shown by the frame around a photograph: common (ink line), uncommon (moss), rare (blue-violet), epic (berry), legendary (animated lantern foil).
+
+### Typography
+
+- **Fraunces** (variable serif with optical sizing and a soft, quirky character) for headings and lore.
+- **Figtree** (clean, friendly sans) for forms, buttons and small text.
+- Both are open-licensed (SIL OFL); self-host Latin-subset `woff2`, `font-display: swap`, preload what is above the fold, at most 100 KB in total. If either disappoints, try Young Serif for display or Atkinson Hyperlegible for UI.
+- Slice 1.1 uses the Fontsource variable packages (Fraunces `opsz`, 66 KB Latin, plus Figtree, 20 KB, about 86 KB together). Fraunces' `SOFT` axis would give the softer shapes at display sizes (`@fontsource-variable/fraunces/soft.css`, 61 KB) but drops optical sizing; swapping is a one-line import. Preloading is left to Slice 5.2.
+- Fluid type steps as tokens; body at least 17 px on mobile because it is read outdoors.
+
+### Shape, space and atmosphere
+
+- Spacing from the `--size-*` scale in `tokens.css`; generous corner radii (12 to 20 px).
+- Portraits sit in an **arched niche** (like a cabinet window); the number sits in a **wax-seal style badge** ("No. 8").
+- Paper background with a very subtle grain (one tiling file under 10 KB); no full-bleed photography.
+- **Night panels** for the home hero and the stone header: indigo gradient, sparse star speckle drawn in CSS, a soft glow in the rune's element colour behind the photograph.
+- A small set of hand-drawn SVG glyphs (runes, stars, footprints, compass), each about 1 KB, used for dividers, markers and the timeline path.
+- Motion is progressive enhancement and switched off by `prefers-reduced-motion`: a slow float on the hero photograph, a shimmer on the legendary frame, fade-up reveals using CSS scroll-driven animation where supported, a hover lift on cards, the timeline path drawing in. No animation libraries.
+
+## Screens
+
+### Home `/`
+
+1. Night hero with the premise in one sentence, "Meet the runes" and "How it works".
+2. How it works in three steps: find a rune, scan and share its story, leave it for the next person.
+3. Featured runes (admin-flagged), a horizontal strip on mobile.
+4. Recently found: latest approved finds with thumbnail, rune, place and relative date.
+5. All runes: a grid of cards, twelve at a time with "Show more".
+6. Footer: About, privacy, terms and how to report.
+
+### Stone `/:id`
+
+The most important page, designed for a phone after a scan. In order:
+
+1. Night panel: number seal, name (or "Rune No. 8"), tagline, the portrait in its niche (tap to enlarge), rarity and element badges.
+2. Whereabouts banner (where it is now or last seen, with date) and the primary action "I found this rune", sticky at the bottom on mobile.
+3. The story: lore with a drop cap.
+4. Properties: a ledger of traits, element and rarity first then the custom ones in order; a "Curse" trait gets an emphasised row.
+5. Journey: newest first, each chapter with date, place, outcome line, comment, photograph (tap to enlarge) and "Report this"; the origin chapter ("Painted on ...", "Released at ...") closes the list; "Earlier chapters" loads more.
+6. Share: copy link and the native share sheet.
+
+States: unknown or draft shows NotFound; archived shows a "This rune has retired" banner and no action; pending finds are never shown.
+
+### Find form `/:id/found`
+
+One column, large targets, usable one-handed:
+
+1. Photograph: **Take a photo** and **Choose a photo**, then a preview with "Use this photo" or "Change", and a progress bar while sending.
+2. Where did you find it? Required, with the hint "A town or landmark is plenty. No need for an exact spot."
+3. What did you do? "Left it where I found it", "Moved it somewhere new" (reveals "Where?") or "Kept it".
+4. Anything to say? Optional, 500 characters with a counter.
+5. Turnstile, shown only when it needs to be.
+6. Confirmation: a thank-you that says the curator checks every find, with a link back to the rune.
+
+Copy reminds finders that photographs are public and should not show faces, number plates or house numbers.
+
+### About `/about`
+
+What this is; how to take part and etiquette (place stones where it is safe and allowed, not in protected sites); privacy (what is stored: photograph, text, a network hash for 30 days; no accounts and no tracking cookies); short terms; a named contact; how to report something.
+
+### Admin `/admin`
+
+Utilitarian, same tokens and none of the flourish. Sections: Queue (pending finds and open reports), Stones (list, edit, chapters, portraits), QR and print, Settings and usage. Moderation must be comfortable on a phone.
+
+### Not found and error states
+
+Short, whimsical, never blaming. A calm "the archive is resting" state when a quota is spent.
+
+## Components
+
+Each exists because it has at least two real uses; everything else is page-private markup.
+
+| Component | Used by |
+|----|----|
+| `StoneCard` | Home featured strip, home grid, admin stone list |
+| `StonePhoto` | Stone hero, journey chapters, cards, admin previews, lightbox |
+| `TraitBadge` | Card, stone header |
+| `Whereabouts` | Stone banner, card (compact) |
+| `JourneyTimeline` and `JourneyChapter` | Stone page, admin moderation preview |
+| `PhotoPicker` | Find form, admin portrait upload, admin chapter photographs |
+| `TurnstileWidget` | Find form, report dialog |
+| `Dialog` | Lightbox, report dialog, admin confirmations |
+| `Button`, `TextField`, `TextArea`, `RadioGroup`, `Switch`, `Field` | Every form |
+| `QrCode` | Admin stone page, print sheet |
+| `Layout` (header, footer, backdrop) | Every page |
+
+## Accessibility
+
+- WCAG 2.2 AA. Contrast checked for every token pair, especially on night panels and foil. A visible focus ring everywhere (lantern on dark, ink on light).
+- One `h1` per page, landmarks, the journey as an ordered list, dates in `<time>`.
+- Every photograph has alt text: portraits written by the admin, finds generated ("Photo of {name} found at {place}"); decorative glyphs are `aria-hidden`.
+- Visible labels, inline errors linked with `aria-describedby`, focus moved to an error summary when a submit fails, native radio inputs.
+- Touch targets at least 44 px; works at 320 px width and 200% zoom. The lightbox traps focus, closes on Escape and returns focus.
+
+## Performance budget
+
+- Public route JavaScript at most 120 KB gzipped, CSS at most 25 KB, fonts at most 100 KB; admin and the find form are lazy-loaded.
+- Stone page: the hero is the largest contentful paint, with `width` and `height`, `fetchpriority="high"` and a `srcset` across the 640 and 1,600 px variants; thumbnails are `loading="lazy"`; the page data is inlined so there is no fetch waterfall.
+- No third-party scripts except Turnstile on the two forms that need it.
+- Lighthouse on mobile: performance 90 or more and accessibility 100 on the stone page (Slice 5.2).
+
+## Content notes
+
+- Rarity: Common, Uncommon, Rare, Epic, Legendary. Element: Earth, Water, Fire, Air, Aether. These are flavour, not game mechanics.
+- Example traits: Blessing, Power, Alignment, Curse, Release.

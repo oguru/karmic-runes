@@ -1,0 +1,28 @@
+---
+description: Documentation and README update guidelines
+alwaysApply: true
+---
+
+# Documentation
+
+- Update repo documentation where relevant, prioritising **README files** over task documents or similar.
+- README should contain relevant information and not be overly bloated.
+- New documentation files may be created where appropriate, but never as a duplicate of content that already exists in another doc. Extend the existing doc, or link to it.
+- For docs about future plans, refactoring plans, or progress: update them when relevant (e.g. add new files to a tracking section). Match the doc’s structure and tone—do not turn a simple progress tracker into long narratives.
+- When working through a list of tasks in a document, tick each task off (`[x]`) as you complete it.
+
+## Progress trackers (line counts only)
+
+When a progress line is only meant to track file size, **update the line count only**—do not add narrative about what changed.
+
+**Correct update:**
+
+```text
+- [ ] `enemies/EnemyCard.tsx` (280 lines)
+```
+
+**Do not expand to:**
+
+```text
+- [ ] `enemies/EnemyCard.tsx` (280 lines, refactored — uses store directly + `usePendingAttacks`)
+```

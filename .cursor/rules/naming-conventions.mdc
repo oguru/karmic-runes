@@ -1,0 +1,16 @@
+---
+description: Naming conventions for files, variables, and types
+alwaysApply: true
+---
+
+# Naming Conventions
+
+| Category | Convention | Examples |
+|----------|-----------|---------|
+| Components & types | PascalCase | `NavBar`, `RouteData`, `StaticTxtContext` |
+| Variables, functions, hooks | camelCase | `handleImageSize`, `useScreenSize`, `articlesJsx` |
+| Predefined constants that never change | UPPER_SNAKE_CASE | `MAX_RETRIES`, `API_BASE_URL` |
+| Files | Follow **existing patterns** for similar files in the repo | — |
+| Parameters | Avoid single letters with best practice exceptions such as **i** for index or **e** for event | instead of `enemies.map(e => ...)` do `enemies.map(enemy => ...)`  |
+| Spelling | **UK English** | `normalise`, `sanitise`, `defences`, `colour` — never US variants (`-ize`, `-ense`, `color`) in identifiers. CSS/DOM reserved words (`color`, `center`, `behavior`) are exempt. |
+| Discriminators & categories | **`type`**, not `kind` | Use `type` for discriminated-union tags (`{ type: "damage" }`). For other category fields, prefer `type` or a domain-specific name (`effectType`, `pathType`, `hpType`) — never `kind` or `*Kind` suffixes. |

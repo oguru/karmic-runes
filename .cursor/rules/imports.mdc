@@ -1,0 +1,11 @@
+---
+description: Import alias conventions
+globs: "**/*.{ts,tsx}"
+alwaysApply: false
+---
+
+# Imports
+
+- Use the `@/` alias (maps to `src/`) for anything outside the current folder, e.g. `@/utils/combat/damage`. Use `./` for same-folder imports. Avoid `../`.
+- Don't add extra aliases without good reason.
+- Import order is enforced by `simple-import-sort`; run `npm run lint:fix` rather than ordering by hand.

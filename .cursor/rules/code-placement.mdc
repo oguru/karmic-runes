@@ -1,0 +1,36 @@
+---
+description: Where different categories of code should live in the project
+alwaysApply: true
+---
+
+# Code Placement
+
+## Where things live
+
+Decide by how widely the type, constant or function is used:
+
+1. **Used by one file and not exported** — define it in that same file, above where it is used.
+2. **Used only by files inside one component or feature folder** — put it in a sibling file in that folder (e.g. `FieldMessage/getFieldMessageDescribedBy.ts`). If that folder needs more than one such file, use one file (e.g. `fieldMessageUtils.ts`) or a `utils/` subfolder.
+3. **Used in more than one place across the app** — put it in the shared folder below, in an appropriately named file.
+
+A `.tsx` component file must export only components (Fast Refresh, see `react-patterns.mdc`). Anything else that needs exporting, for example a helper that is unit-tested directly, goes in a sibling `.ts` file.
+
+| Category | Shared location | Examples |
+|----------|-----------------|---------|
+| Shared types & interfaces | `src/models/` (subfolders by domain) | `src/models/entities/Enemy.ts` |
+| Constants & enums | `src/constants/` | `src/constants/combat.ts`, `src/constants/damageTypes.ts` |
+| Pure utility functions | `src/utils/` (subfolders by domain) | `src/utils/combat/damage.ts` |
+| View/formatting helpers | `src/utils/view/` | `src/utils/view/damage.ts` |
+| React components | `src/components/` (atoms, molecules, organisms, layout) | `src/components/organisms/forms/EntityForm/EntityForm.tsx` |
+| Route pages | `src/pages/<Page>/` | `src/pages/Home/Home.tsx` |
+| React hooks | `src/hooks/` | `src/hooks/useEscapeKey.ts` |
+| Stores | `src/store/` | `src/store/combatStore.ts` |
+
+## Key Rules
+
+- **`src/models/` is for types and interfaces only** — never put runtime values (constants, functions, objects) there.
+- **Shared constants** (arrays, objects, enums, magic numbers) belong in `src/constants/`, grouped by domain.
+- Shared files stay single-concern (a models file holds types, a constants file holds constants, a utils file holds functions). Items private to one file live inline, so do not split them out just to separate types, constants and logic.
+- **Route pages** are the targets of routes in `src/router.ts`, not reusable components, so the "at least two use cases" rule for components does not apply to them. Anything a page shares with another place is still a component.
+- Create sub folders where relevant to group things and avoid clutter.
+- Don't put something in a shared folder before a second place needs it, and move it there when that happens.

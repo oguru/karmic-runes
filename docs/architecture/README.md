@@ -1,0 +1,158 @@
+# Architecture
+
+Karmic Runes is a small site for hand-painted stones released into the world. It runs entirely on free Cloudflare plans from one Worker, with no payment details, no keep-alive requests and no paid fallback. This page is the index and the overview; each concern has its own document.
+
+## Documents
+
+| Document | Covers |
+|----|----|
+| [data-model.md](data-model.md) | Schema, identifiers, statuses, whereabouts, D1 and KV consistency |
+| [uploads.md](uploads.md) | Photo limits, client and server pipelines, the WebP sanitiser, serving and caching |
+| [abuse-and-moderation.md](abuse-and-moderation.md) | Submission gates, limits, Turnstile, moderation, takedown, retention, UK notes |
+| [admin-auth.md](admin-auth.md) | Google sign-in, allowlist, sessions, CSRF |
+| [free-tier.md](free-tier.md) | Verified limits, service classification, storage and traffic estimates |
+| [operations.md](operations.md) | Setup, configuration, deploying, backups, migration path, runbooks |
+| [testing.md](testing.md) | The critical-only testing policy |
+| [roadmap.md](roadmap.md) | Phases, slices, tasks, open decisions |
+| [../design-brief.md](../design-brief.md) | Look, feel, screens, components, accessibility, performance |
+| [../../CONTEXT.md](../../CONTEXT.md) | Glossary |
+| [../adr/](../adr/) | Decision records |
+
+## Overview
+
+```text
+Browser (React single-page app)
+   |  HTML with page data, JSON, photographs
+   v
+Cloudflare edge
+   |-- hashed scripts, styles, fonts: served as static assets, no Worker invocation
+   v
+Worker (Hono) ----> D1       all data, rate limits, sessions (the authority)
+   |         ----> KV       photograph bytes only
+   |         ----> Images   re-encode and verify uploads
+   |         ----> Turnstile  siteverify on every submission
+   '-- daily cron: cleanup and retention
+
+Admin sign-in only: Worker <----> Google OpenID Connect
+```
+
+## Decisions at a glance
+
+| Area | Decision |
+|----|----|
+| Hosting | One Worker with Static Assets on `karmicstones.co.uk`; free plans only |
+| Front end | React, Vite and TypeScript single-page app, React Router data router, CSS Modules and design tokens; no UI kit, state library or CSS framework |
+| First paint | The Worker inlines the page's data and Open Graph tags into the HTML, so a QR scan needs no extra fetch |
+| API | Hono, Zod validation at every boundary, raw parameterised SQL |
+| Data | D1 for everything but photograph bytes; KV for photographs ([ADR-0003](../adr/0003-photographs-in-workers-kv.md)) |
+| Identifiers | Sequential rune numbers, never reused ([ADR-0001](../adr/0001-sequential-public-ids.md)) |
+| Photographs | Re-encoded to WebP on upload, no originals kept ([ADR-0002](../adr/0002-no-originals-retained.md)) |
+| Moderation | Approve before publishing by default, switchable |
+| Admin | Google sign-in, one `sub` allowlist, sessions in D1 |
+| Tests | Critical-path end-to-end scenarios only |
+| Naming | "Rune" and "chapter" in copy, `stone` and `event` in code; `type`, never `kind`; UK English |
+
+## Routes
+
+| Page | Purpose |
+|----|----|
+| `/` | Home |
+| `/:id` | A rune (digits only; `/008` and `/8/` redirect to `/8`) |
+| `/:id/found` | The find form |
+| `/about` | About, privacy and terms |
+| `/admin/*` | Admin shell |
+| `/sitemap.xml`, `/robots.txt` | Generated; admin, API and auth paths disallowed |
+
+| Public API | Purpose |
+|----|----|
+| `GET /api/stones` | Published runes, paged by `before` |
+| `GET /api/stones/:id` | One rune with its whereabouts |
+| `GET /api/stones/:id/events` | Approved chapters, paged by `before` |
+| `POST /api/stones/:id/finds` | Submit a find (multipart, with Turnstile and idempotency headers) |
+| `POST /api/reports` | Report a chapter or photograph |
+| `GET /images/:id`, `/images/:id/thumb` | Approved photographs |
+
+| Admin API (`/api/admin`, session and CSRF) | Purpose |
+|----|----|
+| `session` | Current session and CSRF token |
+| `stones`, `stones/:id/images`, `stones/:id/events` | Manage runes, portraits and chapters |
+| `queue`, `events/:id/approve`, `events/:id/reject`, `images/:id` | Moderate finds and preview private photographs |
+| `reports` | List and resolve reports |
+| `settings`, `usage` | Switches, limits and counters |
+
+Auth routes: `GET /auth/google`, `GET /auth/google/callback`, `POST /auth/logout`.
+
+## Cloudflare configuration
+
+Target shape of `wrangler.jsonc`. The file exists from Slice 1.1 without the cron, routes and custom domain, which arrive in Slices 3.3 and 1.4. The Vite plugin supplies the assets directory, so none is set. After editing the file, run `npm run cf-typegen` to regenerate the committed `worker-configuration.d.ts`.
+
+```jsonc
+{
+  "name": "karmic-runes",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true, // false at launch
+  "assets": {
+    "not_found_handling": "single-page-application", // until Slice 1.3 adds real 404s
+    "binding": "ASSETS",
+    "run_worker_first": ["/*", "!/assets/*", "!/static/*"]
+  },
+  "d1_databases": [{ "binding": "DB", "database_name": "karmic-runes", "database_id": "<id>", "migrations_dir": "migrations" }],
+  "kv_namespaces": [{ "binding": "PHOTOS", "id": "<id>" }],
+  "images": { "binding": "IMAGES" },
+  "triggers": { "crons": ["17 3 * * *"] },
+  "routes": [{ "pattern": "karmicstones.co.uk", "custom_domain": true }],
+  "vars": { "PUBLIC_ORIGIN": "https://karmicstones.co.uk" }
+}
+```
+
+- Vite emits hashed scripts, styles and fonts (bundled from Fontsource) to `/assets/`; textures live in `public/static/`. Both are excluded from `run_worker_first` so they never count as Worker requests. Everything else passes through the Worker, which serves the HTML shell for known routes and a real 404 otherwise.
+- Workers Cache stays off ([free-tier](free-tier.md#platform-behaviours-that-shape-the-design)).
+- The cron is cleanup, not a keep-alive; nothing breaks if it never runs.
+
+## Security headers
+
+Set by Worker middleware on every response, with `public/_headers` covering hashed assets (long cache, `nosniff`):
+
+- `Content-Security-Policy`: `default-src 'self'; script-src 'self' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; connect-src 'self' https://challenges.cloudflare.com; img-src 'self' data: blob:; style-src 'self'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'`. Inline styles are avoided; the final policy is audited in Slices 1.4 and 5.3.
+- `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy: geolocation=(self), camera=(), microphone=()`, and HSTS once launch checks pass.
+- The inlined page data escapes `<` so it can never close its script element.
+
+## Planned layout
+
+```text
+e2e/          critical scenarios only (features, steps, support)
+migrations/   forward-only D1 SQL
+public/       static files: static/, _headers
+scripts/      seed, backup and restore helpers
+worker/       Worker: routes, lib (queries, limiter, pipeline, sanitiser, photos, sessions), cron
+src/          React app: components, pages, hooks, models, constants, utils, styles
+docs/
+eslint.config.mjs, .prettierrc, tsconfig*.json   supplied configs, see Tooling
+```
+
+Types, constants and pure helpers needed by both the app and the Worker live in `src/models`, `src/constants` and `src/utils`, following the repo's code-placement rules; the Worker imports them through the `@/` alias.
+
+## Tooling
+
+The repo already contains ESLint, Prettier and TypeScript configs (`eslint.config.mjs`, `.prettierrc`, `.prettierignore`, `tsconfig.json`, `tsconfig.node.json`), carried over from another project. They are used as supplied, apart from these changes made in Slice 1.1:
+
+- `tsconfig.json`: `vitest/globals` and `stories` are removed, the `@/` alias is kept, and it references the other two projects.
+- `tsconfig.worker.json` (new): the Worker uses the generated Workers types, which clash with the DOM types the app needs, so `worker/` has its own project without the DOM library. `tsconfig.node.json` covers `vite.config.ts`. Both are `composite` with declaration-only output under `node_modules/.tmp`, because `tsc -b` requires referenced projects to emit.
+- `eslint.config.mjs`: `ignores` gains `.wrangler` and the generated Workers types (BDD output joins in Slice 1.3), and the plugins it imports are installed (React, React Compiler, hooks, refresh, jsx-a11y, simple-import-sort, `@stylistic`, `typescript-eslint`, `eslint-config-prettier`, `globals`).
+- Speed beats strictness: `strict` and the supplied rules are kept, and nothing has needed relaxing. If friction appears, the candidates are `noUnusedLocals`, `noUnusedParameters` and the `@stylistic` padding rules.
+- Version pins, to revisit as the ecosystem catches up: TypeScript `~6.0` (typescript-eslint does not support 7 yet), ESLint 9 (`eslint-plugin-react` is not ESLint 10 compatible), `@cloudflare/vite-plugin` 1.x (2.x replaces `wrangler.jsonc` with `cloudflare.config.ts`), and an `overrides` entry giving `eslint-plugin-react-hooks` `zod-validation-error` 4.x. `npm audit` reports a high-severity `zod` advisory inside the deprecated `eslint-plugin-react-compiler`; that is a lint-time dependency and never reaches the build.
+- The React Compiler runs through `@rolldown/plugin-babel` with `reactCompilerPreset`, because `@vitejs/plugin-react` 6 has no `babel` option.
+- Formatting is Prettier (width 100, double quotes, no trailing commas) plus ESLint `--fix`, applied on save. ESLint does not run Prettier, so `npm run format` formats and `npm run check` verifies. `.prettierignore` excludes `*.md` and `*.mdc`.
+- `no-console` allows only `warn` and `error`, which is what Worker logging uses. Logs never contain addresses, tokens or photograph data.
+- Scripts: `dev`, `build`, `preview`, `lint`, `lint:fix`, `format`, `format:check`, `tsc` (`tsc -b`), `cf-typegen` and `check` (lint, Prettier check, type-check, build). `e2e`, `e2e:wip` and `e2e:steps` arrive with Playwright in Slice 1.3, and `backup` in Slice 5.4.
+
+## Dependencies
+
+Kept deliberately small. Versions are chosen at scaffold time; at planning Hono was 5.x, `oauth4webapi` 3.x, `jose` 6.x and `uqr` 0.1.x.
+
+| Runtime | Development |
+|----|----|
+| `react`, `react-dom`, `react-router`, `hono`, `@fontsource-variable/fraunces`, `@fontsource-variable/figtree`; later `zod`, `oauth4webapi`, `jose`, `uqr` (admin only) | `vite`, `@vitejs/plugin-react`, `@rolldown/plugin-babel` with `@babel/core` and `babel-plugin-react-compiler`, `@cloudflare/vite-plugin`, `wrangler`, `typescript`, `eslint` and its plugins, `prettier`; later `@playwright/test`, `playwright-bdd` |
+
+Deliberately absent: a UI kit, CSS framework, state library, ORM, Storybook, Vitest or React Testing Library, and `browser-image-compression`.

@@ -1,0 +1,7 @@
+.home {
+  padding-block: var(--size-8);
+}
+
+.home h1 {
+  font-size: var(--text-3xl);
+}

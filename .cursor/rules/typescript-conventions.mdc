@@ -1,0 +1,40 @@
+---
+description: TypeScript type, interface, and strictness conventions
+globs: "**/*.{ts,tsx}"
+alwaysApply: false
+---
+
+# TypeScript Conventions
+
+## Types vs Interfaces
+
+- Prefer **`type`** for unions, object shapes and primitives.
+- Use **`interface`** when it significantly improves readability or becomes difficult to use a `type`.
+
+## Shared Types
+
+- Put shared types in separate files in `src/models/`, organised into subfolders (e.g. `src/models/entities/Boss.ts`).
+- Prefer one type per file unless grouping is meaningfully clearer.
+- Export them as named exports.
+
+## Component-Specific Types
+
+- Colocate component-specific types at the top of the file (above the component) if they are only used in that file.
+- If used elsewhere, move them to `src/models/`.
+
+## Strictness
+
+- Use **explicit typing everywhere**. Avoid `any` and unnecessary type assertions or casting.
+- **Do not introduce new TypeScript issues** under any circumstances.
+
+## Wrapping native DOM elements
+
+When a component spreads props onto a native element (`input`, `select`, `textarea`, etc.) via `ComponentPropsWithoutRef<...>` **and** defines its own prop with the same name as a DOM attribute, **Omit that key** from the native props intersection. Otherwise TypeScript intersects incompatible types (e.g. `size?: number` on `<select>` vs `size?: "standard" | "compact"`) and the prop becomes `never`.
+
+```typescript
+type NativeSelectProps = {
+  size?: "standard" | "compact";
+} & Omit<ComponentPropsWithoutRef<"select">, "children" | "size">;
+```
+
+Rename the custom prop (e.g. `density`, `controlSize`) only when Omit is not appropriate (you need the native attribute too).

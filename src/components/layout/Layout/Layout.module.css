@@ -1,0 +1,44 @@
+.header,
+.main,
+.footer {
+  width: min(100% - var(--size-5) * 2, var(--width-content));
+  margin-inline: auto;
+}
+
+.header {
+  padding-block: var(--size-4);
+}
+
+.wordmark {
+  color: var(--colour-ink);
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.main {
+  min-height: 60dvh;
+}
+
+.footer {
+  padding-block: var(--size-6);
+  border-top: 1px solid var(--colour-line);
+  color: var(--colour-ink-soft);
+  font-size: var(--text-sm);
+}
+
+.skipLink {
+  position: absolute;
+  inset-block-start: calc(var(--size-8) * -1);
+  inset-inline-start: var(--size-3);
+  z-index: 1;
+  padding: var(--size-2) var(--size-4);
+  border-radius: var(--radius-1);
+  background: var(--colour-ink);
+  color: var(--colour-paper);
+}
+
+.skipLink:focus {
+  inset-block-start: var(--size-3);
+}

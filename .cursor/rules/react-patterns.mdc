@@ -1,0 +1,39 @@
+---
+description: React component and hook patterns
+globs: "**/*.{tsx,jsx}"
+alwaysApply: false
+---
+
+# React Patterns
+
+- **Functional components only** — no class components.
+- **Arrow functions** for components, callbacks, and hooks.
+- **Named exports** for hooks, types, and utilities (e.g. `export const useScreenSize`).
+
+# React Compiler
+
+- Avoid `useMemo` and `useCallback` (React Compiler handles optimisation). Only use them for proven performance issues or when referential stability is explicitly required (e.g. memoised children or certain third-party libraries).
+- If unnecessary useMemo or useCallback uses are found, turn them into normal variables or functions.
+
+## Props Typing
+
+Type props directly in the function signature. Never use `React.FC<Props>` or `React.FunctionComponent<Props>`.
+
+```tsx
+// ❌ BAD
+const MyComponent: React.FC<Props> = ({ title }) => { ... }
+
+// ✅ GOOD
+const MyComponent = ({ title }: MyComponentProps) => { ... }
+```
+
+## Effects and derived state
+
+- Do **not** call `setState` synchronously at the start of a `useEffect` only to mirror props or other inputs (e.g. `enabled ? x : itemCount`). **Derive during render** instead (`const value = enabled ? measured : itemCount`).
+- Reserve `useEffect` for subscriptions, DOM measurement, and other external sync — not for resetting state that can be computed from current props/state.
+
+## Component file exports
+
+- Component files (`.tsx`) must export **only** React components.
+- Put helpers, constants, and types used by multiple files in a sibling module (e.g. `getFieldMessageDescribedBy.ts` beside `FieldMessage.tsx`) or in `src/utils/` when shared.
+- Mixing component + non-component exports breaks Fast Refresh.

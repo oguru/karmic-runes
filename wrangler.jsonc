@@ -1,0 +1,22 @@
+{
+  "name": "karmic-runes",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "assets": {
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/*", "!/assets/*", "!/static/*"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "karmic-runes",
+      "database_id": "<id>",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "kv_namespaces": [{ "binding": "PHOTOS", "id": "<id>" }],
+  "images": { "binding": "IMAGES" },
+  "vars": { "PUBLIC_ORIGIN": "https://karmicstones.co.uk" }
+}

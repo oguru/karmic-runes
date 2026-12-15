@@ -1,0 +1,59 @@
+# Testing
+
+## Policy
+
+Decided by the project owner on 15 December 2026: **test only critical functionality, with end-to-end scenarios.** There are no unit or component tests, no Vitest or React Testing Library, no coverage targets and no aim to test everything. This is a small one-person site where speed matters; what would genuinely hurt if it broke is security, privacy, abuse limits and the core journey, and only a running stack can prove those.
+
+## Critical scenarios (the whole automated suite)
+
+The `.feature` files in `e2e/features/` are the specification. They are written through the `create-specification` skill at the owner's request; this table only records intent and where each one is built.
+
+| Id | Intent | Why it is critical | Built in |
+|----|----|----|----|
+| C1 | A visitor opening a rune's address sees its story and journey; a draft or unknown number is not found | The core journey, and unpublished content must never leak | Slice 1.3 |
+| C2 | An uploaded photograph is re-encoded and carries no location data; a file that is not a photograph is refused | Privacy and upload safety | Slice 2.1 |
+| C3 | Admin pages and APIs refuse anyone who is not signed in as the admin | The security boundary | Slice 2.2 |
+| C4 | A find is refused when submissions are off, when its limit is reached, and when it has no verification | Abuse and free-tier protection | Slice 3.2 |
+| C5 | A find stays hidden, photograph included, until the admin approves it; a rejected find stays hidden | The moderation guarantee | Slice 4.1 |
+
+## Deliberately not tested
+
+- Visual design, layout, responsiveness, copy and animation.
+- Admin forms, CRUD details, ordering, pagination and the wording variants of whereabouts.
+- The client photo pipeline and the camera and library pickers; they need real devices (POC-9 and the launch checklist).
+- QR output, scanned on real devices (POC-11).
+- Google sign-in itself, which needs a real Google account; checked by hand in Slice 2.2 and after any auth change.
+- The cleanup cron: its SQL touches only `rejected` and `processing` rows and is dry-run by hand once ([abuse-and-moderation](abuse-and-moderation.md#retention)).
+- The real Images service. The local simulator is used, so C2 proves our own sanitiser and the served result; Cloudflare's behaviour is checked in POC-2 and by running `exiftool` on a served photograph before launch.
+- Performance and accessibility, covered by a Lighthouse and manual keyboard and screen-reader pass in Slice 5.2.
+
+## Safety nets that are not tests
+
+- TypeScript, ESLint and Prettier with the repo's supplied configs, run together by `npm run check` ([tooling](README.md#tooling)).
+- Zod validation at every API boundary, and the database constraints and views in [data-model](data-model.md).
+- The Phase 0 proof of concept, the manual launch checklist, backups and the restore drill ([operations](operations.md)).
+
+## Running the scenarios
+
+- Playwright with `playwright-bdd`, per the repo's rules. Projects: `chromium` and `mobile` (iPhone 14). A `tablet` project is not needed for a critical-only suite.
+- Scripts match what the repo skills expect: `e2e`, `e2e:wip`, `e2e:steps`.
+- They run against the production build served by the Cloudflare Vite plugin's preview (workerd with local D1, KV and the Images simulator), with state recreated per run from the migrations and a small SQL seed.
+- Admin scenarios seed a session row straight into local D1 and set the cookie. The app has no test-only login route.
+- Turnstile uses Cloudflare's documented dummy keys, so verification still calls Cloudflare and needs network access.
+- Fixtures: a small JPEG carrying EXIF GPS and XMP, and a text file named `.jpg`.
+
+## E2E and vertical slices
+
+Each scenario drives the real stack end to end (browser or API, then Worker, then D1 and KV) and covers a whole slice of behaviour, so a green run means the thing works rather than that its parts do.
+
+## Test each rule once
+
+A rule is proven in exactly one scenario and not restated elsewhere. There are no lower layers to repeat it in.
+
+## Touch behaviour
+
+Nothing critical in v1 depends on a touch screen. If something does, word the scenario "using touch", tag it `@touch` and run it on `mobile` only.
+
+## Adding tests later
+
+Prefer a new scenario for a newly critical rule. A unit test is added only if no scenario can reach the rule, and only after agreeing it with the owner.

@@ -1,0 +1,53 @@
+---
+description: General code style, structure, and quality rules
+alwaysApply: true
+---
+
+# Code Style
+
+## Comments
+
+- Do not create arbitrary code comments. Code should be self-descriptive.
+- Only add comments where necessary; prefer JSDoc for documentation.
+- Exception: `@legacy-migrated` / `@legacy-test` markers use `//` line comments (see the `component-design` skill).
+
+## Control Flow
+
+- Prefer **early returns** and clear conditionals; avoid deep nesting.
+
+## Styling
+
+- Use **CSS modules** where possible (`import styles from '...'` then `styles.navBar`).
+- Use normal CSS files where modules aren't possible or for global styles.
+- Use the design tokens in `src/styles/tokens.css` for colours, spacing and fonts; never hardcode these values.
+
+## Duplication (high priority)
+
+There must be 1 source of truth, so a change only ever needs to happen in 1 place.
+
+- **Never create duplication.** Before writing any helper, util, constant, type, component, hook, style, test helper, step or action, search the repo (Grep/Glob) for an existing one and reuse or extend it. Do not copy a block that already exists elsewhere, including in tests, CSS and e2e support code.
+- When you need near-identical logic a second time (or it will definitely be needed again), extract it in the same change instead of repeating it.
+- When you encounter existing duplication in code you are touching, or that your change directly relates to, refactor it as part of the change. If removing it would be a large or unrelated piece of work, leave it, list it in your summary, and ask via AskQuestion if a decision is needed.
+
+## Structure
+
+- Avoid **index/barrel files** unless there is a clear reason.
+- Do not create **pass-through re-export files** (e.g. `export { foo as bar } from "./foo"`). Import the canonical export at the call site instead.
+- Prefer plain exported functions over classes, including static-method "utility" classes. Classes are acceptable only for `Error` subclasses, stateful resources with a clear lifecycle, or when a library requires inheritance.
+
+## Variables
+
+- Do not create variables that are an exact duplicate of an existing variable. e.g:
+<!-- BAD -->
+```typescript
+    const creatureId = 123;
+    const enemyCreatureId = creatureId;
+```
+
+## Consistency
+
+- Follow existing patterns in the repo unless they conflict with best practices. If they do, ask via AskQuestion before changing.
+
+## Linting
+
+- Use any linting rules found in the repo when creating code. Ensure to use the correct import order if specified.

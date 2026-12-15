@@ -1,0 +1,49 @@
+:root {
+  --colour-paper: #f6f0e4;
+  --colour-paper-deep: #ece2cf;
+  --colour-line: #d9cdb4;
+  --colour-ink: #1f1b3a;
+  --colour-ink-soft: #4a4663;
+  --colour-night: #14122b;
+  --colour-night-glow: #2b2757;
+  --colour-lantern: #e3a53b;
+  --colour-moss: #2f6f62;
+  --colour-berry: #a23b5c;
+  --colour-focus: var(--colour-ink);
+
+  --colour-earth: #7a8f4a;
+  --colour-water: #3f84a8;
+  --colour-fire: #d2603a;
+  --colour-air: #8aa5c9;
+  --colour-aether: #8d5fd3;
+
+  --font-display: "Fraunces Variable", Georgia, "Times New Roman", serif;
+  --font-ui: "Figtree Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  --text-sm: 0.9375rem;
+  --text-base: clamp(1.0625rem, 1.02rem + 0.2vw, 1.1875rem);
+  --text-lg: clamp(1.25rem, 1.15rem + 0.5vw, 1.5rem);
+  --text-xl: clamp(1.5rem, 1.3rem + 1vw, 2rem);
+  --text-2xl: clamp(2rem, 1.6rem + 2vw, 3rem);
+  --text-3xl: clamp(2.5rem, 1.9rem + 3vw, 4rem);
+  --leading-tight: 1.15;
+  --leading-body: 1.6;
+
+  --size-1: 0.25rem;
+  --size-2: 0.5rem;
+  --size-3: 0.75rem;
+  --size-4: 1rem;
+  --size-5: 1.5rem;
+  --size-6: 2rem;
+  --size-7: 3rem;
+  --size-8: 4rem;
+  --size-9: 6rem;
+  --width-content: 72rem;
+
+  --radius-1: 0.75rem;
+  --radius-2: 1.25rem;
+  --radius-pill: 999px;
+
+  --focus-width: 3px;
+  --focus-offset: 3px;
+}

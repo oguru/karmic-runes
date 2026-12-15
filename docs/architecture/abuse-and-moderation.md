@@ -1,0 +1,153 @@
+# Abuse prevention and moderation
+
+Anonymous submission is the only public write path. This doc covers what stops it being abused, what the admin reviews, and how a takedown is guaranteed to work. Upload handling is in [uploads](uploads.md); tables are in [data-model](data-model.md).
+
+## Scope of the defence
+
+| Defended | Not fully preventable on free plans |
+|----|----|
+| Offensive or unlawful photographs and text going public | A determined flood spending the shared daily Workers, D1 and KV allowances ([below](#free-tier-denial-of-service)) |
+| Malicious or oversized files | A finder photographing something sensitive that moderation misses |
+| Scripted floods reaching D1 writes, KV writes or Images transformations | Copies of a photograph already downloaded before a takedown |
+| Leaking location metadata or IP addresses | |
+| A hidden photograph staying reachable | |
+
+## Submission gates
+
+Cheap checks run first and **no D1 write happens before a valid Turnstile token**, so unauthenticated garbage costs a Worker invocation but no database writes.
+
+| # | Gate | Refusal |
+|----|----|----|
+| 1 | `SUBMISSIONS_DISABLED` variable set (no D1 needed) | 503 `paused` |
+| 2 | Route, stone id format, `Content-Length` at most 3.25 MiB, required `X-Turnstile-Token` and `Idempotency-Key` (UUID) headers | 400 / 413 |
+| 3 | Workers Rate Limiting binding or WAF rule, if available (POC-7); in memory, no D1 | 429 |
+| 4 | Turnstile `siteverify` with the visitor IP; unreachable service fails closed | 403 `verification_failed` / 503 |
+| 5 | Read settings and the stone: stone `published`, `submissions_enabled` | 404 / 503 `paused` |
+| 6 | Token replay guard in D1 (one use per token) | 403 |
+| 7 | Limiter takes: network per hour, network per day, stone per day, global per day | 429 with `Retry-After` |
+| 8 | Backlog (`pending` count under the cap) and storage (`used + 2 MiB` within the cap) | 503 `backlog` / `full` |
+| 9 | Stream the body with a hard cap and validate fields (Zod) | 413 / 422 |
+| 10 | Reserve the event with its unique `submission_id` | 409 or the existing result |
+| 11 | Reserve two Images transformations against the monthly guard | 503 `capacity` |
+| 12 | [Pipeline](uploads.md#server-pipeline-the-security-boundary), then finalise | 415 / 422 / 500 / 201 |
+
+Every refusal returns JSON `{ code, message }` with a plain-English message the form shows as is.
+
+## Defaults
+
+The single place these numbers are written; the migration seeds `settings` from here and all are editable in admin.
+
+| Setting | Default | Meaning |
+|----|----|----|
+| `submissions_enabled` | on | Master switch |
+| `moderation_mode` | `manual` | `manual` holds every find; `auto` publishes first |
+| `limit_ip_hour` | 3 | Finds per network per hour |
+| `limit_ip_day` | 10 | Finds per network per day |
+| `limit_stone_day` | 10 | Finds per stone per day |
+| `limit_global_day` | 40 | Finds across the site per day |
+| `limit_pending` | 100 | Unreviewed finds before submissions pause |
+| `limit_transformations_month` | 4,000 | Images transformations we allow ourselves (platform allows 5,000) |
+| `storage_cap_bytes` | 800,000,000 | Stop accepting photographs; never deletes anything. Admin can raise it to at most 950,000,000 |
+
+Report limits are code constants: 10 per network per day, 100 per day overall.
+
+**Evaluation.** Three an hour and ten a day suits a household: an honest finder sends one, perhaps two. They can throttle shared networks (school trips, hotels, festivals, mobile carriers sharing one address), so the refusal states when to try again and the limits are editable. IPv6 is keyed by /64, which stops a household rotating addresses but not an attacker with many prefixes; the global cap of 40 is the real backstop, against an expected 0 to 5 a day. On a genuinely viral day finds beyond 40 are refused rather than risk the allowances; raise the setting deliberately. The monthly guard (4,000) sits under the platform's 5,000, and the daily cap alone already keeps use near 2,400. Fixed windows allow a short burst at a boundary (up to twice the limit); acceptable here.
+
+Limits count attempts that passed Turnstile, including failed uploads, so scripted retries cannot dodge them.
+
+## Rate-limit primitive
+
+One atomic statement in D1 serves every limit (network, stone, global, monthly transformations, Turnstile replay). KV counters are not used: reads and writes are not atomic, changes propagate slowly, and writes are capped at 1,000 a day.
+
+```sql
+INSERT INTO rate_limits (bucket, window_start, expires_at, count)
+VALUES (?1, ?2, ?3, ?5)
+ON CONFLICT (bucket, window_start) DO UPDATE SET count = count + ?5 WHERE count + ?5 <= ?4
+RETURNING count;
+```
+
+No returned row means the limit is reached. `?4` is the limit and `?5` the cost (1 for a find, 2 for transformations). Buckets look like `ip:<hash>:hour`, `stone:8:day`, `global:day`, `transformations:month`, `ts:<token-hash>`. Rows carry `expires_at` and the cron removes them a day later.
+
+**Network key.** From `CF-Connecting-IP`: IPv4 whole address, IPv6 the /64 prefix, then `HMAC-SHA-256` with `IP_HASH_SECRET`, truncated to 128 bits. Raw addresses are never stored or logged. Rotating the secret only resets counters.
+
+## Turnstile
+
+- The widget appears only on the find form and report dialog, mode Managed, `refresh-expired` automatic so a slow form never submits an expired token.
+- The Worker verifies server-side with the secret, the token and the visitor IP, and checks `success`, the expected `action` (`find` or `report`) and `hostname`. Client-side verification is never trusted.
+- Single use is enforced twice: Turnstile's own check and our D1 replay guard, because Turnstile's duplicate detection is eventually consistent.
+- Verification service down: refuse with 503 and a friendly retry message; never skip it.
+- Tests and local development use Cloudflare's documented dummy keys.
+
+## Kill switches
+
+- **Settings** (`submissions_enabled`), toggled in admin.
+- **`SUBMISSIONS_DISABLED`** Worker variable, editable in the Cloudflare dashboard, works when D1 itself is unavailable.
+- If settings cannot be read, submissions are refused (fail closed).
+- A single stone is paused by archiving it.
+- Reports stay available while submissions are off.
+
+## Free-tier denial of service
+
+An attacker willing to send enough traffic can spend the shared daily Workers, D1 and KV allowances and degrade the whole site, admin included, until 00:00 UTC. That cannot be prevented on free plans; the design limits the damage:
+
+- Hashed scripts, styles and fonts never invoke the Worker, so the shell keeps loading.
+- Cloudflare's network-level DDoS protection is included on Free and absorbs volumetric floods before the Worker.
+- Writes need a Turnstile token and sit behind hard caps, so the 100,000 daily D1 writes are hard to burn.
+- Public list endpoints are microcached for 60 s with the Cache API to reduce D1 reads under a flood.
+- One free WAF rate-limiting rule on `/api/*` and the Rate Limiting binding are used if POC-7 shows they are available.
+- Failure is closed, friendly and self-healing at the reset. No charge is possible.
+
+## Moderation
+
+### Recommendation: approve before publishing
+
+`manual` is the default. Photographs are the only user-generated content, volume is tiny, and one inappropriate public image costs far more than a delay. The cost is lag, so the confirmation sets expectations ("The curator checks every find; yours will appear soon") and the finder is never blocked waiting. An optional webhook (`NOTIFY_WEBHOOK_URL`) pings the admin phone with the stone number only, no personal data. If review becomes a chore, set `auto`: finds publish immediately and reports plus after-the-fact review take over. In both modes any text containing `http://`, `https://` or `www.` is held for review, and links are never rendered as clickable.
+
+Text is plain: control characters stripped, whitespace collapsed, lengths capped, rendered by React as text.
+
+### Admin actions
+
+| Action | Effect |
+|----|----|
+| Approve a find | Event and its pending photograph become `approved` together |
+| Reject a find | Event and photograph become `rejected`; purged after 30 days |
+| Remove a photograph only | Photograph `rejected`; the chapter stays as text |
+| Edit or clear a comment or place | Text edited in place; a `moderation_note` records why |
+| Remove a published chapter | Same as reject; reversible until the purge |
+| Switch submissions off | Settings or the variable above |
+| Retire a stone | `archived`: readable, unlisted, no new finds |
+
+### Reports
+
+Every public chapter with a photograph has "Report this" (reason, optional note, Turnstile). One report per network, chapter and photograph; limits above. Reports never hide anything by themselves, so they cannot be weaponised. The admin sees open reports newest first and either hides the item or dismisses it.
+
+### Consistency and takedown
+
+- Public requests read only the views; hiding changes D1 and applies to the next request.
+- KV values are deleted only by the purge, never on hide, so KV's propagation delay is irrelevant and un-hiding is instant.
+- Browsers may keep a copy for up to the 1-hour `max-age`. Workers Cache is off, so Cloudflare keeps no shared copy. Nothing can recall a file already downloaded.
+- The SQL takedown for emergencies is in [operations](operations.md#runbooks).
+
+### Retention
+
+| Data | Kept | Then |
+|----|----|----|
+| Rejected events and photographs | 30 days | Hard delete: reports, then images (KV bytes first), then events; at most 400 per run |
+| `ip_hash` on events and reports | 30 days | Set to null |
+| `processing` rows | 15 minutes | Deleted with any KV keys |
+| Rate-limit rows | Expiry plus 1 day | Deleted |
+| Admin sessions | Until expiry | Deleted |
+| Pending finds | Until reviewed | Never auto-deleted |
+| Approved content | Indefinitely | Removed on request or takedown |
+
+The purge touches only `rejected` and `processing` rows and never `approved` ones; it logs counts and is dry-run checked once before first use.
+
+## UK regulatory notes
+
+Not legal advice; check the regulator's current guidance.
+
+- **Online Safety Act.** A site where users share content is a user-to-user service, so illegal-content duties apply even when small. Ofcom expects an illegal-content risk assessment within three months of launch, recorded and reviewed yearly. For a low-risk service the basic measures are easy-to-find terms, a report tool backed by a process, the ability to review and remove illegal content quickly, and a named person responsible. The report button, takedown tools, About-page terms and a named contact cover these. Source: Ofcom, "Helping small services navigate the Online Safety Act".
+- **UK GDPR.** Photographs, comments and keyed-hash network keys may be personal data. Hashes are kept 30 days for abuse control; the About page says what is stored and how to ask for removal.
+- **PECR.** Only strictly necessary cookies are set (admin session and sign-in state), so no consent banner. POC-6 confirms what Turnstile stores.
+- **Defamation.** The website-operator defence relies on a prompt complaints and takedown process, which reports and the runbook provide.
+- **Child sexual abuse material.** Never keep or share it; remove it and report it to the Internet Watch Foundation.
