@@ -1,6 +1,8 @@
 .badge {
   --badge-colour: var(--colour-ink-soft);
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--size-1);
   padding: 0 var(--size-3);
   border: 2px solid var(--badge-colour);
   border-radius: var(--radius-pill);
@@ -8,6 +10,10 @@
   color: var(--colour-ink);
   font-size: var(--text-sm);
   font-weight: 600;
+}
+
+.badge > svg {
+  color: var(--badge-colour);
 }
 
 .element-earth {

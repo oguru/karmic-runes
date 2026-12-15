@@ -108,7 +108,7 @@ Target shape of `wrangler.jsonc`. The file exists from Slice 1.1 without the rou
 }
 ```
 
-- Vite emits hashed scripts, styles and fonts (bundled from Fontsource) to `/assets/`; textures live in `public/static/`. Both are excluded from `run_worker_first` so they never count as Worker requests. Everything else passes through the Worker, which serves the HTML shell for known routes and a real 404 otherwise. Under `npm run dev` only, `vite.config.ts` also excludes `/@*`, `/src/*` and `/node_modules/*` so Vite serves its client and source modules instead of the Worker answering 404.
+- Vite emits hashed scripts, styles and fonts (bundled from Fontsource) to `/assets/`; the paper grain, favicon, touch icon and default share image (used as `og:image` for any page without a portrait) live in `public/static/`, cached for a day. Both are excluded from `run_worker_first` so they never count as Worker requests. Everything else passes through the Worker, which serves the HTML shell for known routes and a real 404 otherwise. Under `npm run dev` only, `vite.config.ts` also excludes `/@*`, `/src/*` and `/node_modules/*` so Vite serves its client and source modules instead of the Worker answering 404.
 - Workers Cache stays off ([free-tier](free-tier.md#platform-behaviours-that-shape-the-design)).
 - The cron is cleanup, not a keep-alive; nothing breaks if it never runs.
 

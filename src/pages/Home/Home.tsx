@@ -1,6 +1,7 @@
 import { useLoaderData } from "react-router";
 
-import styles from "./Home.module.css";
+import { EmptyState } from "@/components/molecules/EmptyState/EmptyState";
+
 import { type homeLoader } from "./homeLoader";
 import { HomeRunes } from "./HomeRunes";
 
@@ -9,10 +10,9 @@ export const Home = () => {
 
   if (firstPage.items.length === 0) {
     return (
-      <section className={styles.empty}>
-        <h1>The first runes are being painted</h1>
+      <EmptyState glyph="stone" heading="The first runes are being painted">
         <p>Come back soon to meet them.</p>
-      </section>
+      </EmptyState>
     );
   }
 

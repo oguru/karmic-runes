@@ -6,7 +6,9 @@
   margin-block: var(--size-5);
   padding: var(--size-6) var(--size-5);
   border-radius: var(--radius-2);
-  background: radial-gradient(circle at 50% 45%, var(--glow-colour), var(--colour-night) 70%);
+  background:
+    var(--texture-stars),
+    radial-gradient(circle at 50% 45%, var(--glow-colour), var(--colour-night) 70%);
   color: var(--colour-paper);
   text-align: center;
 }
@@ -66,4 +68,16 @@
   flex-wrap: wrap;
   justify-content: center;
   gap: var(--size-2);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .floating .portrait {
+    animation: float 6s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes float {
+  to {
+    transform: translateY(calc(var(--size-2) * -1));
+  }
 }

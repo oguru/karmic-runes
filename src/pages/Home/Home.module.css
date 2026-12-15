@@ -1,12 +1,9 @@
-.empty {
-  padding-block: var(--size-8);
-}
-
 .hero {
   margin-block: var(--size-5);
   padding: var(--size-7) var(--size-5);
   border-radius: var(--radius-2);
-  background: linear-gradient(160deg, var(--colour-night), var(--colour-night-glow));
+  background:
+    var(--texture-stars), linear-gradient(160deg, var(--colour-night), var(--colour-night-glow));
   color: var(--colour-paper);
 }
 

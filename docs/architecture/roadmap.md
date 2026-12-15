@@ -142,7 +142,7 @@ No production code. A throwaway Worker on `workers.dev` is deleted at the end. R
 
 ### Slice 5.1 Visual polish
 
-- [ ] Motion (floating hero, legendary foil, scroll reveals, all honouring `prefers-reduced-motion`), textures, element glyphs, empty and error states, favicon and share image
+- [x] Motion (floating hero, legendary foil, scroll reveals, all honouring `prefers-reduced-motion`), textures, element glyphs, empty and error states, favicon and share image
 - [ ] JPEG `og` variant for portraits if POC-10 found a problem
 
 ### Slice 5.2 Performance and accessibility

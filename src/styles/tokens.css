@@ -18,6 +18,17 @@
   --colour-aether: #8d5fd3;
 
   --colour-rare: #5a54c8;
+  --colour-star: color-mix(in srgb, var(--colour-paper) 75%, transparent);
+
+  --texture-stars:
+    radial-gradient(circle at 8% 24%, var(--colour-star) 1px, transparent 1.5px),
+    radial-gradient(circle at 21% 71%, var(--colour-star) 1px, transparent 1.5px),
+    radial-gradient(circle at 34% 12%, var(--colour-star) 1px, transparent 1.5px),
+    radial-gradient(circle at 47% 58%, var(--colour-star) 1px, transparent 1.5px),
+    radial-gradient(circle at 63% 83%, var(--colour-star) 1px, transparent 1.5px),
+    radial-gradient(circle at 76% 19%, var(--colour-star) 1px, transparent 1.5px),
+    radial-gradient(circle at 88% 64%, var(--colour-star) 1px, transparent 1.5px),
+    radial-gradient(circle at 94% 9%, var(--colour-star) 1px, transparent 1.5px);
 
   --font-display: "Fraunces Variable", Georgia, "Times New Roman", serif;
   --font-ui: "Figtree Variable", system-ui, -apple-system, "Segoe UI", sans-serif;

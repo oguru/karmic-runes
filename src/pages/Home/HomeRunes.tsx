@@ -4,12 +4,16 @@ import { StoneGrid } from "@/components/molecules/StoneGrid/StoneGrid";
 import { useLoadMore } from "@/hooks/useLoadMore";
 import { type ApiPage } from "@/models/api/ApiPage";
 import { type PublicStoneSummary } from "@/models/stones/PublicStoneSummary";
+import motion from "@/styles/motion.module.css";
+import { classNames } from "@/utils/view/classNames";
 
 import styles from "./Home.module.css";
 
 type HomeRunesProps = {
   firstPage: ApiPage<PublicStoneSummary>;
 };
+
+const sectionClassName = classNames(styles.section, motion.reveal);
 
 const HOW_IT_WORKS = [
   "Find a rune hidden somewhere near you.",
@@ -35,7 +39,7 @@ export const HomeRunes = ({ firstPage }: HomeRunesProps) => {
           </a>
         </p>
       </section>
-      <section className={styles.section} aria-labelledby="how-it-works">
+      <section className={sectionClassName} aria-labelledby="how-it-works">
         <h2 id="how-it-works">How it works</h2>
         <ol className={styles.steps}>
           {HOW_IT_WORKS.map((step) => (
@@ -44,7 +48,7 @@ export const HomeRunes = ({ firstPage }: HomeRunesProps) => {
         </ol>
       </section>
       {featured.length > 0 && (
-        <section className={styles.section} aria-labelledby="featured-runes">
+        <section className={sectionClassName} aria-labelledby="featured-runes">
           <h2 id="featured-runes">Featured runes</h2>
           <ul className={styles.strip}>
             {featured.map((stone) => (
@@ -55,7 +59,7 @@ export const HomeRunes = ({ firstPage }: HomeRunesProps) => {
           </ul>
         </section>
       )}
-      <section className={styles.section} aria-labelledby="runes">
+      <section className={sectionClassName} aria-labelledby="runes">
         <h2 id="runes">All runes</h2>
         <StoneGrid>
           {items.map((stone) => (

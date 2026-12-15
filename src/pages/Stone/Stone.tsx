@@ -32,6 +32,7 @@ export const Stone = () => {
       <StoneHeaderPanel
         id={stone.id}
         element={stone.element}
+        floating
         heading={<h1>{getStoneTitle(stone)}</h1>}
         tagline={stone.tagline}
         portrait={

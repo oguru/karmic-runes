@@ -1,7 +1,7 @@
 import { type Context } from "hono";
 
 import { BOOT_ELEMENT_ID } from "@/constants/boot";
-import { SITE_NAME } from "@/constants/site";
+import { DEFAULT_SHARE_IMAGE_PATH, SITE_NAME } from "@/constants/site";
 import { TURNSTILE_SITE_KEY_META } from "@/constants/turnstile";
 import { type BootData } from "@/models/api/BootData";
 import { type BootPayload } from "@/models/api/BootPayload";
@@ -34,7 +34,7 @@ const metaTags = (
   if (status === 404 || noindex) return metaTag("name", "robots", "noindex");
 
   const url = path === "/" ? origin : `${origin}${path}`;
-  const imageUrl = imageId ? `${origin}/images/${imageId}` : null;
+  const imageUrl = imageId ? `${origin}/images/${imageId}` : `${origin}${DEFAULT_SHARE_IMAGE_PATH}`;
 
   return [
     metaTag("name", "description", description),
@@ -44,8 +44,8 @@ const metaTags = (
     metaTag("property", "og:title", title),
     metaTag("property", "og:description", description),
     metaTag("property", "og:url", url),
-    metaTag("name", "twitter:card", imageUrl ? "summary_large_image" : "summary"),
-    ...(imageUrl ? [metaTag("property", "og:image", imageUrl)] : [])
+    metaTag("name", "twitter:card", "summary_large_image"),
+    metaTag("property", "og:image", imageUrl)
   ].join("");
 };
 

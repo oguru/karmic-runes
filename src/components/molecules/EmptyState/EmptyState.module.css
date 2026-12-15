@@ -1,0 +1,17 @@
+.emptyState {
+  padding-block: var(--size-8);
+  text-align: center;
+}
+
+.glyph {
+  display: grid;
+  place-items: center;
+  width: var(--size-9);
+  height: var(--size-9);
+  margin: 0 auto var(--size-5);
+  border-radius: 50%;
+  background:
+    var(--texture-stars), radial-gradient(circle, var(--colour-night-glow), var(--colour-night));
+  color: var(--colour-lantern);
+  font-size: var(--size-7);
+}

@@ -24,6 +24,45 @@
 
 .rarity-legendary {
   --frame-colour: var(--colour-lantern);
+  --foil-light: color-mix(in srgb, var(--colour-lantern) 35%, var(--colour-paper));
+  border-color: transparent;
+  background-image:
+    linear-gradient(var(--colour-paper-deep), var(--colour-paper-deep)),
+    linear-gradient(
+      110deg,
+      var(--colour-lantern) 30%,
+      var(--foil-light) 50%,
+      var(--colour-lantern) 70%
+    );
+  background-origin: padding-box, border-box;
+  background-clip: padding-box, border-box;
+  background-size:
+    100% 100%,
+    250% 100%;
+  background-position:
+    0 0,
+    100% 0;
+  background-repeat: no-repeat;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .rarity-legendary {
+    animation: foil 3.5s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes foil {
+  from {
+    background-position:
+      0 0,
+      100% 0;
+  }
+
+  to {
+    background-position:
+      0 0,
+      0 0;
+  }
 }
 
 .image {
