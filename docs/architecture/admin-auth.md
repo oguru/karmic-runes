@@ -16,7 +16,7 @@ One admin, Google sign-in, as little code as possible. No authentication-as-a-se
 
 - Create a Google Cloud project with **no billing account**; sign-in does not need one. Never enable a paid Google service.
 - Prefer **Personal mode** on the consent configuration: only the creating account can sign in, no verification, no seven-day token expiry. It cannot be changed afterwards. The fallback is External in Testing with one test user and only `openid email profile`, which has no seven-day expiry either. POC-8 decides.
-- Web application client with redirect URIs `https://karmicstones.co.uk/auth/google/callback` and `http://localhost:5173/auth/google/callback`.
+- Web application client with redirect URIs `https://karmicrunes.co.uk/auth/google/callback` and `http://localhost:5174/auth/google/callback`.
 - **Unused OAuth clients are deleted after six months**, restorable for about 30 days. Signing in to admin at least monthly keeps it in use; there are no keep-alive requests. If it is deleted, restore it or create a new client and update `GOOGLE_CLIENT_ID` and the secret ([operations](operations.md#runbooks)).
 
 ## Flow
@@ -53,3 +53,5 @@ More than one admin, roles, passkeys, refresh tokens (no Google API is called af
 ## Review checklist (Phase 5)
 
 Redirect URI matches exactly; `state`, `nonce` and PKCE all verified; signature, issuer, audience and expiry checked; allowlist by `sub`; cookie flags as above; CSRF enforced on every mutation; logout and revoke work; the client bundle contains no secret names; admin responses are not cacheable.
+
+Worked through against the code and a production build in Slice 5.3: every item holds, and empty allowlist entries are ignored so a blank `ADMIN_GOOGLE_SUB` can never match. Only the redirect URI against the Google console is left for the by-hand production check ([roadmap](roadmap.md), Slice 2.2).

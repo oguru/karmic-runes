@@ -8,10 +8,15 @@ export type AdminEnv = { Bindings: Env; Variables: { session: SessionRow } };
 
 const READ_ONLY_METHODS = ["GET", "HEAD"];
 
-export const isAllowlisted = (allowlist: string, sub: string) =>
-  allowlist
+/**
+ * Whether `sub` is in the comma-separated allowlist. An unset allowlist (not yet configured in
+ * the dashboard) allows nobody.
+ */
+export const isAllowlisted = (allowlist: string | undefined, sub: string) =>
+  (allowlist ?? "")
     .split(",")
     .map((entry) => entry.trim())
+    .filter((entry) => entry !== "")
     .includes(sub);
 
 export const isTrustedRequest = (request: Request, origin: string, csrfToken: string) =>

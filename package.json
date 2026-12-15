@@ -15,6 +15,8 @@
     "cf-typegen": "wrangler types --env-file .dev.vars.example",
     "db:migrate": "wrangler d1 migrations apply karmic-runes --local",
     "db:seed": "node scripts/seed.mjs",
+    "backup": "node scripts/backup.mjs",
+    "restore:photos": "node scripts/restorePhotos.mjs",
     "e2e": "bddgen && playwright test",
     "e2e:wip": "bddgen --tags @wip && playwright test",
     "e2e:steps": "bddgen export",

@@ -40,7 +40,7 @@ Admin sign-in only: Worker <----> Google OpenID Connect
 
 | Area | Decision |
 |----|----|
-| Hosting | One Worker with Static Assets on `karmicstones.co.uk`; free plans only |
+| Hosting | One Worker with Static Assets on `karmicrunes.co.uk`; free plans only |
 | Front end | React, Vite and TypeScript single-page app, React Router data router, CSS Modules and design tokens; no UI kit, state library or CSS framework |
 | First paint | The Worker inlines the page's data and Open Graph tags into the HTML, and a stone page also gets a preload hint for its portrait, so a first visit needs no extra fetch and the photograph downloads while the script loads |
 | API | Hono, Zod validation at every boundary, raw parameterised SQL |
@@ -103,8 +103,8 @@ Target shape of `wrangler.jsonc`. The file exists from Slice 1.1 without the rou
   "kv_namespaces": [{ "binding": "PHOTOS", "id": "<id>" }],
   "images": { "binding": "IMAGES" },
   "triggers": { "crons": ["17 3 * * *"] },
-  "routes": [{ "pattern": "karmicstones.co.uk", "custom_domain": true }],
-  "vars": { "PUBLIC_ORIGIN": "https://karmicstones.co.uk" }
+  "routes": [{ "pattern": "karmicrunes.co.uk", "custom_domain": true }],
+  "vars": { "PUBLIC_ORIGIN": "https://karmicrunes.co.uk" }
 }
 ```
 
@@ -116,7 +116,7 @@ Target shape of `wrangler.jsonc`. The file exists from Slice 1.1 without the rou
 
 Set by `worker/lib/securityHeaders.ts` on every response (a header a route already set is kept, as for photographs), with `public/_headers` covering hashed assets (long cache, `nosniff`). The Content-Security-Policy is skipped under `npm run dev`, whose hot reloading needs inline scripts and styles; `npm run preview` and the scenarios run with it:
 
-- `Content-Security-Policy`: `default-src 'self'; script-src 'self' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; connect-src 'self' https://challenges.cloudflare.com; img-src 'self' data: blob:; style-src 'self'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'`. Inline styles are avoided; the final policy is audited in Slices 1.4 and 5.3.
+- `Content-Security-Policy`: `default-src 'self'; script-src 'self' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; connect-src 'self' https://challenges.cloudflare.com; img-src 'self' data: blob:; style-src 'self'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'`. Inline styles are avoided. The policy was audited in Slice 5.3 against a production build: no violations on the public pages, the find form or the admin screens.
 - `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy: geolocation=(self), camera=(), microphone=()`, and HSTS once launch checks pass.
 - The inlined page data escapes `<` so it can never close its script element.
 
@@ -147,7 +147,7 @@ The repo already contains ESLint, Prettier and TypeScript configs (`eslint.confi
 - The React Compiler runs through `@rolldown/plugin-babel` with `reactCompilerPreset`, because `@vitejs/plugin-react` 6 has no `babel` option.
 - Formatting is Prettier (width 100, double quotes, no trailing commas) plus ESLint `--fix`, applied on save. ESLint does not run Prettier, so `npm run format` formats and `npm run check` verifies. `.prettierignore` excludes `*.md` and `*.mdc`.
 - `no-console` allows only `warn` and `error`, which is what Worker logging uses. Logs never contain addresses, tokens or photograph data.
-- Scripts: `dev`, `build`, `preview`, `lint`, `lint:fix`, `format`, `format:check`, `tsc` (`tsc -b`), `cf-typegen`, `db:migrate`, `db:seed` and `check` (lint, Prettier check, type-check, build). `e2e`, `e2e:wip` and `e2e:steps` (Playwright with `playwright-bdd`, see [testing](testing.md#running-the-scenarios)); `backup` arrives in Slice 5.4.
+- Scripts: `dev`, `build`, `preview`, `lint`, `lint:fix`, `format`, `format:check`, `tsc` (`tsc -b`), `cf-typegen`, `db:migrate`, `db:seed`, `backup`, `restore:photos` and `check` (lint, Prettier check, type-check, build). `e2e`, `e2e:wip` and `e2e:steps` (Playwright with `playwright-bdd`, see [testing](testing.md#running-the-scenarios)).
 
 ## Dependencies
 

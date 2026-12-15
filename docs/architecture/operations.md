@@ -5,8 +5,8 @@ Accounts, configuration, deployment, backups, migration and runbooks for a one-p
 ## Accounts and setup (Phase 0)
 
 1. Cloudflare account on the Free plan. Confirm no payment method is requested and none is added (POC-1).
-2. List the existing DNS records of `karmicstones.co.uk` (email records especially), add the zone, copy the records, change nameservers at the registrar and wait for Active. Keep domain auto-renew on and the registrar login protected with two-factor: every address written on a stone depends on this domain.
-3. Create the D1 database `karmic-runes` (location hint `weur`), the KV namespace `karmic-runes-photos`, and a Turnstile widget for the production hostname. The Images binding needs only Wrangler config.
+2. List the existing DNS records of `karmicrunes.co.uk` (email records especially), add the zone, copy the records, change nameservers at the registrar and wait for Active. Keep domain auto-renew on and the registrar login protected with two-factor: every address written on a stone depends on this domain.
+3. Create the D1 database `karmic-runes` (location hint `weur`), the KV namespace `karmic-runes` (bound as `PHOTOS`), and a Turnstile widget for the production hostname. The Images binding needs only Wrangler config.
 4. Create the Google Cloud project and OAuth client ([admin-auth](admin-auth.md#google-client-lifecycle)).
 5. Install Node LTS, run `wrangler login` (browser OAuth). Never put an API token in the repo; the only token ever needed is a read-only KV token for the backup script, kept on the local machine.
 
@@ -14,7 +14,7 @@ Accounts, configuration, deployment, backups, migration and runbooks for a one-p
 
 | Name | Type | Notes |
 |----|----|----|
-| `PUBLIC_ORIGIN` | Variable | `https://karmicstones.co.uk`; used in the CSRF origin check, sign-in redirect, Open Graph tags and sitemap |
+| `PUBLIC_ORIGIN` | Variable | `https://karmicrunes.co.uk`; used in the CSRF origin check, sign-in redirect, Open Graph tags and sitemap |
 | `TURNSTILE_SITE_KEY` | Variable | Public by design; the Worker puts it in every HTML shell as a `turnstile-site-key` meta tag for the widget |
 | `GOOGLE_CLIENT_ID` | Variable | Public by design |
 | `ADMIN_GOOGLE_SUB` | Variable, set in the dashboard | Comma-separated allowlist; not committed |
@@ -25,6 +25,8 @@ Accounts, configuration, deployment, backups, migration and runbooks for a one-p
 | `IP_HASH_SECRET` | Secret | Rotating only resets rate-limit counters |
 | `AUTH_COOKIE_SECRET` | Secret | Rotating invalidates in-flight sign-ins |
 | `NOTIFY_WEBHOOK_URL` | Secret, optional | Moderation ping: a plain-text POST naming the rune, sent when a find is left pending |
+
+`GOOGLE_CLIENT_ID` is in `wrangler.jsonc`. Locally, `.dev.vars` must override `PUBLIC_ORIGIN` with the dev server's address (`http://localhost:5174`), which must also be a redirect URI on the Google client; otherwise Google sends the browser back to production. Variables marked "dashboard" are set in the Cloudflare dashboard under the Worker's Settings, Variables and Secrets. `"keep_vars": true` in `wrangler.jsonc` stops `wrangler deploy` from deleting them; without it every deploy removes anything not in the file.
 
 Local values live in a git-ignored `.dev.vars`, using Cloudflare's dummy Turnstile keys. Nothing secret reaches the browser, logs or the bundle; the browser never touches D1, KV or any token.
 
@@ -44,11 +46,12 @@ Rollback: `wrangler rollback` for code; D1 Time Travel (7 days on Free) for data
 
 Cloudflare may end a free service and owes no retention, so a copy outside Cloudflare is essential.
 
-- **Database.** `wrangler d1 export karmic-runes --remote --output backups/<date>/db.sql` writes schema and data (the export briefly blocks the database, fine at this size).
-- **Photographs.** `scripts/backup-photos` reads `images` from the export, fetches each KV key and writes `<id>-large.webp` and `<id>-thumb.webp` plus `manifest.json` with SHA-256 values; the large hash is compared with `images.sha256`. The fetch mechanism (a `wrangler kv key get` loop or the REST API) is chosen in POC-12; reads count against 100,000 a day, which is ample.
+- **Command.** `npm run backup` makes `backups/<yyyy-mm-dd-hh-mm>/` (UTC) holding the database and the photographs; `--local` backs up local state instead.
+- **Database.** `db.sql` comes from `wrangler d1 export karmic-runes --remote` and holds the schema, the migration history, the data and `sqlite_sequence` (the export briefly blocks the database, fine at this size).
+- **Photographs.** The script lists non-processing rows of `images`, fetches each KV key with `wrangler kv key get` (the POC-12 default, four calls at a time) and writes `<id>-large.webp` and `<id>-thumb.webp` plus `manifest.json` with sizes and SHA-256 values. Each variant must be a WebP of the size recorded in `images`, and the large one must match `images.sha256`; a missing key prints "Value not found" and exits 0, so that is how it is caught. Any problem exits 1 and writes no manifest. Reads count against 100,000 a day, which is ample.
 - **Cadence.** Monthly, before every migration, and after large approval sessions. Keep two copies on different devices; `backups/` is git-ignored.
 - **Originals.** The site stores none ([ADR-0002](../adr/0002-no-originals-retained.md)); keep your portrait originals yourself.
-- **Restore drill** (once at launch, then yearly): create scratch D1 and KV, apply migrations, import the SQL, run `scripts/restore-photos`, compare counts and hashes, and make sure `sqlite_sequence` for `stones` is at least the highest id ever printed so numbers are never reissued.
+- **Restore drill** (once at launch, then yearly): create scratch D1 and KV, import the SQL into the empty scratch database with `wrangler d1 execute <scratch> --remote --file backups/<folder>/db.sql` (it creates the schema, so do not apply migrations first), then `npm run restore:photos -- backups/<folder> --namespace-id <scratch KV id>`. The script checks every file against the manifest, writes the keys and reads each back to compare its hash. Then compare the row counts, and make sure `sqlite_sequence` for `stones` is at least the highest id ever printed so numbers are never reissued. `--local` restores into local KV instead.
 
 ## Migration path
 

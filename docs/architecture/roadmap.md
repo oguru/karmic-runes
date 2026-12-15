@@ -23,10 +23,10 @@ No production code. A throwaway Worker on `workers.dev` is deleted at the end. R
 
 ### Slice 0.1 Accounts, domain and services
 
-- [ ] **POC-1** Cloudflare account on Free with no payment method requested; copy existing DNS records, add the `karmicstones.co.uk` zone, change nameservers, wait for Active
-- [ ] Create D1 (`weur` hint), the KV namespace and a Turnstile widget; confirm the Images binding deploys on Free without a card
+- [x] **POC-1** Cloudflare account on Free with no payment method requested; copy existing DNS records, add the `karmicrunes.co.uk` zone, change nameservers, wait for Active
+- [x] Create D1 (`weur` hint), the KV namespace and a Turnstile widget; confirm the Images binding deploys on Free without a card
 - [ ] Create the Google Cloud project with no billing, consent configuration (Personal mode if offered) and the web client with its redirect URIs
-- [ ] Confirm the billing pages show no payment method and no paid plan anywhere
+- [x] Confirm the billing pages show no payment method and no paid plan anywhere
 
 ### Slice 0.2 Core PoC: the image pipeline
 
@@ -75,7 +75,7 @@ No production code. A throwaway Worker on `workers.dev` is deleted at the end. R
 ### Slice 1.4 First deploy (no user-visible behaviour)
 
 - [x] Security headers and CSP in Worker middleware; `public/_headers` for hashed assets
-- [ ] Deploy to `workers.dev`, then attach `karmicstones.co.uk`; confirm hashed assets never invoke the Worker and Workers Cache is off
+- [ ] Deploy to `workers.dev`, then attach `karmicrunes.co.uk`; confirm hashed assets never invoke the Worker and Workers Cache is off
 - [ ] Production shows the empty state ("The first runes are being painted")
 
 ## Phase 2 — Image pipeline and admin
@@ -152,12 +152,13 @@ No production code. A throwaway Worker on `workers.dev` is deleted at the end. R
 
 ### Slice 5.3 Security and compliance
 
-- [ ] Work through the [admin auth checklist](admin-auth.md#review-checklist-phase-5); audit CSP and headers; search the built bundle for secret names
+- [x] Work through the [admin auth checklist](admin-auth.md#review-checklist-phase-5); audit CSP and headers; search the built bundle for secret names
 - [ ] Record the Online Safety Act illegal-content risk assessment (due within three months of launch); About page terms, privacy and a named contact; check the report tool; rehearse the takedown runbook
 
 ### Slice 5.4 Operations and launch
 
-- [ ] `npm run backup` and restore scripts; restore drill; put the routine checks in your calendar
+- [x] `npm run backup` and restore scripts
+- [ ] Restore drill; put the routine checks in your calendar
 - [ ] Launch checklist: `workers_dev` and preview URLs off, `exiftool` on a served photograph, announce
 
 ## Backlog
