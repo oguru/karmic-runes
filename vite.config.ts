@@ -11,6 +11,7 @@ const e2eVars = {
   PUBLIC_ORIGIN: `http://${E2E_HOST}:${E2E_PORT}`,
   ADMIN_GOOGLE_SUB: E2E_ADMIN_SUB ?? "",
   GOOGLE_CLIENT_ID: "e2e-google-client-id",
+  TURNSTILE_SITE_KEY: "1x00000000000000000000AA",
   AUTH_COOKIE_SECRET: "e2e-auth-cookie-secret"
 };
 

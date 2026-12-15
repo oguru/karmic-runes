@@ -2,6 +2,7 @@ import { type Context } from "hono";
 
 import { BOOT_ELEMENT_ID } from "@/constants/boot";
 import { SITE_NAME } from "@/constants/site";
+import { TURNSTILE_SITE_KEY_META } from "@/constants/turnstile";
 import { type BootData } from "@/models/api/BootData";
 import { type BootPayload } from "@/models/api/BootPayload";
 
@@ -48,6 +49,9 @@ const metaTags = (
   ].join("");
 };
 
+const siteKeyTag = (siteKey: string | undefined) =>
+  siteKey ? metaTag("name", TURNSTILE_SITE_KEY_META, siteKey) : "";
+
 const bootScript = ({ path, data }: ShellPage) =>
   data
     ? `<script id="${BOOT_ELEMENT_ID}" type="application/json">${serialiseBoot({ path, data })}</script>`
@@ -64,7 +68,10 @@ export const renderShell = async (context: Context<{ Bindings: Env }>, page: She
     .on("title", { element: (element) => void element.setInnerContent(page.title) })
     .on("head", {
       element: (element) =>
-        void element.append(metaTags(page, context.env.PUBLIC_ORIGIN), { html: true })
+        void element.append(
+          metaTags(page, context.env.PUBLIC_ORIGIN) + siteKeyTag(context.env.TURNSTILE_SITE_KEY),
+          { html: true }
+        )
     })
     .on("body", { element: (element) => void element.prepend(bootScript(page), { html: true }) })
     .transform(shell);

@@ -57,6 +57,17 @@ export const router = createBrowserRouter([
           { index: true, Component: Home, loader: homeLoader },
           { path: "about", Component: About },
           { path: ":id", Component: Stone, loader: stoneLoader },
+          {
+            path: ":id/found",
+            lazy: async () => {
+              const [{ Find }, { findLoader }] = await Promise.all([
+                import("@/pages/Find/Find"),
+                import("@/pages/Find/findLoader")
+              ]);
+
+              return { Component: Find, loader: findLoader };
+            }
+          },
           { path: "*", Component: NotFound }
         ]
       }

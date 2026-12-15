@@ -106,9 +106,9 @@ No production code. A throwaway Worker on `workers.dev` is deleted at the end. R
 
 ### Slice 3.1 Find form (no automated tests)
 
-- [ ] Lazy route `/:id/found`: photo picker (take or choose; the picker and client pipeline already exist from Slice 2.3), client pipeline per [uploads](uploads.md#client-pipeline-ux-only), preview, progress, error and retry states
-- [ ] Fields (place, outcome, where moved, comment), Turnstile and idempotency key
-- [ ] Confirmation screen with moderation expectations, privacy hint and etiquette copy
+- [x] Lazy route `/:id/found`: photo picker (take or choose; the picker and client pipeline already exist from Slice 2.3), client pipeline per [uploads](uploads.md#client-pipeline-ux-only), preview, progress, error and retry states
+- [x] Fields (place, outcome, where moved, comment), Turnstile and idempotency key
+- [x] Confirmation screen with moderation expectations, privacy hint and etiquette copy
 
 ### Slice 3.2 Submit endpoint (delivers **C4**)
 

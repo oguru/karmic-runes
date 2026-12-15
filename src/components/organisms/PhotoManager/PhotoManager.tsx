@@ -7,7 +7,7 @@ import { ConfirmDialog } from "@/components/molecules/ConfirmDialog/ConfirmDialo
 import { PhotoPicker } from "@/components/molecules/PhotoPicker/PhotoPicker";
 import { ADMIN_IMAGES_PATH } from "@/constants/admin";
 import { IMAGE_ALT_LIMIT } from "@/constants/stones";
-import { PHOTO_FIELD } from "@/constants/uploads";
+import { PHOTO_FIELD, UPLOAD_FILE_NAME } from "@/constants/uploads";
 import { useAdminAction } from "@/hooks/useAdminAction";
 import { type PublicImage } from "@/models/stones/PublicImage";
 
@@ -19,8 +19,6 @@ type PhotoManagerProps = {
   maxPhotos?: number;
   addLabel: string;
 };
-
-const UPLOAD_FILE_NAME = "photo.jpg";
 
 /**
  * Lists a rune's or chapter's photographs with their descriptions, order and removal, and adds

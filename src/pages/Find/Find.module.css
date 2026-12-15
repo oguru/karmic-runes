@@ -1,0 +1,30 @@
+.page {
+  display: grid;
+  gap: var(--size-4);
+  max-width: 40rem;
+  margin-inline: auto;
+  padding-block: var(--size-5);
+}
+
+.form {
+  composes: page;
+  gap: var(--size-5);
+}
+
+.photo {
+  display: grid;
+  gap: var(--size-3);
+}
+
+.preview {
+  max-height: 20rem;
+  border-radius: var(--radius-1);
+  object-fit: contain;
+}
+
+.summary {
+  margin: 0;
+  padding: var(--size-3) var(--size-4);
+  border: 2px solid var(--colour-berry);
+  border-radius: var(--radius-1);
+}

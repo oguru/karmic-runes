@@ -17,6 +17,7 @@ export const MAX_IMAGE_BYTES = 3 * MEBIBYTE;
 export const MAX_VARIANT_BYTES = MEBIBYTE;
 
 export const PHOTO_FIELD = "photo";
+export const UPLOAD_FILE_NAME = "photo.jpg";
 export const MAX_PHOTOS_PER_CHAPTER = 6;
 
 export const CLIENT_MAX_ORIGINAL_BYTES = 20 * MEBIBYTE;

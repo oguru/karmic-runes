@@ -1,11 +1,10 @@
-import { type ChangeEvent, useEffect, useRef, useState } from "react";
+import { type ChangeEvent, useRef, useState } from "react";
 
 import { Button } from "@/components/atoms/Button/Button";
+import { useBlobPreview } from "@/hooks/useBlobPreview";
 import { PhotoProblemError, processPhoto } from "@/utils/photos/processPhoto";
 
 import styles from "./PhotoPicker.module.css";
-
-type Preview = { blob: Blob; url: string };
 
 type PhotoPickerProps = {
   uploadLabel: string;
@@ -22,16 +21,10 @@ const PROCESSING_FAILURE = "That photograph could not be prepared. Try another o
 export const PhotoPicker = ({ uploadLabel, disabled = false, onUpload }: PhotoPickerProps) => {
   const cameraInput = useRef<HTMLInputElement>(null);
   const libraryInput = useRef<HTMLInputElement>(null);
-  const [preview, setPreview] = useState<Preview | null>(null);
+  const [preview, showPreview] = useBlobPreview();
   const [problem, setProblem] = useState<string | null>(null);
   const [preparing, setPreparing] = useState(false);
   const [uploading, setUploading] = useState(false);
-
-  useEffect(() => {
-    if (!preview) return;
-
-    return () => URL.revokeObjectURL(preview.url);
-  }, [preview]);
 
   const handleChoice = async (event: ChangeEvent<HTMLInputElement>) => {
     const [file] = event.target.files ?? [];
@@ -44,11 +37,9 @@ export const PhotoPicker = ({ uploadLabel, disabled = false, onUpload }: PhotoPi
     setPreparing(true);
 
     try {
-      const blob = await processPhoto(file);
-
-      setPreview({ blob, url: URL.createObjectURL(blob) });
+      showPreview(await processPhoto(file));
     } catch (error) {
-      setPreview(null);
+      showPreview(null);
       setProblem(error instanceof PhotoProblemError ? error.message : PROCESSING_FAILURE);
     } finally {
       setPreparing(false);
@@ -60,7 +51,7 @@ export const PhotoPicker = ({ uploadLabel, disabled = false, onUpload }: PhotoPi
 
     setUploading(true);
 
-    if (await onUpload(preview.blob)) setPreview(null);
+    if (await onUpload(preview.blob)) showPreview(null);
 
     setUploading(false);
   };
@@ -101,7 +92,7 @@ export const PhotoPicker = ({ uploadLabel, disabled = false, onUpload }: PhotoPi
             <Button onClick={handleUpload} disabled={isBusy}>
               {uploading ? "Uploading…" : uploadLabel}
             </Button>
-            <Button onClick={() => setPreview(null)} disabled={isBusy}>
+            <Button onClick={() => showPreview(null)} disabled={isBusy}>
               Change
             </Button>
           </div>

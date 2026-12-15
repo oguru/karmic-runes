@@ -1,12 +1,11 @@
 import { useState } from "react";
 import { useRevalidator } from "react-router";
 
+import { NETWORK_FAILURE_MESSAGE } from "@/constants/messages";
 import { useAdminSession } from "@/hooks/useAdminSession";
 import { readAdminFailure, sendAdmin } from "@/utils/api/adminApi";
 
 type ActionOptions = { method: "POST" | "PUT" | "DELETE"; body?: unknown };
-
-const NETWORK_FAILURE = "The archive is resting. Please try again.";
 
 /**
  * Runs changes against the admin API one at a time, tracking whether one is in flight and why the
@@ -40,7 +39,7 @@ export const useAdminAction = () => {
 
       return response;
     } catch {
-      setError(NETWORK_FAILURE);
+      setError(NETWORK_FAILURE_MESSAGE);
 
       return null;
     } finally {

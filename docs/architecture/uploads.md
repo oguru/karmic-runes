@@ -26,7 +26,7 @@ Quality and size values are starting points tuned in POC-2 on real photographs.
 
 ## Client pipeline (UX only)
 
-Built as `processPhoto` (`src/utils/photos/`) and the `PhotoPicker` component, used by the admin screens now and the find form later. Step 7 (progress, idempotency key, Turnstile token) belongs to the find form.
+Built as `processPhoto` (`src/utils/photos/`) and the `PhotoPicker` component, used by the admin screens and the find form. Step 7 (progress, idempotency key, Turnstile token) is `submitFind` (`src/utils/api/`) with `useFindSubmission` (`src/pages/Find/`); the field and header names are in `src/constants/finds.ts`.
 
 1. Two buttons: **Take a photo** (`capture="environment"`) and **Choose a photo**. `accept="image/jpeg,image/png,image/webp"`, explicitly restricted and omitting HEIC, which makes iOS convert HEIC to JPEG on selection (to confirm on device in POC-9).
 2. Sniff the first bytes, not `file.type`. A genuine HEIC that arrives anyway gets a friendly message; the server never accepts it.

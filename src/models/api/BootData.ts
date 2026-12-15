@@ -9,4 +9,5 @@ import { type PublicStoneSummary } from "@/models/stones/PublicStoneSummary";
 export type BootData =
   | { type: "home"; stones: ApiPage<PublicStoneSummary> }
   | { type: "stone"; stone: PublicStone; events: ApiPage<PublicEvent> }
+  | { type: "find"; stone: PublicStone }
   | { type: "notFound" };

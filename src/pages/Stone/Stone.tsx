@@ -1,4 +1,4 @@
-import { useLoaderData } from "react-router";
+import { Link, useLoaderData } from "react-router";
 
 import { StonePhoto } from "@/components/atoms/StonePhoto/StonePhoto";
 import { TraitBadge } from "@/components/atoms/TraitBadge/TraitBadge";
@@ -59,6 +59,13 @@ export const Stone = () => {
         </p>
       )}
       <Whereabouts text={stone.whereabouts} />
+      {stone.visibility === "published" && (
+        <p className={styles.foundBar}>
+          <Link className={styles.foundLink} to={`/${stone.id}/found`}>
+            I found this rune
+          </Link>
+        </p>
+      )}
       {stone.lore && (
         <StoneSection headingId="story-heading" heading="The story">
           {stone.lore.split("\n\n").map((paragraph, index) => (

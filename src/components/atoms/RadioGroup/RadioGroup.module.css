@@ -1,0 +1,25 @@
+.group {
+  display: grid;
+  gap: var(--size-1);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.legend {
+  padding: 0;
+  font-weight: 600;
+}
+
+.option {
+  display: flex;
+  align-items: center;
+  gap: var(--size-3);
+  min-height: var(--size-7);
+}
+
+.input {
+  width: var(--size-5);
+  height: var(--size-5);
+  accent-color: var(--colour-moss);
+}

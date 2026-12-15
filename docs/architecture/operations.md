@@ -15,7 +15,7 @@ Accounts, configuration, deployment, backups, migration and runbooks for a one-p
 | Name | Type | Notes |
 |----|----|----|
 | `PUBLIC_ORIGIN` | Variable | `https://karmicstones.co.uk`; used in the CSRF origin check, sign-in redirect, Open Graph tags and sitemap |
-| `TURNSTILE_SITE_KEY` | Variable | Public by design |
+| `TURNSTILE_SITE_KEY` | Variable | Public by design; the Worker puts it in every HTML shell as a `turnstile-site-key` meta tag for the widget |
 | `GOOGLE_CLIENT_ID` | Variable | Public by design |
 | `ADMIN_GOOGLE_SUB` | Variable, set in the dashboard | Comma-separated allowlist; not committed |
 | `SUBMISSIONS_DISABLED` | Variable, dashboard | Emergency switch; `1` disables finds |

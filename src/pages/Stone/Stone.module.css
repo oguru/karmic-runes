@@ -5,6 +5,35 @@
   border-radius: var(--radius-1);
 }
 
+.foundBar {
+  position: sticky;
+  inset-block-end: var(--size-3);
+  z-index: 1;
+  display: flex;
+  justify-content: center;
+  margin-block: var(--size-4);
+  pointer-events: none;
+}
+
+@media (min-width: 48rem) {
+  .foundBar {
+    position: static;
+  }
+}
+
+.foundLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--size-7);
+  padding: var(--size-3) var(--size-5);
+  border-radius: var(--radius-pill);
+  background: var(--colour-berry);
+  color: var(--colour-paper);
+  font-weight: 600;
+  pointer-events: auto;
+  text-decoration: none;
+}
+
 .lore:first-of-type::first-letter {
   float: inline-start;
   margin-inline-end: var(--size-2);
