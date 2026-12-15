@@ -88,9 +88,9 @@ No production code. A throwaway Worker on `workers.dev` is deleted at the end. R
 
 ### Slice 2.2 Admin sign-in (delivers **C3**)
 
-- [ ] Google flow, transaction cookie, ID-token verification, allowlist bootstrap page, session creation and cookie, logout and sign out everywhere (the admin middleware with its allowlist, CSRF and Origin checks arrived in Slice 2.1)
-- [ ] Code-split admin shell and `GET /api/admin/session`
-- [ ] Specify and automate C3 (no session, expired or altered session refused; seeded session accepted)
+- [x] Google flow, transaction cookie, ID-token verification, allowlist bootstrap page, session creation and cookie, logout and sign out everywhere (the admin middleware with its allowlist, CSRF and Origin checks arrived in Slice 2.1)
+- [x] Code-split admin shell and `GET /api/admin/session`
+- [x] Specify and automate C3 (no session, expired or altered session refused; seeded session accepted)
 - [ ] By hand on production: real sign-in works and a different Google account is refused
 
 ### Slice 2.3 Stone management (no automated tests)

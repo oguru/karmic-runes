@@ -2,7 +2,7 @@
 
 The home of [karmicstones.co.uk](https://karmicstones.co.uk): a project of unique hand-painted stones released into the world. Each Karmic Rune has its own name, lore and journey; people who find one scan its code, share a photograph and where they found it, and leave it for the next person.
 
-**Status:** planning complete, the scaffold (Slice 1.1), database and seed (Slice 1.2) and the public read API and pages with the first critical scenario, C1 (Slice 1.3), are in place. The security headers and CSP (first task of Slice 1.4) are in too, and so are the image pipeline, the admin session check and the portrait upload endpoint with the second critical scenario, C2 (Slice 2.1). The deploy itself waits on Phase 0 (accounts and proof of concept), in the [roadmap](docs/architecture/roadmap.md).
+**Status:** planning complete, the scaffold (Slice 1.1), database and seed (Slice 1.2) and the public read API and pages with the first critical scenario, C1 (Slice 1.3), are in place. The security headers and CSP (first task of Slice 1.4) are in too, and so are the image pipeline, the admin session check and the portrait upload endpoint with the second critical scenario, C2 (Slice 2.1). Admin sign-in with Google, sessions, sign out and the `/admin` shell are built, with the third critical scenario, C3 (Slice 2.2); real sign-in still needs checking by hand against a Google client. The deploy itself waits on Phase 0 (accounts and proof of concept), in the [roadmap](docs/architecture/roadmap.md).
 
 ## How it is built
 
@@ -43,4 +43,4 @@ The first `e2e` run needs the Playwright browser: `npx playwright install chromi
 
 `db:seed` only ever touches local state in `.wrangler/state`. The sample photographs in `scripts/seed/images/` are generated placeholders named by image id (`<id>.large.webp`, `<id>.thumb.webp`).
 
-Copy `.dev.vars.example` to `.dev.vars` for local secrets and the admin allowlist (git-ignored). Tooling choices and version pins are under [Tooling](docs/architecture/README.md#tooling).
+Copy `.dev.vars.example` to `.dev.vars` for local secrets and the admin allowlist (git-ignored). To sign in locally, also set `PUBLIC_ORIGIN=http://localhost:5173` there and register `http://localhost:5173/auth/google/callback` on the Google client. Tooling choices and version pins are under [Tooling](docs/architecture/README.md#tooling).

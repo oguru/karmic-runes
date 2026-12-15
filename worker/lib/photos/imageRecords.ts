@@ -1,3 +1,7 @@
+import { createRandomToken } from "@/utils/crypto/randomToken";
+
+import { nowInSeconds } from "../nowInSeconds";
+
 const ID_BYTES = 16;
 
 type ReserveImageInput = { stoneId: number; eventId: number | null };
@@ -12,17 +16,6 @@ type FinaliseImageInput = {
   sha256: string;
 };
 
-const nowInSeconds = () => Math.floor(Date.now() / 1000);
-
-const createImageId = () => {
-  const randomBytes = crypto.getRandomValues(new Uint8Array(ID_BYTES));
-
-  return btoa(String.fromCharCode(...randomBytes))
-    .replaceAll("+", "-")
-    .replaceAll("/", "_")
-    .replaceAll("=", "");
-};
-
 /**
  * Step one of writing a photograph: a `processing` row that nothing public can see. A photograph
  * belonging to a chapter is a `journey` image, otherwise a `portrait`.
@@ -31,7 +24,7 @@ export const reserveImage = async (
   db: D1Database,
   { stoneId, eventId }: ReserveImageInput
 ): Promise<string> => {
-  const id = createImageId();
+  const id = createRandomToken(ID_BYTES);
 
   await db
     .prepare(

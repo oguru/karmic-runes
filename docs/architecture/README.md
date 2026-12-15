@@ -80,7 +80,7 @@ Admin sign-in only: Worker <----> Google OpenID Connect
 | `reports` | List and resolve reports |
 | `settings`, `usage` | Switches, limits and counters |
 
-Auth routes: `GET /auth/google`, `GET /auth/google/callback`, `POST /auth/logout`.
+Auth routes: `GET /auth/google`, `GET /auth/google/callback`, `POST /auth/logout`, `POST /auth/logout-everywhere`. Without `GOOGLE_CLIENT_ID` and `AUTH_COOKIE_SECRET` they answer 503.
 
 ## Cloudflare configuration
 
@@ -105,7 +105,7 @@ Target shape of `wrangler.jsonc`. The file exists from Slice 1.1 without the cro
 }
 ```
 
-- Vite emits hashed scripts, styles and fonts (bundled from Fontsource) to `/assets/`; textures live in `public/static/`. Both are excluded from `run_worker_first` so they never count as Worker requests. Everything else passes through the Worker, which serves the HTML shell for known routes and a real 404 otherwise.
+- Vite emits hashed scripts, styles and fonts (bundled from Fontsource) to `/assets/`; textures live in `public/static/`. Both are excluded from `run_worker_first` so they never count as Worker requests. Everything else passes through the Worker, which serves the HTML shell for known routes and a real 404 otherwise. Under `npm run dev` only, `vite.config.ts` also excludes `/@*`, `/src/*` and `/node_modules/*` so Vite serves its client and source modules instead of the Worker answering 404.
 - Workers Cache stays off ([free-tier](free-tier.md#platform-behaviours-that-shape-the-design)).
 - The cron is cleanup, not a keep-alive; nothing breaks if it never runs.
 
@@ -152,6 +152,6 @@ Kept deliberately small. Versions are chosen at scaffold time; at planning Hono 
 
 | Runtime | Development |
 |----|----|
-| `react`, `react-dom`, `react-router`, `hono`, `zod`, `@fontsource-variable/fraunces`, `@fontsource-variable/figtree`; later `oauth4webapi`, `jose`, `uqr` (admin only) | `vite`, `@vitejs/plugin-react`, `@rolldown/plugin-babel` with `@babel/core` and `babel-plugin-react-compiler`, `@cloudflare/vite-plugin`, `wrangler`, `typescript`, `eslint` and its plugins, `prettier`, `@playwright/test`, `playwright-bdd` |
+| `react`, `react-dom`, `react-router`, `hono`, `zod`, `@fontsource-variable/fraunces`, `@fontsource-variable/figtree`; `oauth4webapi`, `jose`; later `uqr` (admin only) | `vite`, `@vitejs/plugin-react`, `@rolldown/plugin-babel` with `@babel/core` and `babel-plugin-react-compiler`, `@cloudflare/vite-plugin`, `wrangler`, `typescript`, `eslint` and its plugins, `prettier`, `@playwright/test`, `playwright-bdd` |
 
 Deliberately absent: a UI kit, CSS framework, state library, ORM, Storybook, Vitest or React Testing Library, and `browser-image-compression`.

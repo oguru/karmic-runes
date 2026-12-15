@@ -13,6 +13,7 @@ type PageContext = Context<{ Bindings: Env }>;
 const HOME_DESCRIPTION =
   "Hand-painted stones released into the world. Find one, share its story, leave it for the next person.";
 const ABOUT_DESCRIPTION = "What Karmic Runes is, how to take part and what we keep.";
+const ADMIN_DESCRIPTION = "Admin area for the curator of Karmic Runes.";
 
 export const renderNotFound = (context: PageContext) =>
   renderShell(context, {
@@ -71,6 +72,18 @@ pages.get("/about", (context) =>
     description: ABOUT_DESCRIPTION,
     imageId: null,
     data: null
+  })
+);
+
+pages.get("/admin/*", (context) =>
+  renderShell(context, {
+    status: 200,
+    path: new URL(context.req.url).pathname,
+    title: `Admin | ${SITE_NAME}`,
+    description: ADMIN_DESCRIPTION,
+    imageId: null,
+    data: null,
+    noindex: true
   })
 );
 

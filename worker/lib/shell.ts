@@ -5,6 +5,8 @@ import { SITE_NAME } from "@/constants/site";
 import { type BootData } from "@/models/api/BootData";
 import { type BootPayload } from "@/models/api/BootPayload";
 
+import { escapeHtml } from "./escapeHtml";
+
 export type ShellPage = {
   status: 200 | 404;
   path: string;
@@ -12,17 +14,8 @@ export type ShellPage = {
   description: string;
   imageId: string | null;
   data: BootData | null;
+  noindex?: boolean;
 };
-
-const HTML_ENTITIES: Record<string, string> = {
-  "&": "&amp;",
-  "<": "&lt;",
-  ">": "&gt;",
-  '"': "&quot;",
-  "'": "&#39;"
-};
-
-const escapeHtml = (text: string) => text.replace(/[&<>"']/g, (char) => HTML_ENTITIES[char]);
 
 const serialiseBoot = (payload: BootPayload) =>
   JSON.stringify(payload)
@@ -33,8 +26,11 @@ const serialiseBoot = (payload: BootPayload) =>
 const metaTag = (attribute: "name" | "property", key: string, content: string) =>
   `<meta ${attribute}="${key}" content="${escapeHtml(content)}">`;
 
-const metaTags = ({ status, path, title, description, imageId }: ShellPage, origin: string) => {
-  if (status === 404) return metaTag("name", "robots", "noindex");
+const metaTags = (
+  { status, path, title, description, imageId, noindex }: ShellPage,
+  origin: string
+) => {
+  if (status === 404 || noindex) return metaTag("name", "robots", "noindex");
 
   const url = path === "/" ? origin : `${origin}${path}`;
   const imageUrl = imageId ? `${origin}/images/${imageId}` : null;

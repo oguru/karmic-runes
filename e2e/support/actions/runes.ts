@@ -13,6 +13,8 @@ const NOTE_TITLE = "A note from the curator";
 
 export const goToRune = async (page: Page, runeNumber: number) => {
   await page.goto(`/${runeNumber}`);
+
+  return new URL(page.url()).pathname;
 };
 
 export const expectRunePageShows = async (page: Page, { name, tagline, lore }: RunePageFields) => {
@@ -62,10 +64,10 @@ export const expectRuneNotFound = async (page: Page) => {
   await expect(page.getByRole("heading", { level: 1, name: NOT_FOUND_HEADING })).toBeVisible();
 };
 
-export const expectNotDisclosed = async (page: Page, text: string) => {
+export const expectNotDisclosed = async (page: Page, text: string, address: string) => {
   await expect(page.getByText(text)).toHaveCount(0);
 
-  const served = await page.request.get(page.url());
+  const served = await page.request.get(address);
 
   expect(await served.text()).not.toContain(text);
 };

@@ -9,6 +9,7 @@ import {
   goToRune
 } from "../support/actions/runes";
 import { type Persona } from "../support/personas/Persona";
+import { getVisitedAddress } from "../support/scenarioState";
 import { type ChapterFields, type RuneState } from "../support/seeding/seeding";
 import { toEventType } from "../support/toEventType";
 import { Given, Then, When } from "./fixtures";
@@ -43,9 +44,12 @@ Given("rune {int} has never been issued", ({ seeding }, runeNumber: number) => {
   seeding.expectNoRune(runeNumber);
 });
 
-When("{persona} goes to rune {int}", async ({ page }, _persona: Persona, runeNumber: number) => {
-  await goToRune(page, runeNumber);
-});
+When(
+  "{persona} goes to rune {int}",
+  async ({ page, scenario }, _persona: Persona, runeNumber: number) => {
+    scenario.visitedAddress = await goToRune(page, runeNumber);
+  }
+);
 
 Then("the rune page shows:", async ({ page }, table: DataTable) => {
   const [{ name, tagline, lore }] = table.hashes();
@@ -65,6 +69,6 @@ Then("the rune cannot be found", async ({ page }) => {
   await expectRuneNotFound(page);
 });
 
-Then("{string} is not disclosed", async ({ page }, text: string) => {
-  await expectNotDisclosed(page, text);
+Then("{string} is not disclosed", async ({ page, scenario }, text: string) => {
+  await expectNotDisclosed(page, text, getVisitedAddress(scenario));
 });

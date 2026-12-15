@@ -42,7 +42,7 @@ Repo-specific settings for the `create-specification` skill. Sections are define
 |----|-----|
 | Steps directory | `e2e/steps/` (`runes.ts`, `admin.ts`, `photos.ts`) |
 | Fixtures file | `e2e/steps/fixtures.ts` (exports `test`, `Given`, `When`, `Then`; an automatic `seeding` fixture resets the database before every scenario, and a `scenario` fixture holds what one scenario's steps hand to each other, typed in `e2e/support/scenarioState.ts`) |
-| Parameter types file | `e2e/steps/parameterTypes.ts` (`persona`, `runeState`, `uploadFile`, listed in `e2e/support/uploadFiles.ts`) |
+| Parameter types file | `e2e/steps/parameterTypes.ts` (`persona`, `runeState`, `uploadFile`, `uploadSender`, listed in `e2e/support/uploadFiles.ts` and `e2e/support/uploadSenders.ts`) |
 | Actions directory | `e2e/support/actions/` (`<area>.ts`) |
 | Input-modality files | none yet; add `e2e/support/InputModality.ts` and `modality` when a scenario first needs keyboard or touch |
 | Seeding directory | `e2e/support/seeding/` (`seeding.ts`) |
@@ -55,7 +55,7 @@ Repo-specific settings for the `create-specification` skill. Sections are define
 
 ## Seeding
 
-Givens carry the essential data in their text and data tables. `e2e/support/seeding/seeding.ts` writes it straight into the local D1 SQLite file the running app reads (`LOCAL_STATE_DIR`, set by `playwright.config.ts`), after emptying the runes, chapters, photographs and admin sessions. `signInAdmin` inserts a session row for the e2e allowlist entry (`e2e/support/e2eEnvironment.ts`) and returns its token and CSRF token, which admin actions send as headers. The schema comes from `migrations/`, applied by `scripts/e2eServer.mjs` at the start of each run. The app has no test-only routes. Photograph bytes are not seeded; a scenario that needs a photograph uploads one through the app (`e2e/fixtures/`).
+Givens carry the essential data in their text and data tables. `e2e/support/seeding/seeding.ts` writes it straight into the local D1 SQLite file the running app reads (`LOCAL_STATE_DIR`, set by `playwright.config.ts`), after emptying the runes, chapters, photographs and admin sessions. `signInAdmin` inserts a session row for the e2e allowlist entry (`e2e/support/e2eEnvironment.ts`), or for another Google account, or already expired, or with an altered token, and returns its token and CSRF token, which admin actions send as headers. The schema comes from `migrations/`, applied by `scripts/e2eServer.mjs` at the start of each run. The app has no test-only routes. Photograph bytes are not seeded; a scenario that needs a photograph uploads one through the app (`e2e/fixtures/`).
 
 ## Linked workflows
 

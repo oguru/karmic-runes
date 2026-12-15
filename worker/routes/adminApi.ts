@@ -3,7 +3,7 @@ import { Hono } from "hono";
 import { parseRuneNumber } from "@/utils/runes/parseRuneNumber";
 
 import { stoneExists } from "../lib/adminQueries";
-import { requireAdmin } from "../lib/adminSession";
+import { type AdminEnv, requireAdmin } from "../lib/adminSession";
 import { prepareFinaliseImage, reserveImage } from "../lib/photos/imageRecords";
 import { inspectPhoto } from "../lib/photos/inspectPhoto";
 import { PhotoRefusedError } from "../lib/photos/photoErrors";
@@ -13,9 +13,13 @@ import { transcodePhoto } from "../lib/photos/transcodePhoto";
 
 const NOT_FOUND = { error: "not_found" };
 
-export const adminApi = new Hono<{ Bindings: Env }>();
+export const adminApi = new Hono<AdminEnv>();
 
 adminApi.use("*", requireAdmin);
+
+adminApi.get("/session", (context) =>
+  context.json({ csrfToken: context.get("session").csrf_token })
+);
 
 adminApi.post("/stones/:id/images", async (context) => {
   const stoneId = parseRuneNumber(context.req.param("id"));

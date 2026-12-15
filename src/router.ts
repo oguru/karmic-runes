@@ -18,6 +18,17 @@ export const router = createBrowserRouter([
         children: [
           { index: true, Component: Home, loader: homeLoader },
           { path: "about", Component: About },
+          {
+            path: "admin/*",
+            lazy: async () => {
+              const [{ Admin }, { fetchAdminSession }] = await Promise.all([
+                import("@/pages/Admin/Admin"),
+                import("@/utils/api/adminSession")
+              ]);
+
+              return { Component: Admin, loader: fetchAdminSession };
+            }
+          },
           { path: ":id", Component: Stone, loader: stoneLoader },
           { path: "*", Component: NotFound }
         ]

@@ -9,23 +9,27 @@ const { LOCAL_STATE_DIR: persistPath, E2E_HOST, E2E_PORT, E2E_ADMIN_SUB } = proc
 
 const e2eVars = {
   PUBLIC_ORIGIN: `http://${E2E_HOST}:${E2E_PORT}`,
-  ADMIN_GOOGLE_SUB: E2E_ADMIN_SUB ?? ""
+  ADMIN_GOOGLE_SUB: E2E_ADMIN_SUB ?? "",
+  GOOGLE_CLIENT_ID: "e2e-google-client-id",
+  AUTH_COOKIE_SECRET: "e2e-auth-cookie-secret"
 };
 
-export default defineConfig({
+/** Paths only Vite's dev server answers (client, React refresh, source modules, dependencies). */
+const DEV_SERVER_PATHS = ["!/@*", "!/src/*", "!/node_modules/*"];
+
+export default defineConfig(({ command }) => ({
   plugins: [
     react(),
     babel({ presets: [reactCompilerPreset()] }),
-    cloudflare(
-      persistPath
-        ? {
-            persistState: { path: persistPath },
-            config: (config) => ({ vars: { ...config.vars, ...e2eVars } })
-          }
-        : undefined
-    )
+    cloudflare({
+      ...(persistPath && { persistState: { path: persistPath } }),
+      config: (config) => ({
+        ...(persistPath && { vars: { ...config.vars, ...e2eVars } }),
+        ...(command === "serve" && { assets: { run_worker_first: DEV_SERVER_PATHS } })
+      })
+    })
   ],
   resolve: {
     alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) }
   }
-});
+}));

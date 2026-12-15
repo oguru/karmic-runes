@@ -1,9 +1,10 @@
-import { randomBytes } from "node:crypto";
 import { readdirSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 
+import { SESSION_SECRET_BYTES } from "@/constants/auth";
 import { type EventType } from "@/models/events/EventType";
 import { type Trait } from "@/models/stones/Trait";
+import { createRandomToken } from "@/utils/crypto/randomToken";
 import { sha256Hex } from "@/utils/crypto/sha256Hex";
 
 import { E2E_ADMIN_SUB } from "../e2eEnvironment";
@@ -12,9 +13,9 @@ export type RuneState = "published" | "draft";
 export type RuneFields = { name?: string; tagline?: string; lore?: string };
 export type ChapterFields = { type: EventType; place?: string; comment?: string };
 export type AdminSession = { token: string; csrfToken: string };
+type SignInOptions = { sub?: string; expired?: boolean; altered?: boolean };
 
 const SECONDS_PER_DAY = 86_400;
-const SESSION_SECRET_BYTES = 32;
 const FIRST_CHAPTER_AT = 1_793_491_200;
 const ADMIN_CHAPTER_TYPES: EventType[] = ["released", "moved", "note"];
 
@@ -93,10 +94,14 @@ export const openSeeding = () => {
     });
   };
 
-  const signInAdmin = async (): Promise<AdminSession> => {
+  const signInAdmin = async ({
+    sub = E2E_ADMIN_SUB,
+    expired = false,
+    altered = false
+  }: SignInOptions = {}): Promise<AdminSession> => {
     const session = {
-      token: randomBytes(SESSION_SECRET_BYTES).toString("base64url"),
-      csrfToken: randomBytes(SESSION_SECRET_BYTES).toString("base64url")
+      token: createRandomToken(SESSION_SECRET_BYTES),
+      csrfToken: createRandomToken(SESSION_SECRET_BYTES)
     };
 
     database
@@ -106,13 +111,13 @@ export const openSeeding = () => {
       )
       .run(
         await sha256Hex(session.token),
-        E2E_ADMIN_SUB,
+        sub,
         session.csrfToken,
         now,
-        now + SECONDS_PER_DAY
+        expired ? now - SECONDS_PER_DAY : now + SECONDS_PER_DAY
       );
 
-    return session;
+    return altered ? { ...session, token: `${session.token}x` } : session;
   };
 
   const expectNoRune = (runeNumber: number) => {

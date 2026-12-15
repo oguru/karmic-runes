@@ -25,9 +25,9 @@ One admin, Google sign-in, as little code as possible. No authentication-as-a-se
 2. Google redirects to `GET /auth/google/callback?code&state`.
 3. The Worker checks the cookie signature (HMAC with `AUTH_COOKIE_SECRET`), its 10-minute expiry and that `state` matches, then exchanges the code with the verifier and client secret at Google's token endpoint.
 4. `jose.jwtVerify` checks the ID token against Google's JWKS (`createRemoteJWKSet`): signature, `iss` of `https://accounts.google.com` or `accounts.google.com`, `aud` equal to our client id, `exp`, and the `nonce`. Endpoints are constants, with no discovery request per login.
-5. `sub` must be in the allowlist. Otherwise a "not authorised" page shows the signed-in `sub`, which is also how the first admin finds the value to put in `ADMIN_GOOGLE_SUB`.
+5. `sub` must be in the allowlist. Otherwise a plain "not authorised" page (403, rendered by the Worker) shows the signed-in `sub`, which is also how the first admin finds the value to put in `ADMIN_GOOGLE_SUB`. No email is stored or shown.
 6. A new 256-bit session token is created (never reused across logins), its hash stored with a CSRF token and a 14-day absolute expiry, the cookie set, the transaction cookie cleared, and the browser sent to `/admin`.
-7. `POST /auth/logout` deletes the session row and cookie; "sign out everywhere" deletes them all.
+7. `POST /auth/logout` deletes the session row and cookie; `POST /auth/logout-everywhere` deletes every session. Both need the CSRF token and a trusted origin like any other change, but not the allowlist, so a removed admin can still sign out.
 
 ## Cookies
 
@@ -36,13 +36,13 @@ One admin, Google sign-in, as little code as possible. No authentication-as-a-se
 | `__Host-kr_oauth` | `state`, `nonce`, verifier, expiry, HMAC | HttpOnly, Secure, Path=/, **SameSite=Lax** (the callback is a cross-site navigation) | 10 minutes |
 | `__Host-kr_session` | Random session token | HttpOnly, Secure, Path=/, **SameSite=Strict** | 14 days, absolute |
 
-The `__Host-` prefix forbids a `Domain` attribute and requires Secure and `Path=/`, which blocks cookie injection from other subdomains. Local development relaxes Secure for `http://localhost` only.
+The `__Host-` prefix forbids a `Domain` attribute and requires Secure and `Path=/`, which blocks cookie injection from other subdomains. `Secure` is always set: Chromium and Firefox accept it from `http://localhost` and `http://127.0.0.1`, so local development needs no relaxation (Safari does not store them there).
 
 ## Protecting requests
 
 - Every `/api/admin/*` route runs one middleware: cookie, hash, D1 lookup, not expired, and `sub` **still** in the allowlist, so deleting an allowlist entry revokes access at once.
 - Non-GET requests also need `X-CSRF-Token` equal to the session's token, `Origin` equal to `PUBLIC_ORIGIN`, and a `Sec-Fetch-Site` that is not `cross-site`.
-- The `/admin` HTML shell is the same public code for everyone; protected data only flows from the API. An unauthenticated shell gets 401 from `GET /api/admin/session` and goes to `/auth/google`.
+- The `/admin` HTML shell is the same public code for everyone; protected data only flows from the API. An unauthenticated shell gets 401 (or 403 when the `sub` is no longer allowed) from `GET /api/admin/session`, which returns the session's CSRF token, and goes to `/auth/google`. The shell is a lazy route, so public pages never load admin code.
 - Responses are 401 (no or expired session) and 403 (CSRF or allowlist), with no detail. All admin responses are `Cache-Control: private, no-store`.
 - Auth routes use the Rate Limiting binding where available (POC-7).
 

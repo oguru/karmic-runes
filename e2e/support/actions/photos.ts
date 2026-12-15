@@ -3,27 +3,30 @@ import { type APIRequestContext, expect } from "@playwright/test";
 import { CSRF_HEADER, SESSION_COOKIE_NAME } from "@/constants/auth";
 import { readWebpChunks } from "@/utils/images/webpChunks";
 
-import { E2E_ORIGIN } from "../e2eEnvironment";
 import { type AdminSession } from "../seeding/seeding";
 import { type UploadFile } from "../uploadFiles";
+import { ADMIN_SCREENS, type UploadSender } from "../uploadSenders";
 
 export type UploadOutcome = { status: number; code: string | undefined };
 
 type PortraitList = { portraits: { id: string }[] };
 
 const METADATA_CHUNK_TYPES = ["EXIF", "XMP ", "ICCP", "C2PA"];
+const NOT_ADMIN_STATUSES = [401, 403];
 
 export const uploadPortrait = async (
   request: APIRequestContext,
-  session: AdminSession,
+  session: AdminSession | undefined,
   runeNumber: number,
-  file: UploadFile
+  file: UploadFile,
+  sender: UploadSender = ADMIN_SCREENS
 ): Promise<UploadOutcome> => {
   const response = await request.post(`/api/admin/stones/${runeNumber}/images`, {
     headers: {
-      Cookie: `__Host-${SESSION_COOKIE_NAME}=${session.token}`,
-      [CSRF_HEADER]: session.csrfToken,
-      Origin: E2E_ORIGIN
+      ...(session && { Cookie: `__Host-${SESSION_COOKIE_NAME}=${session.token}` }),
+      ...(session && sender.sendsCsrfToken && { [CSRF_HEADER]: session.csrfToken }),
+      Origin: sender.origin,
+      "Sec-Fetch-Site": sender.fetchSite
     },
     multipart: { photo: file }
   });
@@ -81,6 +84,18 @@ export const expectUploadRefusedAsNotAPhotograph = ({ status, code }: UploadOutc
   expect({ status, code }).toEqual({ status: 415, code: "unsupported_type" });
 };
 
+export const expectUploadAccepted = ({ status }: UploadOutcome) => {
+  expect(status).toBe(201);
+};
+
+export const expectUploadRefusedAsNotAdmin = ({ status }: UploadOutcome) => {
+  expect(NOT_ADMIN_STATUSES).toContain(status);
+};
+
 export const expectNoPortrait = async (request: APIRequestContext, runeNumber: number) => {
   expect(await listPortraitIds(request, runeNumber)).toEqual([]);
+};
+
+export const expectHasPortrait = async (request: APIRequestContext, runeNumber: number) => {
+  expect(await listPortraitIds(request, runeNumber)).toHaveLength(1);
 };
