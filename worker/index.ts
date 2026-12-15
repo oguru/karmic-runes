@@ -1,5 +1,6 @@
 import { Hono } from "hono";
 
+import { securityHeaders } from "./lib/securityHeaders";
 import { images } from "./routes/images";
 import { pages, renderNotFound } from "./routes/pages";
 import { publicApi } from "./routes/publicApi";
@@ -7,6 +8,7 @@ import { seo } from "./routes/seo";
 
 const app = new Hono<{ Bindings: Env }>({ strict: false });
 
+app.use(securityHeaders);
 app.route("/api", publicApi);
 app.route("/images", images);
 app.route("/", seo);

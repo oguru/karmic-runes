@@ -2,7 +2,7 @@
 
 The home of [karmicstones.co.uk](https://karmicstones.co.uk): a project of unique hand-painted stones released into the world. Each Karmic Rune has its own name, lore and journey; people who find one scan its code, share a photograph and where they found it, and leave it for the next person.
 
-**Status:** planning complete, the scaffold (Slice 1.1), database and seed (Slice 1.2) and the public read API and pages with the first critical scenario, C1 (Slice 1.3), are in place. Next is the first deploy (Slice 1.4) once Phase 0 (accounts and proof of concept) is done, in the [roadmap](docs/architecture/roadmap.md).
+**Status:** planning complete, the scaffold (Slice 1.1), database and seed (Slice 1.2) and the public read API and pages with the first critical scenario, C1 (Slice 1.3), are in place. The security headers and CSP (first task of Slice 1.4) are in too. The deploy itself waits on Phase 0 (accounts and proof of concept), in the [roadmap](docs/architecture/roadmap.md).
 
 ## How it is built
 

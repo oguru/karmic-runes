@@ -75,7 +75,7 @@ No production code. A throwaway Worker on `workers.dev` is deleted at the end. R
 
 ### Slice 1.4 First deploy (no user-visible behaviour)
 
-- [ ] Security headers and CSP in Worker middleware; `public/_headers` for hashed assets
+- [x] Security headers and CSP in Worker middleware; `public/_headers` for hashed assets
 - [ ] Deploy to `workers.dev`, then attach `karmicstones.co.uk`; confirm hashed assets never invoke the Worker and Workers Cache is off
 - [ ] Production shows the empty state ("The first runes are being painted")
 
