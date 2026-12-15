@@ -71,10 +71,19 @@ export const openSeeding = () => {
   const addRune = (runeNumber: number, state: RuneState, { name, tagline, lore }: RuneFields) => {
     database
       .prepare(
-        `INSERT INTO stones (id, name, tagline, lore, visibility, created_at, updated_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?)`
+        `INSERT INTO stones (id, number, name, tagline, lore, visibility, created_at, updated_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
       )
-      .run(runeNumber, name ?? null, tagline ?? null, lore ?? "", state, now, now);
+      .run(
+        runeNumber,
+        state === "draft" ? null : runeNumber,
+        name ?? null,
+        tagline ?? null,
+        lore ?? "",
+        state,
+        now,
+        now
+      );
   };
 
   const retireRune = (runeNumber: number) => {

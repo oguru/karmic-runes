@@ -1,4 +1,3 @@
-import { type EventOutcome } from "@/models/events/EventOutcome";
 import { type EventType } from "@/models/events/EventType";
 import { type PublicEvent } from "@/models/events/PublicEvent";
 import { type AdminStoneSummary } from "@/models/stones/AdminStoneSummary";
@@ -15,11 +14,21 @@ export type EventCursor = { occurredAt: number; id: number };
 /**
  * Where rows are read from. The public source is the views, so what is visible stays decided in
  * one place; the admin source adds drafts and reads the approved chapters and photographs directly.
+ * The views key runes by their public number, so in the public source `id` and `stone_id` are
+ * numbers; in the admin source they are the internal ids, and `number` is the public number a
+ * rune gets when first published (`s.number`, or `s.id` where the key already is the number).
  */
-export type RowSource = { stones: string; events: string; images: string; listed: string };
+export type RowSource = {
+  stones: string;
+  number: string;
+  events: string;
+  images: string;
+  listed: string;
+};
 
 export const PUBLIC_SOURCE: RowSource = {
   stones: "public_stones",
+  number: "s.id",
   events: "public_events",
   images: "public_images",
   listed: "s.visibility = 'published'"
@@ -27,8 +36,9 @@ export const PUBLIC_SOURCE: RowSource = {
 
 export const ADMIN_SOURCE: RowSource = {
   stones: "stones",
+  number: "s.number",
   events:
-    "(SELECT id, stone_id, type, occurred_at, place, outcome, left_place, body FROM events WHERE status = 'approved')",
+    "(SELECT id, stone_id, type, occurred_at, place, body FROM events WHERE status = 'approved')",
   images:
     "(SELECT id, stone_id, event_id, role, sort_order, alt, width, height FROM images WHERE status = 'approved')",
   listed: "1 = 1"
@@ -36,6 +46,7 @@ export const ADMIN_SOURCE: RowSource = {
 
 type StoneSummaryRow = {
   id: number;
+  number: number | null;
   name: string | null;
   tagline: string | null;
   element: string | null;
@@ -43,9 +54,7 @@ type StoneSummaryRow = {
   featured: 0 | 1;
   visibility: StoneVisibility;
   whereabouts_type: WhereaboutsChapter["type"] | null;
-  whereabouts_outcome: WhereaboutsChapter["outcome"];
   whereabouts_place: string | null;
-  whereabouts_left_place: string | null;
 };
 
 type StoneRow<Visibility extends StoneVisibility> = Omit<StoneSummaryRow, "visibility"> & {
@@ -60,8 +69,6 @@ export type EventRow = {
   type: EventType;
   occurred_at: number;
   place: string | null;
-  outcome: EventOutcome | null;
-  left_place: string | null;
   body: string | null;
 };
 
@@ -76,9 +83,9 @@ export type ImageRow = {
 
 export const NO_CURSOR_ID = Number.MAX_SAFE_INTEGER;
 
-const SUMMARY_COLUMNS = `s.id, s.name, s.tagline, s.element, s.rarity, s.featured, s.visibility,
-  w.type AS whereabouts_type, w.outcome AS whereabouts_outcome,
-  w.place AS whereabouts_place, w.left_place AS whereabouts_left_place`;
+const summaryColumns = ({ number }: RowSource) => `s.id, ${number} AS number, s.name, s.tagline,
+  s.element, s.rarity, s.featured, s.visibility,
+  w.type AS whereabouts_type, w.place AS whereabouts_place`;
 
 /**
  * The latest whereabouts chapter is picked from the source's chapters (so visibility stays decided
@@ -104,14 +111,13 @@ const toWhereabouts = (row: StoneSummaryRow) =>
   describeWhereabouts(
     row.whereabouts_type && {
       type: row.whereabouts_type,
-      outcome: row.whereabouts_outcome,
-      place: row.whereabouts_place,
-      leftPlace: row.whereabouts_left_place
+      place: row.whereabouts_place
     }
   );
 
 const toStoneSummary = (row: StoneSummaryRow, portraits: PublicImage[]): AdminStoneSummary => ({
   id: row.id,
+  number: row.number,
   name: row.name,
   tagline: row.tagline,
   element: row.element,
@@ -167,7 +173,7 @@ export const listStones = async (
 ): Promise<Page<AdminStoneSummary, number>> => {
   const { results } = await db
     .prepare(
-      `SELECT ${SUMMARY_COLUMNS} ${withWhereabouts(source)}
+      `SELECT ${summaryColumns(source)} ${withWhereabouts(source)}
        WHERE ${source.listed} AND s.id < ?
        ORDER BY s.id DESC LIMIT ?`
     )
@@ -195,11 +201,13 @@ export const getStone = async <Visibility extends StoneVisibility>(
   db: D1Database,
   source: RowSource,
   id: number
-): Promise<(Omit<PublicStone, "visibility"> & { visibility: Visibility }) | null> => {
+): Promise<
+  (Omit<PublicStone, "visibility"> & { visibility: Visibility; number: number | null }) | null
+> => {
   const [stoneRow, portraitRows] = await Promise.all([
     db
       .prepare(
-        `SELECT ${SUMMARY_COLUMNS}, s.lore, s.painted_on, s.traits ${withWhereabouts(source)}
+        `SELECT ${summaryColumns(source)}, s.lore, s.painted_on, s.traits ${withWhereabouts(source)}
          WHERE s.id = ?`
       )
       .bind(id)
@@ -223,8 +231,6 @@ export const toPublicEvent = (row: EventRow, images: PublicImage[]): PublicEvent
   type: row.type,
   occurredAt: row.occurred_at,
   place: row.place,
-  outcome: row.outcome,
-  leftPlace: row.left_place,
   body: row.body,
   images
 });
@@ -242,7 +248,7 @@ export const listEvents = async (
   const cursor = before ?? { occurredAt: NO_CURSOR_ID, id: NO_CURSOR_ID };
   const { results } = await db
     .prepare(
-      `SELECT id, type, occurred_at, place, outcome, left_place, body FROM ${source.events}
+      `SELECT id, type, occurred_at, place, body FROM ${source.events}
        WHERE stone_id = ? AND (occurred_at < ? OR (occurred_at = ? AND id < ?))
        ORDER BY occurred_at DESC, id DESC LIMIT ?`
     )

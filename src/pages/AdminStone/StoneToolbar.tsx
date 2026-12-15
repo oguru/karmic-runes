@@ -14,7 +14,7 @@ import { type AdminStone } from "@/models/stones/AdminStone";
 import { type AdminStoneFields } from "@/models/stones/AdminStoneFields";
 import { type StoneVisibility } from "@/models/stones/StoneVisibility";
 import targets from "@/styles/targets.module.css";
-import { getStoneTitle } from "@/utils/view/stones";
+import { getAdminStoneTitle } from "@/utils/view/stones";
 
 import styles from "./AdminStone.module.css";
 
@@ -29,6 +29,7 @@ export const StoneToolbar = ({ stone, fields, dirty }: StoneToolbarProps) => {
   const navigate = useNavigate();
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const stonePath = `${ADMIN_STONES_PATH}/${stone.id}`;
+  const isNeverPublished = stone.visibility === "draft" && stone.number === null;
   const missing = stone.missingForPublishing.map((item) => PUBLISH_REQUIREMENT_LABELS[item]);
 
   const changeVisibility = (visibility: StoneVisibility) =>
@@ -42,7 +43,7 @@ export const StoneToolbar = ({ stone, fields, dirty }: StoneToolbarProps) => {
 
   return (
     <section className={styles.toolbar} aria-label="Rune controls">
-      <h1>Editing {getStoneTitle(stone)}</h1>
+      <h1>Editing {getAdminStoneTitle(stone)}</h1>
       <p>
         {VISIBILITY_LABELS[stone.visibility]}
         {dirty && " · Unsaved changes"}
@@ -63,13 +64,13 @@ export const StoneToolbar = ({ stone, fields, dirty }: StoneToolbarProps) => {
             {label}
           </Button>
         ))}
-        {stone.visibility === "draft" && (
+        {isNeverPublished && (
           <Button onClick={() => setConfirmingDelete(true)} disabled={busy}>
             Delete this draft
           </Button>
         )}
-        {stone.visibility !== "draft" && (
-          <Link className={targets.tapTarget} to={`/${stone.id}`}>
+        {stone.number !== null && stone.visibility !== "draft" && (
+          <Link className={targets.tapTarget} to={`/${stone.number}`}>
             View public page
           </Link>
         )}

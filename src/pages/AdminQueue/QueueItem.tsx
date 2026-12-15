@@ -36,7 +36,11 @@ export const QueueItem = ({ find }: QueueItemProps) => {
   return (
     <article className={styles.item} aria-labelledby={headingId}>
       <h2 id={headingId}>
-        <AdminRuneLink stoneId={find.stoneId} stoneName={find.stoneName} />
+        <AdminRuneLink
+          stoneId={find.stoneId}
+          stoneNumber={find.stoneNumber}
+          stoneName={find.stoneName}
+        />
       </h2>
       <JourneyTimeline
         chapters={[find]}

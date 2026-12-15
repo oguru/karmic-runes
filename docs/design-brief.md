@@ -67,7 +67,7 @@ The most important page, designed for a phone after a scan. In order:
 2. Whereabouts banner (where it is now or last seen, with date) and the primary action "I found this rune", sticky at the bottom on mobile.
 3. The story: lore with a drop cap.
 4. Properties: a ledger of traits, element and rarity first then the custom ones in order; a "Curse" trait gets an emphasised row.
-5. Journey: newest first, each chapter with date, place, outcome line, comment, photograph (tap to enlarge) and "Report this"; the origin chapter ("Painted on ...", "Released at ...") closes the list; "Earlier chapters" loads more.
+5. Journey: newest first, each chapter with date, place, comment, photograph (tap to enlarge) and "Report this"; the origin chapter ("Painted on ...", "Released at ...") closes the list; "Earlier chapters" loads more.
 6. Share: copy link and the native share sheet.
 
 States: unknown or draft shows NotFound; archived shows a "This rune has retired" banner and no action; pending finds are never shown.
@@ -76,12 +76,13 @@ States: unknown or draft shows NotFound; archived shows a "This rune has retired
 
 One column, large targets, usable one-handed:
 
-1. Photograph: **Take a photo** and **Choose a photo**, then a preview with "Use this photo" or "Change", and a progress bar while sending.
+1. Photograph: **Take a photo** and **Choose a photo**, then a crop frame (drag to reposition, pinch or slider to zoom) that is the preview, with "Choose another" and no confirm step (the crop is applied when the find is sent), and a progress bar while sending.
 2. Where did you find it? Required, with the hint "A town or landmark is plenty. No need for an exact spot."
-3. What did you do? "Left it where I found it", "Moved it somewhere new" (reveals "Where?") or "Kept it".
-4. Anything to say? Optional, 500 characters with a counter.
-5. Turnstile, shown only when it needs to be.
-6. Confirmation: a thank-you that says the curator checks every find, with a link back to the rune.
+3. Anything to say? Optional, 500 characters with a counter.
+4. Turnstile, shown only when it needs to be.
+5. Confirmation: a thank-you that says the curator checks every find, with a link back to the rune.
+
+The form opens with two lines of copy: a finder receives a rune's powers when they find it and pick it up for the first time, and its karmic blessing is enhanced if they decide to leave it somewhere new and interesting for someone else to find. The wording nudges passing it on without saying the rune can be kept, and the form never asks what the finder did with it.
 
 Copy reminds finders that photographs are public and should not show faces, number plates or house numbers.
 

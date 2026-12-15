@@ -1,23 +1,16 @@
 import { z } from "zod";
 
-import { FIND_FIELDS, FIND_LIMITS, FIND_OUTCOMES, MODERATION_NOTE_LIMIT } from "@/constants/finds";
+import { FIND_FIELDS, FIND_LIMITS, MODERATION_NOTE_LIMIT } from "@/constants/finds";
 
 import { optionalText, requiredText } from "../textInput";
 import { FindRefusedError } from "./findRefusals";
 
 const LINK_PATTERN = /https?:\/\/|www\./i;
 
-const findSchema = z
-  .object({
-    place: requiredText(FIND_LIMITS.place),
-    outcome: z.enum(FIND_OUTCOMES),
-    leftPlace: optionalText(FIND_LIMITS.leftPlace),
-    comment: optionalText(FIND_LIMITS.comment)
-  })
-  .transform((fields) => ({
-    ...fields,
-    leftPlace: fields.outcome === "moved" ? fields.leftPlace : null
-  }));
+const findSchema = z.object({
+  place: requiredText(FIND_LIMITS.place),
+  comment: optionalText(FIND_LIMITS.comment)
+});
 
 export type FindInput = z.output<typeof findSchema>;
 
@@ -27,7 +20,6 @@ export type FindInput = z.output<typeof findSchema>;
  */
 export const findEditSchema = z.object({
   place: optionalText(FIND_LIMITS.place),
-  leftPlace: optionalText(FIND_LIMITS.leftPlace),
   comment: optionalText(FIND_LIMITS.comment),
   note: optionalText(MODERATION_NOTE_LIMIT)
 });
@@ -47,8 +39,6 @@ const readTextPart = (form: FormData, name: string) => {
 export const parseFindInput = (form: FormData): FindInput => {
   const parsed = findSchema.safeParse({
     place: readTextPart(form, FIND_FIELDS.place),
-    outcome: readTextPart(form, FIND_FIELDS.outcome),
-    leftPlace: readTextPart(form, FIND_FIELDS.leftPlace),
     comment: readTextPart(form, FIND_FIELDS.comment)
   });
 
@@ -61,8 +51,8 @@ export const parseFindInput = (form: FormData): FindInput => {
  * Whether any text carries a web address, which keeps a find waiting for the admin even when
  * finds normally publish at once.
  */
-export const holdsLink = ({ place, leftPlace, comment }: FindInput) =>
-  [place, leftPlace, comment].some((text) => text !== null && LINK_PATTERN.test(text));
+export const holdsLink = ({ place, comment }: FindInput) =>
+  [place, comment].some((text) => text !== null && LINK_PATTERN.test(text));
 
 export const IDEMPOTENCY_KEY_PATTERN =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;

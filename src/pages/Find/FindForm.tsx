@@ -1,16 +1,18 @@
 import { type FormEvent, useEffect, useId, useRef, useState } from "react";
 
 import { Button } from "@/components/atoms/Button/Button";
-import { RadioGroup } from "@/components/atoms/RadioGroup/RadioGroup";
 import { TextArea } from "@/components/atoms/TextArea/TextArea";
 import { TextField } from "@/components/atoms/TextField/TextField";
-import { PhotoPicker } from "@/components/molecules/PhotoPicker/PhotoPicker";
+import { PhotoChooser } from "@/components/molecules/PhotoPicker/PhotoChooser";
+import { PhotoCropper } from "@/components/molecules/PhotoPicker/PhotoCropper";
 import { TurnstileWidget } from "@/components/molecules/TurnstileWidget/TurnstileWidget";
-import { FIND_LIMITS, FIND_OUTCOME_OPTIONS } from "@/constants/finds";
-import { useBlobPreview } from "@/hooks/useBlobPreview";
-import { type EventOutcome } from "@/models/events/EventOutcome";
+import { FIND_LIMITS } from "@/constants/finds";
 import { type FindFields } from "@/models/finds/FindFields";
+import { type PhotoCrop } from "@/models/photos/PhotoCrop";
 import { type PublicStone } from "@/models/stones/PublicStone";
+import { cropPhoto } from "@/utils/photos/cropPhoto";
+import { type DecodedPhoto } from "@/utils/photos/DecodedPhoto";
+import { PhotoProblemError } from "@/utils/photos/PhotoProblemError";
 import { getStoneTitle } from "@/utils/view/stones";
 
 import styles from "./Find.module.css";
@@ -19,25 +21,23 @@ import { useFindSubmission } from "./useFindSubmission";
 
 type FindFormProps = { stone: PublicStone };
 
-type FindDraft = Omit<FindFields, "outcome"> & { outcome: EventOutcome | null };
-
 const MISSING_PHOTO = "Add a photograph of the rune where you found it.";
+const PHOTO_FAILURE = "That photograph could not be prepared. Try another one.";
 
 export const FindForm = ({ stone }: FindFormProps) => {
   const { send, sending, sent, progress, failure, canSend, verificationRound, setTurnstileToken } =
     useFindSubmission(stone.id);
-  const [photo, showPhoto] = useBlobPreview();
-  const [draft, setDraft] = useState<FindDraft>({
-    place: "",
-    outcome: null,
-    leftPlace: "",
-    comment: ""
-  });
+  const [photo, setPhoto] = useState<DecodedPhoto | null>(null);
+  const [crop, setCrop] = useState<PhotoCrop | null>(null);
+  const [photoFailure, setPhotoFailure] = useState<string | null>(null);
+  const [draft, setDraft] = useState<FindFields>({ place: "", comment: "" });
   const [triedWithoutPhoto, setTriedWithoutPhoto] = useState(false);
   const summaryRef = useRef<HTMLParagraphElement>(null);
   const summaryId = useId();
   const photoMissing = triedWithoutPhoto && !photo;
-  const summary = photoMissing ? MISSING_PHOTO : failure;
+  const summary = photoMissing ? MISSING_PHOTO : (photoFailure ?? failure);
+
+  useEffect(() => () => photo?.close(), [photo]);
 
   useEffect(() => {
     if (summary) summaryRef.current?.focus();
@@ -45,23 +45,35 @@ export const FindForm = ({ stone }: FindFormProps) => {
 
   if (sent) return <FindConfirmation stone={stone} />;
 
-  const update = (patch: Partial<FindDraft>) => setDraft((current) => ({ ...current, ...patch }));
+  const choosePhoto = (next: DecodedPhoto | null) => {
+    setPhoto(next);
+    setCrop(null);
+    setPhotoFailure(null);
+  };
+
+  const update = (patch: Partial<FindFields>) => setDraft((current) => ({ ...current, ...patch }));
 
   const handleSubmit = async (event: FormEvent) => {
     event.preventDefault();
-
-    const { outcome } = draft;
-
     setTriedWithoutPhoto(true);
 
-    if (!photo || outcome === null) return;
+    if (!photo || !crop) return;
 
-    await send({ photo: photo.blob, fields: { ...draft, outcome } });
+    try {
+      await send({ photo: await cropPhoto(photo, crop), fields: draft });
+    } catch (error) {
+      setPhotoFailure(error instanceof PhotoProblemError ? error.message : PHOTO_FAILURE);
+    }
   };
 
   return (
     <form className={styles.form} onSubmit={handleSubmit}>
       <h1>Found {getStoneTitle(stone)}?</h1>
+      <p>You receive a rune&rsquo;s powers when you find it and pick it up for the first time.</p>
+      <p>
+        Its karmic blessing is enhanced if you decide to leave it somewhere new and interesting for
+        someone else to find.
+      </p>
       <div
         role="group"
         aria-labelledby="photo-heading"
@@ -71,24 +83,14 @@ export const FindForm = ({ stone }: FindFormProps) => {
         <h2 id="photo-heading">Your photograph</h2>
         <p>Photographs are public. Please avoid faces, number plates and house numbers.</p>
         {photo ? (
-          <>
-            <img className={styles.preview} src={photo.url} alt="The photograph you chose" />
-            <div>
-              <Button onClick={() => showPhoto(null)} disabled={sending}>
-                Change photo
-              </Button>
-            </div>
-          </>
-        ) : (
-          <PhotoPicker
-            uploadLabel="Use this photo"
-            disabled={sending}
-            onUpload={(blob) => {
-              showPhoto(blob);
-
-              return Promise.resolve(true);
-            }}
+          <PhotoCropper
+            photo={photo}
+            busy={sending}
+            onCropChange={setCrop}
+            onCancel={() => choosePhoto(null)}
           />
+        ) : (
+          <PhotoChooser disabled={sending} onChoose={choosePhoto} />
         )}
       </div>
       <TextField
@@ -100,25 +102,6 @@ export const FindForm = ({ stone }: FindFormProps) => {
         disabled={sending}
         onChange={(event) => update({ place: event.target.value })}
       />
-      <RadioGroup
-        legend="What did you do?"
-        name="outcome"
-        options={FIND_OUTCOME_OPTIONS}
-        value={draft.outcome}
-        required
-        disabled={sending}
-        onChange={(outcome) => update({ outcome })}
-      />
-      {draft.outcome === "moved" && (
-        <TextField
-          label="Where?"
-          hint="Optional. A town or landmark is plenty."
-          maxLength={FIND_LIMITS.leftPlace}
-          value={draft.leftPlace}
-          disabled={sending}
-          onChange={(event) => update({ leftPlace: event.target.value })}
-        />
-      )}
       <TextArea
         label="Anything to say? (optional)"
         hint={`${draft.comment.length} of ${FIND_LIMITS.comment} characters`}

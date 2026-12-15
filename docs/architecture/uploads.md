@@ -26,14 +26,14 @@ Quality and size values are starting points tuned in POC-2 on real photographs.
 
 ## Client pipeline (UX only)
 
-Built as `processPhoto` (`src/utils/photos/`) and the `PhotoPicker` component, used by the admin screens and the find form. Step 7 (progress, idempotency key, Turnstile token) is `submitFind` (`src/utils/api/`) with `useFindSubmission` (`src/pages/Find/`); the field and header names are in `src/constants/finds.ts`.
+Built as `readPhoto` and `cropPhoto` (`src/utils/photos/`) and the `PhotoPicker` component, used by the admin screens, and the find form, which uses its `PhotoChooser` and `PhotoCropper` parts directly. Step 7 (progress, idempotency key, Turnstile token) is `submitFind` (`src/utils/api/`) with `useFindSubmission` (`src/pages/Find/`); the field and header names are in `src/constants/finds.ts`.
 
 1. Two buttons: **Take a photo** (`capture="environment"`) and **Choose a photo**. `accept="image/jpeg,image/png,image/webp"`, explicitly restricted and omitting HEIC, which makes iOS convert HEIC to JPEG on selection (to confirm on device in POC-9).
 2. Sniff the first bytes, not `file.type`. A genuine HEIC that arrives anyway gets a friendly message; the server never accepts it.
 3. Decode with `createImageBitmap(file, { imageOrientation: "from-image" })`, falling back to an `<img>` decode. Orientation is applied, so rotated phone photos come out upright.
-4. Reject below 480 px or above 20 MB with a plain-English message and a "choose another" action.
-5. Draw to a canvas at the output edge and `toBlob("image/jpeg", 0.85)`. Re-encoding strips EXIF, including GPS, before anything leaves the phone. If the blob exceeds 2.5 MiB, re-encode once at quality 0.7.
-6. Show the processed preview before sending. Crop and rotate controls are a backlog item.
+4. Reject below 480 px or above 20 MB with a plain-English message and a "choose another" action. Steps 1 to 4 are `readPhoto`, which keeps the decoded photograph open for step 5.
+5. Show the photograph in a crop frame (`PhotoCropper`): drag to reposition, pinch or the Zoom slider to zoom, with sliders for moving without a pointer. The frame takes the photograph's own shape, kept between 3:4 and 4:3, and zoom stops where the kept part would have a shorter side under 480 px, so the result is always accepted. In the find form the frame is the preview and the crop is applied when the find is sent, so there is nothing to confirm; the admin's `PhotoPicker` adds a confirm button because it uploads straight away.
+6. `cropPhoto` (when the find is sent, or the admin confirms) draws only the kept part from the full-resolution decode to a canvas, no longer than 1,600 px, and `toBlob("image/jpeg", 0.85)`. Re-encoding strips EXIF, including GPS, before anything leaves the phone. If the blob exceeds 2.5 MiB, it is re-encoded once at quality 0.7. Rotate is a backlog item.
 7. Send with `XMLHttpRequest` for upload progress, with an `Idempotency-Key` (a fresh UUID per attempt) and the Turnstile token in headers. On a network failure the same key is retried; after a server error a new key is used.
 8. Plain Canvas is used instead of `browser-image-compression`: that package was last published in March 2023 and loads its worker from a CDN, which our CSP forbids.
 

@@ -59,7 +59,7 @@ export const AdminStone = () => {
         onChange={(event) => update({ featured: event.target.checked })}
       />
       <StoneHeaderPanel
-        id={stone.id}
+        number={stone.number}
         element={fields.element || null}
         heading={
           <TextField

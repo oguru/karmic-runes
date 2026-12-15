@@ -13,7 +13,9 @@ finds.post("/stones/:id/finds", async (context) => {
     if (accepted.type === "repeated") return context.body(null, 200);
 
     if (accepted.status === "pending") {
-      context.executionCtx.waitUntil(notifyAdmin(context.env.NOTIFY_WEBHOOK_URL, accepted.stoneId));
+      context.executionCtx.waitUntil(
+        notifyAdmin(context.env.NOTIFY_WEBHOOK_URL, accepted.runeNumber)
+      );
     }
 
     return context.body(null, 201);

@@ -10,7 +10,7 @@ import { PhotoRefusedError } from "../photos/photoErrors";
 import { putPhoto } from "../photos/photoStorage";
 import { readPhotoPart, readUploadForm } from "../photos/readPhotoUpload";
 import { transcodePhoto } from "../photos/transcodePhoto";
-import { getPublicVisibility } from "../publicQueries";
+import { findPublicStoneByNumber } from "../publicQueries";
 import { assertRoomForFind } from "./assertRoomForFind";
 import { holdsLink, IDEMPOTENCY_KEY_PATTERN, parseFindInput } from "./findInput";
 import { type FindStatus, prepareFinaliseFind, reserveFind } from "./findRecords";
@@ -30,7 +30,7 @@ import { readTurnstileToken, spendTurnstileToken } from "./turnstileToken";
 import { verifyTurnstile } from "./verifyTurnstile";
 
 export type AcceptedFind =
-  { type: "recorded"; stoneId: number; status: FindStatus } | { type: "repeated" };
+  { type: "recorded"; runeNumber: number; status: FindStatus } | { type: "repeated" };
 
 const readRequestHeaders = (request: Request) => {
   const idempotencyKey = request.headers.get(IDEMPOTENCY_HEADER) ?? "";
@@ -52,12 +52,17 @@ const readOpenSettings = async (db: D1Database): Promise<FindSettings> => {
   return settings;
 };
 
-const assertTakingFinds = async (db: D1Database, stoneId: number) => {
-  const visibility = await getPublicVisibility(db, stoneId);
+/**
+ * The internal id of the rune with this number, once it is known to be taking finds.
+ */
+const findStoneTakingFinds = async (db: D1Database, runeNumber: number): Promise<number> => {
+  const stone = await findPublicStoneByNumber(db, runeNumber);
 
-  if (visibility === null) throw new FindRefusedError("not_found");
+  if (!stone) throw new FindRefusedError("not_found");
 
-  if (visibility === "archived") throw new FindRefusedError("not_taking_finds");
+  if (stone.visibility === "archived") throw new FindRefusedError("not_taking_finds");
+
+  return stone.id;
 };
 
 const takeFindLimits = async (
@@ -90,9 +95,9 @@ export const acceptFind = async (
 ): Promise<AcceptedFind> => {
   if (isFlagSet(env.SUBMISSIONS_DISABLED)) throw new FindRefusedError("paused");
 
-  const stoneId = parseRuneNumber(stoneParam);
+  const runeNumber = parseRuneNumber(stoneParam);
 
-  if (stoneId === null) throw new FindRefusedError("not_found");
+  if (runeNumber === null) throw new FindRefusedError("not_found");
 
   const { idempotencyKey, token } = readRequestHeaders(request);
   const network = await readNetwork(request, env.IP_HASH_SECRET);
@@ -101,7 +106,7 @@ export const acceptFind = async (
 
   const settings = await readOpenSettings(env.DB);
 
-  await assertTakingFinds(env.DB, stoneId);
+  const stoneId = await findStoneTakingFinds(env.DB, runeNumber);
 
   const now = nowInSeconds();
 
@@ -156,5 +161,5 @@ export const acceptFind = async (
     prepareFinaliseFind(env.DB, reservation.id, status)
   ]);
 
-  return { type: "recorded", stoneId, status };
+  return { type: "recorded", runeNumber, status };
 };

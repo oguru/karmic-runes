@@ -27,23 +27,13 @@ export const reserveFind = async (
   const reserved = await db
     .prepare(
       `INSERT INTO events
-         (stone_id, type, source, status, occurred_at, place, outcome, left_place, body,
+         (stone_id, type, source, status, occurred_at, place, body,
           submission_id, ip_hash, created_at)
-       VALUES (?, 'found', 'public', 'processing', ?, ?, ?, ?, ?, ?, ?, ?)
+       VALUES (?, 'found', 'public', 'processing', ?, ?, ?, ?, ?, ?)
        ON CONFLICT (submission_id) DO NOTHING
        RETURNING id`
     )
-    .bind(
-      stoneId,
-      now,
-      input.place,
-      input.outcome,
-      input.leftPlace,
-      input.comment,
-      submissionId,
-      ipHash,
-      now
-    )
+    .bind(stoneId, now, input.place, input.comment, submissionId, ipHash, now)
     .first<{ id: number }>();
 
   if (reserved) return { type: "reserved", id: reserved.id };

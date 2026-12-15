@@ -16,12 +16,6 @@
   gap: var(--size-3);
 }
 
-.preview {
-  max-height: 20rem;
-  border-radius: var(--radius-1);
-  object-fit: contain;
-}
-
 .summary {
   margin: 0;
   padding: var(--size-3) var(--size-4);

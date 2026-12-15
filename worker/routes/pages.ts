@@ -13,7 +13,7 @@ type PageContext = Context<{ Bindings: Env }>;
 const HOME_DESCRIPTION =
   "Hand-painted stones released into the world. Find one, share its story, leave it for the next person.";
 const ABOUT_DESCRIPTION = "What Karmic Runes is, how to take part and what we keep.";
-const FIND_DESCRIPTION = "Tell us where you found this rune and what you did with it.";
+const FIND_DESCRIPTION = "Tell us where you found this rune and share a photograph.";
 const ADMIN_DESCRIPTION = "Admin area for the curator of Karmic Runes.";
 
 export const renderNotFound = (context: PageContext) =>

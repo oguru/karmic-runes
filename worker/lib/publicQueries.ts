@@ -33,18 +33,20 @@ export const publicStoneExists = async (db: D1Database, id: number): Promise<boo
   (await db.prepare("SELECT 1 AS found FROM public_stones WHERE id = ?").bind(id).first()) !== null;
 
 /**
- * Whether a rune is `published` or `archived`, or `null` for a draft or a number never issued.
+ * The internal id and visibility of the `published` or `archived` rune with this public number,
+ * or `null` for a draft or a number never issued. This reads the table rather than the views
+ * because the views hide the internal id, which is what writes about a rune are keyed by.
  */
-export const getPublicVisibility = async (
+export const findPublicStoneByNumber = (
   db: D1Database,
-  id: number
-): Promise<PublicStone["visibility"] | null> =>
-  (
-    await db
-      .prepare("SELECT visibility FROM public_stones WHERE id = ?")
-      .bind(id)
-      .first<{ visibility: PublicStone["visibility"] }>()
-  )?.visibility ?? null;
+  runeNumber: number
+): Promise<{ id: number; visibility: PublicStone["visibility"] } | null> =>
+  db
+    .prepare(
+      "SELECT id, visibility FROM stones WHERE number = ? AND visibility IN ('published', 'archived')"
+    )
+    .bind(runeNumber)
+    .first<{ id: number; visibility: PublicStone["visibility"] }>();
 
 export const publicImageExists = async (db: D1Database, id: string): Promise<boolean> =>
   (await db.prepare("SELECT 1 AS found FROM public_images WHERE id = ?").bind(id).first()) !== null;

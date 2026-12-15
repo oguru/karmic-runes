@@ -31,7 +31,11 @@ export const ReportItem = ({ report }: ReportItemProps) => {
   return (
     <article className={styles.item} aria-labelledby={headingId}>
       <h3 id={headingId}>
-        <AdminRuneLink stoneId={report.stoneId} stoneName={report.stoneName} />
+        <AdminRuneLink
+          stoneId={report.stoneId}
+          stoneNumber={report.stoneNumber}
+          stoneName={report.stoneName}
+        />
       </h3>
       <p>
         {REPORT_REASON_LABELS[report.reason]} · reported on{" "}

@@ -30,7 +30,7 @@ export const Stone = () => {
   return (
     <article>
       <StoneHeaderPanel
-        id={stone.id}
+        number={stone.id}
         element={stone.element}
         floating
         heading={<h1>{getStoneTitle(stone)}</h1>}

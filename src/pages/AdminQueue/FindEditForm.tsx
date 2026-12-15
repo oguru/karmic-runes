@@ -19,7 +19,6 @@ type FindEditFormProps = { find: QueuedFind; onDone: () => void };
 export const FindEditForm = ({ find, onDone }: FindEditFormProps) => {
   const { run, busy, error } = useAdminAction();
   const [place, setPlace] = useState(find.place ?? "");
-  const [leftPlace, setLeftPlace] = useState(find.leftPlace ?? "");
   const [comment, setComment] = useState(find.body ?? "");
   const [note, setNote] = useState("");
 
@@ -28,7 +27,7 @@ export const FindEditForm = ({ find, onDone }: FindEditFormProps) => {
 
     const response = await run(`${ADMIN_EVENTS_PATH}/${find.id}/moderation`, {
       method: "PUT",
-      body: { place, leftPlace, comment, note }
+      body: { place, comment, note }
     });
 
     if (response) onDone();
@@ -42,14 +41,6 @@ export const FindEditForm = ({ find, onDone }: FindEditFormProps) => {
         value={place}
         onChange={(event) => setPlace(event.target.value)}
       />
-      {find.outcome === "moved" && (
-        <TextField
-          label="Where it was moved to"
-          maxLength={FIND_LIMITS.leftPlace}
-          value={leftPlace}
-          onChange={(event) => setLeftPlace(event.target.value)}
-        />
-      )}
       <TextArea
         label="Comment"
         maxLength={FIND_LIMITS.comment}

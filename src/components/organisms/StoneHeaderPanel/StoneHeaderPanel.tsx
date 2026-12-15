@@ -5,7 +5,7 @@ import { classNames } from "@/utils/view/classNames";
 import styles from "./StoneHeaderPanel.module.css";
 
 type StoneHeaderPanelProps = {
-  id: number;
+  number: number | null;
   element: string | null;
   heading: ReactNode;
   tagline?: ReactNode;
@@ -16,11 +16,12 @@ type StoneHeaderPanelProps = {
 };
 
 /**
- * The night panel that opens a rune's page: number seal, heading, tagline, portrait and badges,
- * glowing in the rune's element colour. The portrait floats gently when `floating` is set.
+ * The night panel that opens a rune's page: number seal (a rune that was never published has no
+ * number yet), heading, tagline, portrait and badges, glowing in the rune's element colour. The
+ * portrait floats gently when `floating` is set.
  */
 export const StoneHeaderPanel = ({
-  id,
+  number,
   element,
   heading,
   tagline,
@@ -36,7 +37,7 @@ export const StoneHeaderPanel = ({
       floating && styles.floating
     )}
   >
-    <p className={styles.seal}>No. {id}</p>
+    <p className={styles.seal}>{number === null ? "Draft" : `No. ${number}`}</p>
     {heading}
     {tagline && <div className={styles.tagline}>{tagline}</div>}
     {portrait && <div className={styles.portrait}>{portrait}</div>}

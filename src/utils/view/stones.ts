@@ -1,6 +1,13 @@
+import { type AdminStoneSummary } from "@/models/stones/AdminStoneSummary";
 import { type PublicStoneSummary } from "@/models/stones/PublicStoneSummary";
 
-export const describeRuneNumber = (id: number) => `Rune No. ${id}`;
+export const describeRuneNumber = (runeNumber: number) => `Rune No. ${runeNumber}`;
 
 export const getStoneTitle = ({ id, name }: Pick<PublicStoneSummary, "id" | "name">) =>
   name ?? describeRuneNumber(id);
+
+/**
+ * The title of a rune in the admin screens, where a rune that was never published has no number.
+ */
+export const getAdminStoneTitle = ({ number, name }: Pick<AdminStoneSummary, "number" | "name">) =>
+  name ?? (number === null ? "Unnamed draft" : describeRuneNumber(number));

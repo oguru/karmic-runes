@@ -25,7 +25,7 @@ No production code. A throwaway Worker on `workers.dev` is deleted at the end. R
 
 - [x] **POC-1** Cloudflare account on Free with no payment method requested; copy existing DNS records, add the `karmicrunes.co.uk` zone, change nameservers, wait for Active
 - [x] Create D1 (`weur` hint), the KV namespace and a Turnstile widget; confirm the Images binding deploys on Free without a card
-- [ ] Create the Google Cloud project with no billing, consent configuration (Personal mode if offered) and the web client with its redirect URIs
+- [x] Create the Google Cloud project with no billing, consent configuration (Personal mode if offered) and the web client with its redirect URIs
 - [x] Confirm the billing pages show no payment method and no paid plan anywhere
 
 ### Slice 0.2 Core PoC: the image pipeline
@@ -75,8 +75,9 @@ No production code. A throwaway Worker on `workers.dev` is deleted at the end. R
 ### Slice 1.4 First deploy (no user-visible behaviour)
 
 - [x] Security headers and CSP in Worker middleware; `public/_headers` for hashed assets
-- [ ] Deploy to `workers.dev`, then attach `karmicrunes.co.uk`; confirm hashed assets never invoke the Worker and Workers Cache is off
-- [ ] Production shows the empty state ("The first runes are being painted")
+- [x] Deploy to `workers.dev`, then attach `karmicrunes.co.uk`
+- [ ] Confirm hashed assets never invoke the Worker and Workers Cache is off
+- [x] Production shows the empty state ("The first runes are being painted")
 
 ## Phase 2 — Image pipeline and admin
 
@@ -90,7 +91,8 @@ No production code. A throwaway Worker on `workers.dev` is deleted at the end. R
 - [x] Google flow, transaction cookie, ID-token verification, allowlist bootstrap page, session creation and cookie, logout and sign out everywhere (the admin middleware with its allowlist, CSRF and Origin checks arrived in Slice 2.1)
 - [x] Code-split admin shell and `GET /api/admin/session`
 - [x] Specify and automate C3 (no session, expired or altered session refused; seeded session accepted)
-- [ ] By hand on production: real sign-in works and a different Google account is refused
+- [x] By hand on production: real sign-in works
+- [ ] By hand on production: a different Google account is refused
 
 ### Slice 2.3 Stone management (no automated tests)
 
@@ -107,7 +109,7 @@ No production code. A throwaway Worker on `workers.dev` is deleted at the end. R
 ### Slice 3.1 Find form (no automated tests)
 
 - [x] Lazy route `/:id/found`: photo picker (take or choose; the picker and client pipeline already exist from Slice 2.3), client pipeline per [uploads](uploads.md#client-pipeline-ux-only), preview, progress, error and retry states
-- [x] Fields (place, outcome, where moved, comment), Turnstile and idempotency key
+- [x] Fields (place, comment), Turnstile and idempotency key
 - [x] Confirmation screen with moderation expectations, privacy hint and etiquette copy
 
 ### Slice 3.2 Submit endpoint (delivers **C4**)
@@ -166,7 +168,7 @@ No production code. A throwaway Worker on `workers.dev` is deleted at the end. R
 Each becomes a slice when chosen.
 
 - Journey map: geolocation helper, nullable rounded coordinates, map view
-- Crop and rotate in the photo picker
+- Rotate in the photo picker
 - Public "passed on" flow
 - Browse filters and search by element and rarity
 - Admin notifications by email or push

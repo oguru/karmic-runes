@@ -7,7 +7,11 @@ import { type EventRow, groupImages, listImages, toPublicEvent } from "./stoneRe
 
 export type FindDecision = "approved" | "rejected";
 
-type QueuedFindRow = EventRow & { stone_id: number; stone_name: string | null };
+type QueuedFindRow = EventRow & {
+  stone_id: number;
+  stone_number: number;
+  stone_name: string | null;
+};
 
 const PENDING_IMAGES =
   "(SELECT id, stone_id, event_id, role, sort_order, alt, width, height FROM images WHERE status = 'pending')";
@@ -23,8 +27,8 @@ export const listPendingFinds = async (
 ): Promise<Page<QueuedFind, number>> => {
   const { results } = await db
     .prepare(
-      `SELECT e.id, e.type, e.occurred_at, e.place, e.outcome, e.left_place, e.body,
-         e.stone_id, s.name AS stone_name
+      `SELECT e.id, e.type, e.occurred_at, e.place, e.body,
+         e.stone_id, s.number AS stone_number, s.name AS stone_name
        FROM events e JOIN stones s ON s.id = e.stone_id
        WHERE e.status = 'pending' AND e.id > ?
        ORDER BY e.id LIMIT ?`
@@ -44,6 +48,7 @@ export const listPendingFinds = async (
     items: page.items.map((row) => ({
       ...toPublicEvent(row, images.get(row.id) ?? []),
       stoneId: row.stone_id,
+      stoneNumber: row.stone_number,
       stoneName: row.stone_name
     })),
     next: page.next
@@ -75,22 +80,20 @@ export const decideFind = async (
 };
 
 /**
- * Replaces the text of a pending find. Cleared text is stored as null, where it was moved to is
- * kept only for a find that was moved, and the note records why when one is given. Returns `false`
- * when the find is not pending.
+ * Replaces the text of a pending find. Cleared text is stored as null and the note records why
+ * when one is given. Returns `false` when the find is not pending.
  */
 export const editPendingFind = async (
   db: D1Database,
   id: number,
-  { place, leftPlace, comment, note }: FindEdit
+  { place, comment, note }: FindEdit
 ): Promise<boolean> => {
   const { meta } = await db
     .prepare(
-      `UPDATE events SET place = ?, left_place = CASE WHEN outcome = 'moved' THEN ? END, body = ?,
-         moderation_note = COALESCE(?, moderation_note)
+      `UPDATE events SET place = ?, body = ?, moderation_note = COALESCE(?, moderation_note)
        WHERE id = ? AND status = 'pending'`
     )
-    .bind(place, leftPlace, comment, note, id)
+    .bind(place, comment, note, id)
     .run();
 
   return meta.changes > 0;

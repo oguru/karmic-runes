@@ -19,10 +19,12 @@ D1 (SQLite) is the single authority for what exists and what is public. KV holds
 | Zero-padded (`/008`) | Uniform look | Longer, wastes space on a small stone, caps at 999 | No. Padded input redirects to the canonical form |
 | Short random (`/k7f2`) | Unguessable | Not memorable or ordered, needs collision handling, secrecy is not needed | No |
 
-- `stones.id` is `INTEGER PRIMARY KEY AUTOINCREMENT`, so a number is never issued twice, even after a delete. Published stones are archived, never deleted; only never-published drafts may be hard-deleted (their number is burned).
+- `stones.id` is an internal key (`INTEGER PRIMARY KEY AUTOINCREMENT`) used by the admin screens and every foreign key. It is never public.
+- `stones.number` is the public number. It is `NULL` for a draft and is given the first time the stone is published (the highest number plus one, in the same statement as the visibility change), so numbers run one after another with no gaps. It is kept for good: unpublishing or archiving never removes it, and a stone that has a number can never be deleted, so a number is never reissued or left empty. Only a draft that was never published may be hard-deleted, and as it has no number nothing is lost.
+- The public views key stones by that number: `public_stones.id` and the `stone_id` of `public_events` and `public_images` are `stones.number`. Public code only ever sees numbers, and the one public write path (a find) turns the number into the internal id first (`findPublicStoneByNumber`).
 - Canonical URL `/8`. `/008` and `/8/` redirect with 301; non-digits and more than 9 digits are 404.
 - Draft and never-issued numbers both return 404, so unreleased numbers cannot be probed.
-- To start at an existing number, insert the first stone with an explicit `id`; the sequence continues from the highest.
+- To start at an existing number, insert the first stone with an explicit `number`; the next is the highest plus one.
 - Image ids are 128 random bits, base64url (22 characters), and appear in `/images/<id>`. They are unguessable but not secrets: D1 status, not secrecy, protects pending photos.
 - Addresses written on stones are forever: `PUBLIC_ORIGIN` is configuration, not code. Keep the domain on auto-renew.
 
@@ -31,6 +33,7 @@ D1 (SQLite) is the single authority for what exists and what is public. KV holds
 ```sql
 CREATE TABLE stones (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
+  number INTEGER CHECK (number IS NULL OR number > 0), -- added by migration 0003, with a unique index; set on first publishing
   name TEXT CHECK (name IS NULL OR length(name) <= 60),
   tagline TEXT CHECK (tagline IS NULL OR length(tagline) <= 140),
   lore TEXT NOT NULL DEFAULT '' CHECK (length(lore) <= 4000),
@@ -52,8 +55,8 @@ CREATE TABLE events (
   status TEXT NOT NULL CHECK (status IN ('processing', 'pending', 'approved', 'rejected')),
   occurred_at INTEGER NOT NULL,
   place TEXT CHECK (place IS NULL OR length(place) <= 120),
-  outcome TEXT CHECK (outcome IS NULL OR outcome IN ('left_in_place', 'moved', 'kept')),
-  left_place TEXT CHECK (left_place IS NULL OR length(left_place) <= 120),
+  outcome TEXT CHECK (outcome IS NULL OR outcome IN ('left_in_place', 'moved', 'kept')), -- legacy: no longer written or shown
+  left_place TEXT CHECK (left_place IS NULL OR length(left_place) <= 120), -- legacy: no longer written or shown
   body TEXT CHECK (body IS NULL OR length(body) <= 1000),
   submission_id TEXT UNIQUE,
   ip_hash TEXT,
@@ -132,17 +135,18 @@ CREATE TABLE settings (
   storage_cap_bytes INTEGER NOT NULL CHECK (storage_cap_bytes >= 0)
 );
 
+-- as redefined by migration 0003, which keys the views by `stones.number`
 CREATE VIEW public_stones AS
-SELECT id, name, tagline, lore, painted_on, element, rarity, traits, visibility, featured
+SELECT number AS id, name, tagline, lore, painted_on, element, rarity, traits, visibility, featured
 FROM stones WHERE visibility IN ('published', 'archived');
 
 CREATE VIEW public_events AS
-SELECT e.id, e.stone_id, e.type, e.occurred_at, e.place, e.outcome, e.left_place, e.body
+SELECT e.id, s.number AS stone_id, e.type, e.occurred_at, e.place, e.body
 FROM events e JOIN stones s ON s.id = e.stone_id
 WHERE e.status = 'approved' AND s.visibility IN ('published', 'archived');
 
 CREATE VIEW public_images AS
-SELECT i.id, i.stone_id, i.event_id, i.role, i.sort_order, i.alt, i.width, i.height
+SELECT i.id, s.number AS stone_id, i.event_id, i.role, i.sort_order, i.alt, i.width, i.height
 FROM images i
 JOIN stones s ON s.id = i.stone_id AND s.visibility IN ('published', 'archived')
 LEFT JOIN events e ON e.id = i.event_id
@@ -158,7 +162,7 @@ Foreign keys have no `ON DELETE CASCADE` on purpose: deleting images means delet
 ## Stones
 
 - `visibility`: `draft` (admin only), `published` (listed, accepts finds), `archived` ("retired": page stays readable, unlisted, no new finds).
-- Allowed changes: draft to published, published to draft (unpublish) or archived, archived to published. Only a draft can be deleted, which removes its chapters and photographs too. Publishing needs a name, an approved portrait and an approved `released` chapter with a place; the API refuses it otherwise and lists what is missing.
+- Allowed changes: draft to published, published to draft (unpublish) or archived, archived to published. Only a draft that was never published (no `number`) can be deleted, which removes its chapters and photographs too. Publishing needs a name, an approved portrait and an approved `released` chapter with a place; the API refuses it otherwise and lists what is missing.
 - `element` and `rarity` are columns because they drive styling and later filtering. Allowed values are constants in `src/constants/stones.ts`; unknown values render unstyled.
 - Everything else flavourful is a trait: `traits` is an ordered JSON array of `{ "label": "Alignment", "value": "Chaotic Good" }` (at most 8, label up to 24 characters, value up to 80, rendered as plain text). Blessing, power and alignment live here.
 - **Cursed stones need no schema.** A curse and how to lift it are two traits plus a line of lore. If the idea sticks and needs filtering or a dedicated panel, promote it to columns by migration then.
@@ -169,23 +173,21 @@ Foreign keys have no `ON DELETE CASCADE` on purpose: deleting images means delet
 | Type | Source | Meaning | Affects whereabouts |
 |----|----|----|----|
 | `released` | admin | The stone was set out in the world | Yes |
-| `found` | public or admin | Someone found it, with an `outcome` | Yes |
+| `found` | public or admin | Someone found it | Yes |
 | `moved` | admin (public flow later) | Relocated without a fresh find | Yes |
 | `note` | admin | Story text with no movement | No |
 
-"Left it somewhere else" is part of the find, not a separate event: `outcome` is `left_in_place`, `moved` (with optional `left_place`) or `kept`. A later "passed on" flow reuses `moved`. Map support later adds nullable coordinate columns by migration.
+The find form asks only for a photograph, a place and an optional comment: it does not ask what the finder did with the rune. The `outcome` and `left_place` columns are left over from an earlier design and are neither written nor read. A later "passed on" flow reuses `moved`. Map support later adds nullable coordinate columns by migration.
 
 ### Whereabouts
 
-Derived on read from the latest approved chapter that affects whereabouts (by `occurred_at`, then `id`). It is computed once in `worker/lib/whereabouts.ts` and sent as text in API payloads, so the client never repeats the rule. A chapter missing the place its row needs gives "Whereabouts unknown", and a `found` chapter without an outcome reads as `left_in_place`.
+Derived on read from the latest approved chapter that affects whereabouts (by `occurred_at`, then `id`). It is computed once in `worker/lib/whereabouts.ts` and sent as text in API payloads, so the client never repeats the rule. A chapter missing the place its row needs gives "Whereabouts unknown".
 
 | Latest chapter | Whereabouts |
 |----|----|
 | none, stone published | "Waiting to be released" |
 | `released` | "Released at `place`" |
-| `found`, `left_in_place` | "Last seen at `place`" |
-| `found`, `moved` | "Left at `left_place`", or "Moved on from `place`" when unknown |
-| `found`, `kept` | "Being looked after by a finder" |
+| `found` | "Last seen at `place`" |
 | `moved` | "Moved to `place`" |
 
 ## Status model

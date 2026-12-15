@@ -13,11 +13,3 @@ export const describeChapterTitle = ({ type, place }: PublicEvent) => {
 
   return place ? `${withPlace} ${place}` : withoutPlace;
 };
-
-export const describeOutcome = ({ outcome, leftPlace }: PublicEvent) => {
-  if (outcome === "kept") return "Kept it";
-  if (outcome === "left_in_place") return "Left it where it was found";
-  if (outcome === "moved") return leftPlace ? `Moved it to ${leftPlace}` : "Moved it somewhere new";
-
-  return null;
-};

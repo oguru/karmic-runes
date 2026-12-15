@@ -1,11 +1,8 @@
-import { type EventOutcome } from "@/models/events/EventOutcome";
 import { type EventType } from "@/models/events/EventType";
 
 export type WhereaboutsChapter = {
   type: Exclude<EventType, "note">;
-  outcome: EventOutcome | null;
   place: string | null;
-  leftPlace: string | null;
 };
 
 const WAITING = "Waiting to be released";
@@ -18,13 +15,11 @@ const UNKNOWN = "Whereabouts unknown";
 export const describeWhereabouts = (chapter: WhereaboutsChapter | null): string => {
   if (!chapter) return WAITING;
 
-  const { type, outcome, place, leftPlace } = chapter;
+  const { type, place } = chapter;
 
-  if (type === "released") return place ? `Released at ${place}` : UNKNOWN;
-  if (type === "moved") return place ? `Moved to ${place}` : UNKNOWN;
-  if (outcome === "kept") return "Being looked after by a finder";
-  if (outcome === "moved" && leftPlace) return `Left at ${leftPlace}`;
-  if (outcome === "moved") return place ? `Moved on from ${place}` : UNKNOWN;
+  if (!place) return UNKNOWN;
+  if (type === "released") return `Released at ${place}`;
+  if (type === "moved") return `Moved to ${place}`;
 
-  return place ? `Last seen at ${place}` : UNKNOWN;
+  return `Last seen at ${place}`;
 };

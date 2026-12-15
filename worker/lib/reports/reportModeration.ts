@@ -18,6 +18,7 @@ type ReportRow = EventRow & {
   note: string | null;
   reported_at: number;
   stone_id: number;
+  stone_number: number;
   stone_name: string | null;
 };
 
@@ -35,8 +36,8 @@ export const listOpenReports = async (
   const { results } = await db
     .prepare(
       `SELECT r.id AS report_id, r.reason, r.note, r.created_at AS reported_at,
-         e.id, e.type, e.occurred_at, e.place, e.outcome, e.left_place, e.body,
-         e.stone_id, s.name AS stone_name
+         e.id, e.type, e.occurred_at, e.place, e.body,
+         e.stone_id, s.number AS stone_number, s.name AS stone_name
        FROM reports r
        JOIN events e ON e.id = r.event_id
        JOIN stones s ON s.id = e.stone_id
@@ -58,6 +59,7 @@ export const listOpenReports = async (
       note: row.note,
       createdAt: row.reported_at,
       stoneId: row.stone_id,
+      stoneNumber: row.stone_number,
       stoneName: row.stone_name,
       chapter: toPublicEvent(row, images.get(row.id) ?? [])
     })),

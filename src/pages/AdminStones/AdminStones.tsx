@@ -9,6 +9,7 @@ import { VISIBILITY_LABELS } from "@/constants/stones";
 import { useAdminAction } from "@/hooks/useAdminAction";
 import { useLoadMore } from "@/hooks/useLoadMore";
 import targets from "@/styles/targets.module.css";
+import { getAdminStoneTitle } from "@/utils/view/stones";
 
 import { type adminStonesLoader } from "./adminStonesLoader";
 
@@ -42,6 +43,7 @@ export const AdminStones = () => {
           <li key={stone.id}>
             <StoneCard
               stone={stone}
+              title={getAdminStoneTitle(stone)}
               href={`${ADMIN_PAGE_PATH}/${stone.id}`}
               imageBasePath={ADMIN_IMAGES_PATH}
               footer={
@@ -50,8 +52,8 @@ export const AdminStones = () => {
                     {VISIBILITY_LABELS[stone.visibility]}
                     {stone.featured && " · Featured"}
                   </p>
-                  {stone.visibility !== "draft" && (
-                    <Link className={targets.tapTarget} to={`/${stone.id}`}>
+                  {stone.number !== null && stone.visibility !== "draft" && (
+                    <Link className={targets.tapTarget} to={`/${stone.number}`}>
                       View public page
                     </Link>
                   )}

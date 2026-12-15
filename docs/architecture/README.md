@@ -45,7 +45,7 @@ Admin sign-in only: Worker <----> Google OpenID Connect
 | First paint | The Worker inlines the page's data and Open Graph tags into the HTML, and a stone page also gets a preload hint for its portrait, so a first visit needs no extra fetch and the photograph downloads while the script loads |
 | API | Hono, Zod validation at every boundary, raw parameterised SQL |
 | Data | D1 for everything but photograph bytes; KV for photographs ([ADR-0003](../adr/0003-photographs-in-workers-kv.md)) |
-| Identifiers | Sequential rune numbers, never reused ([ADR-0001](../adr/0001-sequential-public-ids.md)) |
+| Identifiers | Public rune numbers are given on first publishing, one after another with no gaps (drafts have none) ([ADR-0001](../adr/0001-sequential-public-ids.md)) |
 | Photographs | Re-encoded to WebP on upload, no originals kept ([ADR-0002](../adr/0002-no-originals-retained.md)) |
 | Moderation | Approve before publishing by default, switchable |
 | Admin | Google sign-in, one `sub` allowlist, sessions in D1 |
@@ -79,7 +79,7 @@ Admin sign-in only: Worker <----> Google OpenID Connect
 | `stones/:id/events`, `events/:id`, `stones/:id/images`, `events/:id/images` | Add, edit and remove release and note chapters; upload portraits and chapter photographs |
 | `images/:id`, `images/:id/thumb`, `images/order` | Preview any photograph, describe, reorder and remove them |
 | `queue`, `events/:id/approve`, `events/:id/reject` | Pending finds oldest first, paged by `before` (the last find already listed), and the decision on one: it and its photographs become approved or rejected together, and a find that is not pending is a 404 |
-| `events/:id/moderation`, `images/:id/reject` | Edit or clear a pending find's place, where it was moved to and comment, with an optional `moderation_note` (`PUT`); reject one pending photograph and leave the find as text (`POST`). Anything not pending is a 404 |
+| `events/:id/moderation`, `images/:id/reject` | Edit or clear a pending find's place and comment, with an optional `moderation_note` (`PUT`); reject one pending photograph and leave the find as text (`POST`). Anything not pending is a 404 |
 | `reports`, `reports/:id/hide`, `reports/:id/dismiss` | Open reports newest first, paged by `before`, each with its chapter; hide rejects the chapter and its photographs and closes every open report on it, dismiss closes one. A report that is not open is a 404 |
 | `settings`, `usage` | Read and replace (`PUT`, 204) the switches, moderation mode, limits and storage cap, validated against the maxima (storage cap 950,000,000 bytes, transformations 5,000); read the counters against them: storage used, finds today, transformations this month, pending finds, open reports |
 

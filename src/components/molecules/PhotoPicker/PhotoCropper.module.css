@@ -1,0 +1,34 @@
+.cropper {
+  display: grid;
+  gap: var(--size-3);
+}
+
+.hint {
+  margin: 0;
+  font-size: var(--text-sm);
+}
+
+.frame {
+  width: min(100%, 24rem);
+  height: auto;
+  border-radius: var(--radius-1);
+  background: var(--colour-paper-deep);
+  cursor: grab;
+  touch-action: none;
+}
+
+.frame:active {
+  cursor: grabbing;
+}
+
+.slider {
+  width: min(100%, 24rem);
+  min-height: var(--size-tap);
+  accent-color: var(--colour-ink);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--size-3);
+}

@@ -21,7 +21,6 @@ type FindOptions = { verification?: string | null; place?: string };
 const VERIFICATION_BYTES = 16;
 const FIND_PHOTO = findUploadFile("a photograph with its location embedded");
 const DEFAULT_FIND_PLACE = "Hunter's Wood";
-const FIND_OUTCOME = "left_in_place";
 
 /**
  * Sends a find the way the find form does. Cloudflare's test secret accepts any token, so a
@@ -42,8 +41,7 @@ export const submitFind = async (
     },
     multipart: {
       [FIND_FIELDS.photo]: FIND_PHOTO,
-      [FIND_FIELDS.place]: place,
-      [FIND_FIELDS.outcome]: FIND_OUTCOME
+      [FIND_FIELDS.place]: place
     }
   });
   const body: { code?: string } = await response.json().catch(() => ({}));

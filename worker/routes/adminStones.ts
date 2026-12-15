@@ -11,6 +11,7 @@ import {
   findMissingPublishRequirements,
   getAdminStone,
   getVisibility,
+  hasPublicNumber,
   setVisibility,
   stoneExists,
   updateStone
@@ -94,7 +95,9 @@ adminStones.delete("/:id", async (context) => {
   const current = id === null ? null : await getVisibility(context.env.DB, id);
 
   if (id === null || current === null) return context.json(NOT_FOUND, 404);
-  if (current !== "draft") return context.json({ error: "not_a_draft" }, 409);
+  if (current !== "draft" || (await hasPublicNumber(context.env.DB, id))) {
+    return context.json({ error: "not_a_draft" }, 409);
+  }
 
   await deleteStone(context.env.DB, context.env.PHOTOS, id);
 

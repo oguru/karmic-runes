@@ -8,6 +8,7 @@ export type AdminReport = {
   note: string | null;
   createdAt: number;
   stoneId: number;
+  stoneNumber: number;
   stoneName: string | null;
   chapter: PublicEvent;
 };

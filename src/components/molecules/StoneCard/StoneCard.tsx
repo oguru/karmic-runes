@@ -11,6 +11,7 @@ import styles from "./StoneCard.module.css";
 
 type StoneCardProps = {
   stone: PublicStoneSummary;
+  title?: string;
   href?: string;
   imageBasePath?: string;
   footer?: ReactNode;
@@ -18,10 +19,12 @@ type StoneCardProps = {
 
 /**
  * A rune in a grid. The whole card links to `href` (the rune's public page unless told otherwise);
- * anything in `footer` sits above that link so it can have controls of its own.
+ * anything in `footer` sits above that link so it can have controls of its own. The title is the
+ * rune's name or number unless `title` says otherwise.
  */
 export const StoneCard = ({
   stone,
+  title = getStoneTitle(stone),
   href = `/${stone.id}`,
   imageBasePath,
   footer
@@ -41,7 +44,7 @@ export const StoneCard = ({
       )}
       <h3 className={styles.title}>
         <Link className={styles.link} to={href}>
-          {getStoneTitle(stone)}
+          {title}
         </Link>
       </h3>
       {stone.tagline && <p className={styles.tagline}>{stone.tagline}</p>}
