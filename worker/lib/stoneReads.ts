@@ -55,7 +55,7 @@ type StoneRow<Visibility extends StoneVisibility> = Omit<StoneSummaryRow, "visib
   traits: string;
 };
 
-type EventRow = {
+export type EventRow = {
   id: number;
   type: EventType;
   occurred_at: number;
@@ -65,7 +65,7 @@ type EventRow = {
   body: string | null;
 };
 
-type ImageRow = {
+export type ImageRow = {
   id: string;
   stone_id: number;
   event_id: number | null;
@@ -124,9 +124,9 @@ const toStoneSummary = (row: StoneSummaryRow, portraits: PublicImage[]): AdminSt
 
 const IMAGE_OWNER_COLUMNS = { portrait: "stone_id", journey: "event_id" } as const;
 
-const listImages = async (
+export const listImages = async (
   db: D1Database,
-  { images }: RowSource,
+  { images }: Pick<RowSource, "images">,
   role: keyof typeof IMAGE_OWNER_COLUMNS,
   ids: number[]
 ): Promise<ImageRow[]> => {
@@ -144,7 +144,7 @@ const listImages = async (
   return results;
 };
 
-const groupImages = (rows: ImageRow[], keyOf: (row: ImageRow) => number | null) => {
+export const groupImages = (rows: ImageRow[], keyOf: (row: ImageRow) => number | null) => {
   const groups = new Map<number | null, PublicImage[]>();
 
   for (const row of rows) {
@@ -218,6 +218,17 @@ export const getStone = async <Visibility extends StoneVisibility>(
   };
 };
 
+export const toPublicEvent = (row: EventRow, images: PublicImage[]): PublicEvent => ({
+  id: row.id,
+  type: row.type,
+  occurredAt: row.occurred_at,
+  place: row.place,
+  outcome: row.outcome,
+  leftPlace: row.left_place,
+  body: row.body,
+  images
+});
+
 /**
  * Chapters of a rune, newest first, with their photographs. `limit` stays at or below 99 for the
  * same reason as `listStones`.
@@ -247,16 +258,7 @@ export const listEvents = async (
   const images = groupImages(imageRows, (row) => row.event_id);
 
   return {
-    items: page.items.map((row) => ({
-      id: row.id,
-      type: row.type,
-      occurredAt: row.occurred_at,
-      place: row.place,
-      outcome: row.outcome,
-      leftPlace: row.left_place,
-      body: row.body,
-      images: images.get(row.id) ?? []
-    })),
+    items: page.items.map((row) => toPublicEvent(row, images.get(row.id) ?? [])),
     next: page.next
   };
 };

@@ -1,8 +1,9 @@
 import { Link, Outlet } from "react-router";
 
 import { Button } from "@/components/atoms/Button/Button";
-import { ADMIN_PAGE_PATH } from "@/constants/admin";
+import { ADMIN_PAGE_PATH, ADMIN_QUEUE_PAGE_PATH } from "@/constants/admin";
 import { SIGN_OUT_EVERYWHERE_PATH, SIGN_OUT_PATH } from "@/constants/auth";
+import { QUEUE_HEADING } from "@/constants/pageHeadings";
 import { SITE_NAME } from "@/constants/site";
 import { useAdminSession } from "@/hooks/useAdminSession";
 import { signOut } from "@/utils/api/adminSession";
@@ -20,6 +21,7 @@ export const AdminLayout = () => {
         </Link>
         <nav className={styles.nav} aria-label="Admin">
           <Link to={ADMIN_PAGE_PATH}>Runes</Link>
+          <Link to={ADMIN_QUEUE_PAGE_PATH}>{QUEUE_HEADING}</Link>
           <Link to="/">Public site</Link>
           <Button onClick={() => signOut(SIGN_OUT_PATH, session)}>Sign out</Button>
           <Button onClick={() => signOut(SIGN_OUT_EVERYWHERE_PATH, session)}>

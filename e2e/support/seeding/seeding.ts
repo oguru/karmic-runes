@@ -105,6 +105,21 @@ export const openSeeding = () => {
     return Number(row?.total);
   };
 
+  const findPhotoId = (runeNumber: number, place: string): string => {
+    const row = database
+      .prepare(
+        `SELECT i.id FROM images i JOIN events e ON e.id = i.event_id
+         WHERE e.stone_id = ? AND e.type = 'found' AND e.source = 'public' AND e.place = ?`
+      )
+      .get(runeNumber, place);
+
+    if (typeof row?.id !== "string") {
+      throw new Error(`Rune ${runeNumber} has no find at "${place}" with a photograph`);
+    }
+
+    return row.id;
+  };
+
   const setTraits = (runeNumber: number, traits: Trait[]) => {
     database
       .prepare("UPDATE stones SET traits = ? WHERE id = ?")
@@ -176,6 +191,7 @@ export const openSeeding = () => {
     switchSubmissionsOff,
     setFindLimit,
     countPendingFinds,
+    findPhotoId,
     setTraits,
     addApprovedChapters,
     signInAdmin,

@@ -2,6 +2,7 @@ import { type DataTable } from "playwright-bdd";
 
 import {
   expectJourneyChapters,
+  expectJourneyExcludes,
   expectNotDisclosed,
   expectRuneNotFound,
   expectRunePageShows,
@@ -15,7 +16,9 @@ import { toEventType } from "../support/toEventType";
 import { Given, Then, When } from "./fixtures";
 
 const chaptersFrom = (table: DataTable): ChapterFields[] =>
-  table.hashes().map(({ type, place, comment }) => ({ type: toEventType(type), place, comment }));
+  table
+    .hashes()
+    .map(({ type, place, comment = "" }) => ({ type: toEventType(type), place, comment }));
 
 const traitsFrom = (table: DataTable) =>
   table.hashes().map(({ label, value }) => ({ label, value }));
@@ -63,6 +66,10 @@ Then("the rune's traits include:", async ({ page }, table: DataTable) => {
 
 Then("the journey includes these chapters:", async ({ page }, table: DataTable) => {
   await expectJourneyChapters(page, chaptersFrom(table));
+});
+
+Then("the journey does not include these chapters:", async ({ page }, table: DataTable) => {
+  await expectJourneyExcludes(page, chaptersFrom(table));
 });
 
 Then("the rune cannot be found", async ({ page }) => {

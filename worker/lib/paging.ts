@@ -4,6 +4,7 @@ export type Page<Item, Cursor> = { items: Item[]; next: Cursor | null };
 
 export const STONES_PAGE_SIZE = 12;
 export const EVENTS_PAGE_SIZE = 10;
+export const QUEUE_PAGE_SIZE = 10;
 export const MAX_PAGE_SIZE = 50;
 
 /**

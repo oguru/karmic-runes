@@ -19,6 +19,16 @@ export const getLastFind = ({ lastFind }: ScenarioState): FindAttempt => {
   return lastFind;
 };
 
+export const getLastFindFor = (scenario: ScenarioState, runeNumber: number): FindAttempt => {
+  const find = getLastFind(scenario);
+
+  if (find.runeNumber !== runeNumber) {
+    throw new Error(`The last find was for rune ${find.runeNumber}, not rune ${runeNumber}`);
+  }
+
+  return find;
+};
+
 export const getLastUpload = ({ lastUpload }: ScenarioState): UploadOutcome => {
   if (!lastUpload) throw new Error("Nothing has been uploaded");
 

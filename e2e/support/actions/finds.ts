@@ -11,11 +11,15 @@ export type FindAttempt = {
   code: string | undefined;
   retryAfter: string | undefined;
   verification: string | null;
+  runeNumber: number;
+  place: string;
 };
+
+type FindOptions = { verification?: string | null; place?: string };
 
 const VERIFICATION_BYTES = 16;
 const FIND_PHOTO = findUploadFile("a photograph with its location embedded");
-const FIND_PLACE = "Hunter's Wood";
+const DEFAULT_FIND_PLACE = "Hunter's Wood";
 const FIND_OUTCOME = "left_in_place";
 
 /**
@@ -25,7 +29,10 @@ const FIND_OUTCOME = "left_in_place";
 export const submitFind = async (
   request: APIRequestContext,
   runeNumber: number,
-  verification: string | null = createRandomToken(VERIFICATION_BYTES)
+  {
+    verification = createRandomToken(VERIFICATION_BYTES),
+    place = DEFAULT_FIND_PLACE
+  }: FindOptions = {}
 ): Promise<FindAttempt> => {
   const response = await request.post(`/api/stones/${runeNumber}/finds`, {
     headers: {
@@ -34,7 +41,7 @@ export const submitFind = async (
     },
     multipart: {
       [FIND_FIELDS.photo]: FIND_PHOTO,
-      [FIND_FIELDS.place]: FIND_PLACE,
+      [FIND_FIELDS.place]: place,
       [FIND_FIELDS.outcome]: FIND_OUTCOME
     }
   });
@@ -44,7 +51,9 @@ export const submitFind = async (
     status: response.status(),
     code: body.code,
     retryAfter: response.headers()["retry-after"],
-    verification
+    verification,
+    runeNumber,
+    place
   };
 };
 
@@ -69,8 +78,8 @@ export const expectFindRefusedAsNotVerified = ({ status, code }: FindAttempt) =>
 };
 
 /**
- * Nothing the public or the admin can see lists a pending find yet, so it is counted where it is
- * stored.
+ * Pending finds are counted where they are stored: the admin queue pages through them and shows
+ * no total.
  */
 export const expectPendingFinds = (seeding: Seeding, runeNumber: number, count: number) => {
   expect(seeding.countPendingFinds(runeNumber)).toBe(count);

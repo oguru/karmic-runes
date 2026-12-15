@@ -48,16 +48,25 @@ const readChapter = async (chapter: Locator): Promise<Required<ChapterFields>> =
   return { type: toEventType(verb.toLowerCase()), place, comment: commentText ?? "" };
 };
 
+const readJourneyChapters = async (page: Page) => {
+  const chapters = await page
+    .getByRole("region", { name: JOURNEY_HEADING })
+    .getByRole("listitem")
+    .all();
+
+  return Promise.all(chapters.map(readChapter));
+};
+
 export const expectJourneyChapters = async (page: Page, expected: ChapterFields[]) => {
-  const journey = page.getByRole("region", { name: JOURNEY_HEADING });
+  await expect.poll(() => readJourneyChapters(page)).toEqual(expect.arrayContaining(expected));
+};
 
-  await expect
-    .poll(async () => {
-      const chapters = await journey.getByRole("listitem").all();
+export const expectJourneyExcludes = async (page: Page, excluded: ChapterFields[]) => {
+  await expect(page.getByRole("region", { name: JOURNEY_HEADING })).toBeVisible();
 
-      return Promise.all(chapters.map(readChapter));
-    })
-    .toEqual(expect.arrayContaining(expected));
+  const chapters = await readJourneyChapters(page);
+
+  for (const chapter of excluded) expect(chapters).not.toContainEqual(chapter);
 };
 
 export const expectRuneNotFound = async (page: Page) => {

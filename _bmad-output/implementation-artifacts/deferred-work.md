@@ -16,3 +16,7 @@
 - source_spec: `_bmad-output/implementation-artifacts/spec-slice-3-3-cleanup-cron.md`
   summary: The cleanup cron's CPU time with a full batch of 400 photographs against the 10 ms free-tier limit is unmeasured (maybe-false, would be medium).
   evidence: A normal run touches no rows; a full batch is 800 KV deletes and a few D1 queries, mostly I/O wait. The user's dry run against real data, or a seeded local run, would settle it.
+
+- source_spec: `_bmad-output/implementation-artifacts/spec-slice-4-1-moderation-queue.md`
+  summary: The `.actions` flex-row CSS (wrap, centre, `--size-3` gap) is repeated in eight CSS modules, including the new admin queue, and could be one shared piece.
+  evidence: `AdminStone.module.css`, `PhotoManager.module.css`, `ConfirmDialog.module.css`, `ShareRune` and the other admin screens each declare it; extracting it touches all of them, which is a refactor beyond this slice.

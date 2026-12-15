@@ -125,8 +125,9 @@ No production code. A throwaway Worker on `workers.dev` is deleted at the end. R
 
 ### Slice 4.1 Moderation queue (delivers **C5**)
 
-- [ ] Pending list with photograph preview through the admin image route (retry for KV propagation); approve, reject, remove a photograph only (rejections set `moderated_at` on the event and photograph, which the [purge](abuse-and-moderation.md#retention) counts from), edit or clear text, `moderation_note`
-- [ ] Specify and automate C5 (pending hidden including the direct photograph address; approved shows; rejected stays hidden)
+- [x] Pending list with photograph preview through the admin image route (retry for KV propagation); approve and reject (both set `moderated_at` on the event and photograph, which the [purge](abuse-and-moderation.md#retention) counts from)
+- [ ] Remove a photograph only; edit or clear text with a `moderation_note`
+- [x] Specify and automate C5 (pending hidden including the direct photograph address; approved shows; rejected stays hidden), specified in `e2e/features/admin/moderating-a-find.feature`
 
 ### Slice 4.2 Reports (no automated tests)
 

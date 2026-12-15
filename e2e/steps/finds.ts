@@ -1,3 +1,5 @@
+import { type DataTable } from "playwright-bdd";
+
 import {
   expectFindAccepted,
   expectFindRefusedAsLimitReached,
@@ -36,16 +38,27 @@ When(
 );
 
 When(
+  "{persona} submits a find for rune {int} with:",
+  async ({ request, scenario }, _persona: Persona, runeNumber: number, table: DataTable) => {
+    const [{ place }] = table.hashes();
+
+    scenario.lastFind = await submitFind(request, runeNumber, { place });
+  }
+);
+
+When(
   "{persona} submits a find for rune {int} without a verification",
   async ({ request, scenario }, _persona: Persona, runeNumber: number) => {
-    scenario.lastFind = await submitFind(request, runeNumber, null);
+    scenario.lastFind = await submitFind(request, runeNumber, { verification: null });
   }
 );
 
 When(
   "{persona} submits a find for rune {int} with the verification of the previous find",
   async ({ request, scenario }, _persona: Persona, runeNumber: number) => {
-    scenario.lastFind = await submitFind(request, runeNumber, getLastFind(scenario).verification);
+    scenario.lastFind = await submitFind(request, runeNumber, {
+      verification: getLastFind(scenario).verification
+    });
   }
 );
 

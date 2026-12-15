@@ -60,7 +60,7 @@ Admin sign-in only: Worker <----> Google OpenID Connect
 | `/:id` | A rune (digits only; `/008` and `/8/` redirect to `/8`) |
 | `/:id/found` | The find form |
 | `/about` | About, privacy and terms |
-| `/admin`, `/admin/:id` | Admin rune list and editor, in their own layout |
+| `/admin`, `/admin/:id`, `/admin/queue` | Admin rune list, editor and finds to review, in their own layout |
 | `/sitemap.xml`, `/robots.txt` | Generated; admin, API and auth paths disallowed |
 
 | Public API | Purpose |
@@ -78,7 +78,7 @@ Admin sign-in only: Worker <----> Google OpenID Connect
 | `stones`, `stones/:id`, `stones/:id/visibility` | List, create (a draft), edit, change visibility and delete a draft |
 | `stones/:id/events`, `events/:id`, `stones/:id/images`, `events/:id/images` | Add, edit and remove release and note chapters; upload portraits and chapter photographs |
 | `images/:id`, `images/:id/thumb`, `images/order` | Preview any photograph, describe, reorder and remove them |
-| `queue`, `events/:id/approve`, `events/:id/reject` | Moderate finds |
+| `queue`, `events/:id/approve`, `events/:id/reject` | Pending finds oldest first, paged by `before` (the last find already listed), and the decision on one: it and its photographs become approved or rejected together, and a find that is not pending is a 404 |
 | `reports` | List and resolve reports |
 | `settings`, `usage` | Switches, limits and counters |
 

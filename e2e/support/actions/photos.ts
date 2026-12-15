@@ -1,6 +1,6 @@
 import { type APIRequestContext, expect } from "@playwright/test";
 
-import { CSRF_HEADER, SESSION_COOKIE_NAME } from "@/constants/auth";
+import { CSRF_HEADER, SESSION_COOKIE_SENT_NAME } from "@/constants/auth";
 import { readWebpChunks } from "@/utils/images/webpChunks";
 
 import { type AdminSession } from "../seeding/seeding";
@@ -23,7 +23,7 @@ export const uploadPortrait = async (
 ): Promise<UploadOutcome> => {
   const response = await request.post(`/api/admin/stones/${runeNumber}/images`, {
     headers: {
-      ...(session && { Cookie: `__Host-${SESSION_COOKIE_NAME}=${session.token}` }),
+      ...(session && { Cookie: `${SESSION_COOKIE_SENT_NAME}=${session.token}` }),
       ...(session && sender.sendsCsrfToken && { [CSRF_HEADER]: session.csrfToken }),
       Origin: sender.origin,
       "Sec-Fetch-Site": sender.fetchSite

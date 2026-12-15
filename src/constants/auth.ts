@@ -1,6 +1,7 @@
 import { SECONDS_PER_DAY, SECONDS_PER_MINUTE } from "./time";
 
 export const SESSION_COOKIE_NAME = "kr_session";
+export const SESSION_COOKIE_SENT_NAME = `__Host-${SESSION_COOKIE_NAME}`;
 export const OAUTH_COOKIE_NAME = "kr_oauth";
 export const CSRF_HEADER = "X-CSRF-Token";
 

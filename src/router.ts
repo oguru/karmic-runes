@@ -36,6 +36,17 @@ export const router = createBrowserRouter([
         }
       },
       {
+        path: "queue",
+        lazy: async () => {
+          const [{ AdminQueue }, { adminQueueLoader }] = await Promise.all([
+            import("@/pages/AdminQueue/AdminQueue"),
+            import("@/pages/AdminQueue/adminQueueLoader")
+          ]);
+
+          return { Component: AdminQueue, loader: adminQueueLoader };
+        }
+      },
+      {
         path: ":id",
         lazy: async () => {
           const [{ AdminStone }, { adminStoneLoader }] = await Promise.all([
