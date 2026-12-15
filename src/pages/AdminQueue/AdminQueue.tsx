@@ -1,28 +1,48 @@
 import { useLoaderData } from "react-router";
 
 import { LoadMore } from "@/components/molecules/LoadMore/LoadMore";
-import { ADMIN_QUEUE_PATH } from "@/constants/admin";
-import { QUEUE_HEADING } from "@/constants/pageHeadings";
+import { ADMIN_QUEUE_PATH, ADMIN_REPORTS_PATH } from "@/constants/admin";
+import { QUEUE_HEADING, REPORTS_HEADING } from "@/constants/pageHeadings";
 import { useLoadMore } from "@/hooks/useLoadMore";
 
 import styles from "./AdminQueue.module.css";
 import { type adminQueueLoader } from "./adminQueueLoader";
 import { QueueItem } from "./QueueItem";
+import { ReportItem } from "./ReportItem";
 
 export const AdminQueue = () => {
-  const firstPage = useLoaderData<Awaited<ReturnType<typeof adminQueueLoader>>>();
-  const { items, hasMore, status, loadMore } = useLoadMore(firstPage, ADMIN_QUEUE_PATH);
+  const { finds, reports } = useLoaderData<Awaited<ReturnType<typeof adminQueueLoader>>>();
+  const pendingFinds = useLoadMore(finds, ADMIN_QUEUE_PATH);
+  const openReports = useLoadMore(reports, ADMIN_REPORTS_PATH);
 
   return (
     <>
       <h1>{QUEUE_HEADING}</h1>
-      {items.length === 0 && <p>No finds are waiting for review.</p>}
+      {pendingFinds.items.length === 0 && <p>No finds are waiting for review.</p>}
       <div className={styles.queue}>
-        {items.map((find) => (
+        {pendingFinds.items.map((find) => (
           <QueueItem key={find.id} find={find} />
         ))}
       </div>
-      <LoadMore label="Show more" hasMore={hasMore} status={status} onLoadMore={loadMore} />
+      <LoadMore
+        label="Show more"
+        hasMore={pendingFinds.hasMore}
+        status={pendingFinds.status}
+        onLoadMore={pendingFinds.loadMore}
+      />
+      <h2>{REPORTS_HEADING}</h2>
+      {openReports.items.length === 0 && <p>No reports are open.</p>}
+      <div className={styles.queue}>
+        {openReports.items.map((report) => (
+          <ReportItem key={report.id} report={report} />
+        ))}
+      </div>
+      <LoadMore
+        label="Show more"
+        hasMore={openReports.hasMore}
+        status={openReports.status}
+        onLoadMore={openReports.loadMore}
+      />
     </>
   );
 };

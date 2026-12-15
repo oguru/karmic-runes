@@ -74,7 +74,7 @@ export type ImageRow = {
   height: number;
 };
 
-const NO_CURSOR_ID = Number.MAX_SAFE_INTEGER;
+export const NO_CURSOR_ID = Number.MAX_SAFE_INTEGER;
 
 const SUMMARY_COLUMNS = `s.id, s.name, s.tagline, s.element, s.rarity, s.featured, s.visibility,
   w.type AS whereabouts_type, w.outcome AS whereabouts_outcome,

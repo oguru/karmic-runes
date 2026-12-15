@@ -1,6 +1,5 @@
-import { IDEMPOTENCY_HEADER, TURNSTILE_TOKEN_HEADER } from "@/constants/finds";
+import { IDEMPOTENCY_HEADER } from "@/constants/finds";
 import { MAX_REQUEST_BYTES, TRANSFORMATIONS_PER_PHOTO } from "@/constants/uploads";
-import { sha256Hex } from "@/utils/crypto/sha256Hex";
 import { parseRuneNumber } from "@/utils/runes/parseRuneNumber";
 
 import { isFlagSet } from "../isFlagSet";
@@ -19,6 +18,8 @@ import { FindRefusedError } from "./findRefusals";
 import { dayWindow, hourWindow, monthWindow, takeFromBucket } from "./rateLimiter";
 import { readNetwork } from "./readNetwork";
 import { type FindSettings, readSettings } from "./readSettings";
+import { takeLimits } from "./takeLimits";
+import { readTurnstileToken, spendTurnstileToken } from "./turnstileToken";
 import { verifyTurnstile } from "./verifyTurnstile";
 
 export type AcceptedFind =
@@ -26,7 +27,6 @@ export type AcceptedFind =
 
 const readRequestHeaders = (request: Request) => {
   const idempotencyKey = request.headers.get(IDEMPOTENCY_HEADER) ?? "";
-  const token = request.headers.get(TURNSTILE_TOKEN_HEADER)?.trim();
 
   if (!IDEMPOTENCY_KEY_PATTERN.test(idempotencyKey)) throw new FindRefusedError("invalid_request");
 
@@ -34,9 +34,7 @@ const readRequestHeaders = (request: Request) => {
     throw new PhotoRefusedError("payload_too_large");
   }
 
-  if (!token) throw new FindRefusedError("verification_failed");
-
-  return { idempotencyKey, token };
+  return { idempotencyKey, token: readTurnstileToken(request) };
 };
 
 const readOpenSettings = async (db: D1Database): Promise<FindSettings> => {
@@ -60,18 +58,16 @@ const takeFindLimits = async (
   settings: FindSettings,
   { stoneId, networkHash, now }: { stoneId: number; networkHash: string; now: number }
 ) => {
-  const limits = [
-    { bucket: `ip:${networkHash}:hour`, window: hourWindow(now), limit: settings.limit_ip_hour },
-    { bucket: `ip:${networkHash}:day`, window: dayWindow(now), limit: settings.limit_ip_day },
-    { bucket: `stone:${stoneId}:day`, window: dayWindow(now), limit: settings.limit_stone_day },
-    { bucket: "global:day", window: dayWindow(now), limit: settings.limit_global_day }
-  ];
-
-  for (const limit of limits) {
-    if (!(await takeFromBucket(db, limit))) {
-      throw new FindRefusedError("limit_reached", limit.window.end - now);
-    }
-  }
+  await takeLimits(
+    db,
+    [
+      { bucket: `ip:${networkHash}:hour`, window: hourWindow(now), limit: settings.limit_ip_hour },
+      { bucket: `ip:${networkHash}:day`, window: dayWindow(now), limit: settings.limit_ip_day },
+      { bucket: `stone:${stoneId}:day`, window: dayWindow(now), limit: settings.limit_stone_day },
+      { bucket: "global:day", window: dayWindow(now), limit: settings.limit_global_day }
+    ],
+    { refusal: "limit_reached", now }
+  );
 };
 
 /**
@@ -101,15 +97,8 @@ export const acceptFind = async (
   await assertTakingFinds(env.DB, stoneId);
 
   const now = nowInSeconds();
-  const tokenGuard = {
-    bucket: `ts:${await sha256Hex(token)}`,
-    window: dayWindow(now),
-    limit: 1
-  };
 
-  if (!(await takeFromBucket(env.DB, tokenGuard)))
-    throw new FindRefusedError("verification_failed");
-
+  await spendTurnstileToken(env.DB, token, now);
   await takeFindLimits(env.DB, settings, { stoneId, networkHash: network.hash, now });
   await assertRoomForFind(env.DB, settings);
 

@@ -13,6 +13,7 @@ import { formatDate } from "@/utils/view/dates";
 import { getStoneTitle } from "@/utils/view/stones";
 import { capitalise } from "@/utils/view/text";
 
+import { ReportChapter } from "./ReportChapter";
 import { ShareRune } from "./ShareRune";
 import styles from "./Stone.module.css";
 import { type StoneLoaderData } from "./stoneLoader";
@@ -86,7 +87,13 @@ export const Stone = () => {
           </Ledger>
         </StoneSection>
       )}
-      <StoneJourney eventsPath={`/api/stones/${stone.id}/events`} firstPage={events} />
+      <StoneJourney
+        eventsPath={`/api/stones/${stone.id}/events`}
+        firstPage={events}
+        renderActions={(chapter) =>
+          chapter.images.length > 0 && <ReportChapter chapter={chapter} />
+        }
+      />
       <ShareRune title={getStoneTitle(stone)} />
     </article>
   );

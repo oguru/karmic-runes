@@ -1,8 +1,10 @@
-import { FIND_FIELDS, IDEMPOTENCY_HEADER, TURNSTILE_TOKEN_HEADER } from "@/constants/finds";
+import { FIND_FIELDS, IDEMPOTENCY_HEADER } from "@/constants/finds";
 import { NETWORK_FAILURE_MESSAGE } from "@/constants/messages";
+import { TURNSTILE_TOKEN_HEADER } from "@/constants/turnstile";
 import { UPLOAD_FILE_NAME } from "@/constants/uploads";
 import { type FindFields } from "@/models/finds/FindFields";
 import { type SubmitFindResult } from "@/models/finds/SubmitFindResult";
+import { readRefusal } from "@/utils/api/readRefusal";
 
 type SubmitFindOptions = {
   stoneId: number;
@@ -12,8 +14,6 @@ type SubmitFindOptions = {
   turnstileToken: string;
   onProgress: (fraction: number) => void;
 };
-
-const FALLBACK_REFUSAL = "That did not work. Please try again.";
 
 const buildForm = (photo: Blob, { place, outcome, leftPlace, comment }: FindFields) => {
   const form = new FormData();
@@ -26,22 +26,6 @@ const buildForm = (photo: Blob, { place, outcome, leftPlace, comment }: FindFiel
   if (comment.trim()) form.append(FIND_FIELDS.comment, comment.trim());
 
   return form;
-};
-
-const hasMessage = (value: unknown): value is { message: string } =>
-  typeof value === "object" &&
-  value !== null &&
-  "message" in value &&
-  typeof value.message === "string";
-
-const readRefusal = (responseText: string) => {
-  try {
-    const body: unknown = JSON.parse(responseText);
-
-    return hasMessage(body) ? body.message : FALLBACK_REFUSAL;
-  } catch {
-    return FALLBACK_REFUSAL;
-  }
 };
 
 /**

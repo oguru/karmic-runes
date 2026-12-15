@@ -39,6 +39,15 @@ const FIND_REFUSALS = {
   in_progress: {
     status: 409,
     message: "That find is still being sent. Please wait a moment."
+  },
+  report_limit_reached: { status: 429, message: "Too many reports have been sent for now." },
+  invalid_report: {
+    status: 400,
+    message: "That report could not be understood. Please reload the page and try again."
+  },
+  chapter_not_found: {
+    status: 404,
+    message: "That chapter could not be found. Please reload the page."
   }
 } as const;
 
@@ -55,7 +64,7 @@ const describeWait = (seconds: number) => {
 };
 
 /**
- * A find the endpoint refuses. `status` and `message` are safe to send to the client as they are;
+ * A find or report the endpoint refuses. `status` and `message` are safe to send to the client as they are;
  * the response body is `{ code, message }`. A refusal that depends on time says when to try
  * again, in the message and as `retryAfterSeconds` for the `Retry-After` header.
  */

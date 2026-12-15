@@ -2,27 +2,10 @@ import { z } from "zod";
 
 import { FIND_FIELDS, FIND_LIMITS, FIND_OUTCOMES, MODERATION_NOTE_LIMIT } from "@/constants/finds";
 
+import { optionalText, requiredText } from "../textInput";
 import { FindRefusedError } from "./findRefusals";
 
 const LINK_PATTERN = /https?:\/\/|www\./i;
-const CONTROL_CHARACTERS = /\p{Cc}/gu;
-const WHITESPACE_RUNS = /\s+/g;
-
-const cleanText = (value: string) =>
-  value.replace(CONTROL_CHARACTERS, " ").replace(WHITESPACE_RUNS, " ").trim();
-
-const blankToNull = (value: string) => (value === "" ? null : value);
-
-const requiredText = (max: number) =>
-  z.string().transform(cleanText).pipe(z.string().min(1).max(max));
-
-const optionalText = (max: number) =>
-  z
-    .string()
-    .optional()
-    .transform((value) => cleanText(value ?? ""))
-    .pipe(z.string().max(max))
-    .transform(blankToNull);
 
 const findSchema = z
   .object({

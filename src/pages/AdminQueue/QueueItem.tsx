@@ -1,12 +1,10 @@
 import { useState } from "react";
-import { Link } from "react-router";
 
 import { Button } from "@/components/atoms/Button/Button";
 import { JourneyTimeline } from "@/components/organisms/JourneyTimeline/JourneyTimeline";
 import {
   ADMIN_EVENTS_PATH,
   ADMIN_IMAGES_PATH,
-  ADMIN_PAGE_PATH,
   APPROVE_FIND_LABEL,
   EDIT_FIND_LABEL,
   REJECT_FIND_LABEL,
@@ -14,9 +12,9 @@ import {
 } from "@/constants/admin";
 import { useAdminAction } from "@/hooks/useAdminAction";
 import { type QueuedFind } from "@/models/events/QueuedFind";
-import { describeRuneNumber } from "@/utils/view/stones";
 
 import styles from "./AdminQueue.module.css";
+import { AdminRuneLink } from "./AdminRuneLink";
 import { FindEditForm } from "./FindEditForm";
 
 type QueueItemProps = { find: QueuedFind };
@@ -38,10 +36,7 @@ export const QueueItem = ({ find }: QueueItemProps) => {
   return (
     <article className={styles.item} aria-labelledby={headingId}>
       <h2 id={headingId}>
-        <Link to={`${ADMIN_PAGE_PATH}/${find.stoneId}`}>
-          {describeRuneNumber(find.stoneId)}
-          {find.stoneName && ` · ${find.stoneName}`}
-        </Link>
+        <AdminRuneLink stoneId={find.stoneId} stoneName={find.stoneName} />
       </h2>
       <JourneyTimeline
         chapters={[find]}

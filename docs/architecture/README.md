@@ -69,7 +69,7 @@ Admin sign-in only: Worker <----> Google OpenID Connect
 | `GET /api/stones/:id` | One rune with its whereabouts |
 | `GET /api/stones/:id/events` | Approved chapters, paged by `before` |
 | `POST /api/stones/:id/finds` | Submit a find (multipart, with Turnstile and idempotency headers) |
-| `POST /api/reports` | Report a chapter or photograph |
+| `POST /api/reports` | Report a chapter (JSON `eventId`, `reason`, optional `note`, with the Turnstile header): 201, or 200 when this network already reported it |
 | `GET /images/:id`, `/images/:id/thumb` | Approved photographs |
 
 | Admin API (`/api/admin`, session and CSRF) | Purpose |
@@ -80,7 +80,7 @@ Admin sign-in only: Worker <----> Google OpenID Connect
 | `images/:id`, `images/:id/thumb`, `images/order` | Preview any photograph, describe, reorder and remove them |
 | `queue`, `events/:id/approve`, `events/:id/reject` | Pending finds oldest first, paged by `before` (the last find already listed), and the decision on one: it and its photographs become approved or rejected together, and a find that is not pending is a 404 |
 | `events/:id/moderation`, `images/:id/reject` | Edit or clear a pending find's place, where it was moved to and comment, with an optional `moderation_note` (`PUT`); reject one pending photograph and leave the find as text (`POST`). Anything not pending is a 404 |
-| `reports` | List and resolve reports |
+| `reports`, `reports/:id/hide`, `reports/:id/dismiss` | Open reports newest first, paged by `before`, each with its chapter; hide rejects the chapter and its photographs and closes every open report on it, dismiss closes one. A report that is not open is a 404 |
 | `settings`, `usage` | Switches, limits and counters |
 
 Auth routes: `GET /auth/google`, `GET /auth/google/callback`, `POST /auth/logout`, `POST /auth/logout-everywhere`. Without `GOOGLE_CLIENT_ID` and `AUTH_COOKIE_SECRET` they answer 503.

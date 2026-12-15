@@ -2,7 +2,7 @@ import { SECONDS_PER_DAY, SECONDS_PER_HOUR } from "@/constants/time";
 
 export type LimitWindow = { start: number; end: number };
 
-type Bucket = { bucket: string; window: LimitWindow; limit: number; cost?: number };
+export type Bucket = { bucket: string; window: LimitWindow; limit: number; cost?: number };
 
 const fixedWindow = (now: number, length: number): LimitWindow => {
   const start = Math.floor(now / length) * length;

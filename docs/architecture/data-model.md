@@ -151,6 +151,8 @@ WHERE i.status = 'approved' AND (i.event_id IS NULL OR e.status = 'approved');
 
 The migration inserts the single `settings` row using the values in [abuse-and-moderation](abuse-and-moderation.md#defaults), the one place those numbers are written.
 
+`reports.image_id` is reserved: reports name the chapter and leave it empty.
+
 Foreign keys have no `ON DELETE CASCADE` on purpose: deleting images means deleting KV values first, which only code can do. Code deletes reports, then images, then events, in that order.
 
 ## Stones

@@ -1,8 +1,5 @@
-import { useEffect, useId, useRef } from "react";
-
 import { Button } from "@/components/atoms/Button/Button";
-
-import styles from "./ConfirmDialog.module.css";
+import { Dialog } from "@/components/molecules/Dialog/Dialog";
 
 type ConfirmDialogProps = {
   title: string;
@@ -24,40 +21,21 @@ export const ConfirmDialog = ({
   busy = false,
   onConfirm,
   onCancel
-}: ConfirmDialogProps) => {
-  const dialogRef = useRef<HTMLDialogElement>(null);
-  const titleId = useId();
-
-  useEffect(() => {
-    const dialog = dialogRef.current;
-
-    dialog?.showModal();
-
-    return () => dialog?.close();
-  }, []);
-
-  return (
-    <dialog
-      ref={dialogRef}
-      className={styles.dialog}
-      aria-labelledby={titleId}
-      onCancel={(event) => {
-        event.preventDefault();
-        onCancel();
-      }}
-    >
-      <h2 id={titleId} className={styles.title}>
-        {title}
-      </h2>
-      <p>{message}</p>
-      <div className={styles.actions}>
+}: ConfirmDialogProps) => (
+  <Dialog
+    title={title}
+    onCancel={onCancel}
+    actions={
+      <>
         <Button onClick={onCancel} disabled={busy}>
           Cancel
         </Button>
         <Button onClick={onConfirm} disabled={busy}>
           {confirmLabel}
         </Button>
-      </div>
-    </dialog>
-  );
-};
+      </>
+    }
+  >
+    <p>{message}</p>
+  </Dialog>
+);

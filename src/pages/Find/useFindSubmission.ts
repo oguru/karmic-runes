@@ -1,5 +1,6 @@
 import { useState } from "react";
 
+import { useTurnstileToken } from "@/hooks/useTurnstileToken";
 import { type FindFields } from "@/models/finds/FindFields";
 import { submitFind } from "@/utils/api/submitFind";
 
@@ -12,8 +13,7 @@ type Submission = { photo: Blob; fields: FindFields };
  * the server keeps the key so the retry cannot create a second find.
  */
 export const useFindSubmission = (stoneId: number) => {
-  const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
-  const [verificationRound, setVerificationRound] = useState(0);
+  const { token, round, setToken, renew } = useTurnstileToken();
   const [idempotencyKey, setIdempotencyKey] = useState(() => crypto.randomUUID());
   const [sending, setSending] = useState(false);
   const [sent, setSent] = useState(false);
@@ -21,7 +21,7 @@ export const useFindSubmission = (stoneId: number) => {
   const [failure, setFailure] = useState<string | null>(null);
 
   const send = async ({ photo, fields }: Submission) => {
-    if (!turnstileToken) return;
+    if (!token) return;
 
     setSending(true);
     setProgress(0);
@@ -32,7 +32,7 @@ export const useFindSubmission = (stoneId: number) => {
       photo,
       fields,
       idempotencyKey,
-      turnstileToken,
+      turnstileToken: token,
       onProgress: setProgress
     });
 
@@ -45,8 +45,7 @@ export const useFindSubmission = (stoneId: number) => {
     }
 
     setFailure(result.message);
-    setTurnstileToken(null);
-    setVerificationRound((round) => round + 1);
+    renew();
 
     if (result.type === "refused") setIdempotencyKey(crypto.randomUUID());
   };
@@ -57,8 +56,8 @@ export const useFindSubmission = (stoneId: number) => {
     sent,
     progress,
     failure,
-    canSend: turnstileToken !== null && !sending,
-    verificationRound,
-    setTurnstileToken
+    canSend: token !== null && !sending,
+    verificationRound: round,
+    setTurnstileToken: setToken
   };
 };

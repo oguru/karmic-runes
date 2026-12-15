@@ -4,6 +4,7 @@ import { type AdminEnv, requireAdmin } from "../lib/adminSession";
 import { adminEvents } from "./adminEvents";
 import { adminImages } from "./adminImages";
 import { adminQueue } from "./adminQueue";
+import { adminReports } from "./adminReports";
 import { adminStones } from "./adminStones";
 
 export const adminApi = new Hono<AdminEnv>();
@@ -17,4 +18,5 @@ adminApi.get("/session", (context) =>
 adminApi.route("/stones", adminStones);
 adminApi.route("/events", adminEvents);
 adminApi.route("/queue", adminQueue);
+adminApi.route("/reports", adminReports);
 adminApi.route("/", adminImages);

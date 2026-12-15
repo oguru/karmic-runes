@@ -131,7 +131,7 @@ No production code. A throwaway Worker on `workers.dev` is deleted at the end. R
 
 ### Slice 4.2 Reports (no automated tests)
 
-- [ ] "Report this" dialog and endpoint with Turnstile, limits and uniqueness; admin list with hide and dismiss
+- [x] "Report this" dialog and endpoint with Turnstile, limits and uniqueness; admin list with hide and dismiss
 
 ### Slice 4.3 Dashboard and settings (no automated tests)
 

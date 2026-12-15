@@ -1,6 +1,7 @@
 import { type APIRequestContext, expect } from "@playwright/test";
 
-import { FIND_FIELDS, IDEMPOTENCY_HEADER, TURNSTILE_TOKEN_HEADER } from "@/constants/finds";
+import { FIND_FIELDS, IDEMPOTENCY_HEADER } from "@/constants/finds";
+import { TURNSTILE_TOKEN_HEADER } from "@/constants/turnstile";
 import { createRandomToken } from "@/utils/crypto/randomToken";
 
 import { type Seeding } from "../seeding/seeding";

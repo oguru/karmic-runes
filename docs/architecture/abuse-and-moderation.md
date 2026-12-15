@@ -119,7 +119,7 @@ Text is plain: control characters stripped, whitespace collapsed, lengths capped
 
 ### Reports
 
-Every public chapter with a photograph has "Report this" (reason, optional note, Turnstile). One report per network, chapter and photograph; limits above. Reports never hide anything by themselves, so they cannot be weaponised. The admin sees open reports newest first and either hides the item or dismisses it.
+Every public chapter with a photograph has "Report this" (reason, optional note, Turnstile). A report names the chapter, so `image_id` stays empty. One report per network and chapter, and a repeat succeeds without storing a second; limits above. The gates run in the same order as for finds, with the report limits and without the settings, so reports work while submissions are off. Reports never hide anything by themselves, so they cannot be weaponised. The admin sees open reports newest first on the queue page and either hides the chapter or dismisses the report. Hiding rejects the chapter and its photographs, as for a published chapter in the table above, and closes every open report on it.
 
 ### Consistency and takedown
 
