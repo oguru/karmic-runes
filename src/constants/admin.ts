@@ -9,5 +9,7 @@ export const ADMIN_QUEUE_PATH = "/api/admin/queue";
 
 export const APPROVE_FIND_LABEL = "Approve";
 export const REJECT_FIND_LABEL = "Reject";
+export const EDIT_FIND_LABEL = "Edit text";
+export const REMOVE_PHOTOGRAPH_LABEL = "Remove photograph";
 
 export const PUBLIC_IMAGES_PATH = "/images";

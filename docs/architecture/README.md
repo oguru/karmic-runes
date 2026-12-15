@@ -79,6 +79,7 @@ Admin sign-in only: Worker <----> Google OpenID Connect
 | `stones/:id/events`, `events/:id`, `stones/:id/images`, `events/:id/images` | Add, edit and remove release and note chapters; upload portraits and chapter photographs |
 | `images/:id`, `images/:id/thumb`, `images/order` | Preview any photograph, describe, reorder and remove them |
 | `queue`, `events/:id/approve`, `events/:id/reject` | Pending finds oldest first, paged by `before` (the last find already listed), and the decision on one: it and its photographs become approved or rejected together, and a find that is not pending is a 404 |
+| `events/:id/moderation`, `images/:id/reject` | Edit or clear a pending find's place, where it was moved to and comment, with an optional `moderation_note` (`PUT`); reject one pending photograph and leave the find as text (`POST`). Anything not pending is a 404 |
 | `reports` | List and resolve reports |
 | `settings`, `usage` | Switches, limits and counters |
 

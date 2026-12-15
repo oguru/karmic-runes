@@ -111,8 +111,8 @@ Text is plain: control characters stripped, whitespace collapsed, lengths capped
 |----|----|
 | Approve a find | Event and its pending photograph become `approved` together |
 | Reject a find | Event and photograph become `rejected`; purged after 30 days |
-| Remove a photograph only | Photograph `rejected`; the chapter stays as text |
-| Edit or clear a comment or place | Text edited in place; a `moderation_note` records why |
+| Remove a photograph only | Photograph `rejected`; the chapter stays as text (pending finds, in the queue) |
+| Edit or clear a comment or place | Text edited in place; an optional `moderation_note` records why (pending finds, in the queue) |
 | Remove a published chapter | Same as reject; reversible until the purge |
 | Switch submissions off | Settings or the variable above |
 | Retire a stone | `archived`: readable, unlisted, no new finds |

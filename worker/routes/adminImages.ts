@@ -16,6 +16,7 @@ import { stoneExists } from "../lib/adminQueries";
 import { type AdminEnv } from "../lib/adminSession";
 import { INVALID_REQUEST, NOT_FOUND } from "../lib/apiErrors";
 import { findAdminChapter } from "../lib/findAdminChapter";
+import { rejectPendingPhoto } from "../lib/findModeration";
 import { parseJsonBody } from "../lib/parseJsonBody";
 import { IMAGE_HEADERS, IMAGE_ID } from "../lib/photos/imageResponse";
 import { PhotoRefusedError } from "../lib/photos/photoErrors";
@@ -108,6 +109,16 @@ adminImages.put("/images/:id", async (context) => {
   if (!body.success) return context.json(INVALID_REQUEST, 400);
 
   await setImageAlt(context.env.DB, id, body.data.alt);
+
+  return context.body(null, 204);
+});
+
+adminImages.post("/images/:id/reject", async (context) => {
+  const id = readImageId(context);
+
+  if (id === null || !(await rejectPendingPhoto(context.env.DB, id))) {
+    return context.json(NOT_FOUND, 404);
+  }
 
   return context.body(null, 204);
 });

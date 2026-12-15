@@ -3,7 +3,8 @@
   gap: var(--size-5);
 }
 
-.item {
+.item,
+.form {
   display: grid;
   gap: var(--size-3);
 }

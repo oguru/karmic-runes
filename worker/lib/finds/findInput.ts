@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { FIND_FIELDS, FIND_LIMITS, FIND_OUTCOMES } from "@/constants/finds";
+import { FIND_FIELDS, FIND_LIMITS, FIND_OUTCOMES, MODERATION_NOTE_LIMIT } from "@/constants/finds";
 
 import { FindRefusedError } from "./findRefusals";
 
@@ -37,6 +37,19 @@ const findSchema = z
   }));
 
 export type FindInput = z.output<typeof findSchema>;
+
+/**
+ * The text of a pending find as the admin leaves it, cleaned and limited like a submission. A
+ * blank field clears that text, and a blank note leaves any earlier note in place.
+ */
+export const findEditSchema = z.object({
+  place: optionalText(FIND_LIMITS.place),
+  leftPlace: optionalText(FIND_LIMITS.leftPlace),
+  comment: optionalText(FIND_LIMITS.comment),
+  note: optionalText(MODERATION_NOTE_LIMIT)
+});
+
+export type FindEdit = z.output<typeof findEditSchema>;
 
 const readTextPart = (form: FormData, name: string) => {
   const value = form.get(name);
