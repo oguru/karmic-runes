@@ -1,5 +1,4 @@
-const SECONDS_PER_DAY = 86_400;
-const SECONDS_PER_MINUTE = 60;
+import { SECONDS_PER_DAY, SECONDS_PER_MINUTE } from "./time";
 
 export const SESSION_COOKIE_NAME = "kr_session";
 export const OAUTH_COOKIE_NAME = "kr_oauth";

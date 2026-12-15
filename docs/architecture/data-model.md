@@ -81,6 +81,7 @@ CREATE TABLE images (
   thumb_bytes INTEGER,
   sha256 TEXT,
   created_at INTEGER NOT NULL,
+  moderated_at INTEGER, -- added by migration 0002: when the photograph was rejected, so the purge can count 30 days
   CHECK ((role = 'portrait') = (event_id IS NULL)),
   CHECK (status = 'processing' OR (width IS NOT NULL AND height IS NOT NULL AND large_bytes IS NOT NULL AND thumb_bytes IS NOT NULL AND sha256 IS NOT NULL))
 );

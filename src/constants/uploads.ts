@@ -9,6 +9,8 @@ export const IMAGE_VARIANT_SPECS: Record<ImageVariant, { longEdge: number; quali
   thumb: { longEdge: THUMB_LONG_EDGE, quality: 75 }
 };
 
+export const TRANSFORMATIONS_PER_PHOTO = Object.keys(IMAGE_VARIANT_SPECS).length;
+
 export const MIN_SHORT_EDGE = 480;
 export const MAX_LONG_EDGE = 2400;
 export const MAX_PIXELS = 6_000_000;

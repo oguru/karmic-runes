@@ -15,6 +15,8 @@ export const FIND_LIMITS = { place: 120, leftPlace: 120, comment: 500 };
 export const TURNSTILE_TOKEN_HEADER = "X-Turnstile-Token";
 export const IDEMPOTENCY_HEADER = "Idempotency-Key";
 
+export const FIND_OUTCOMES = ["left_in_place", "moved", "kept"] as const satisfies EventOutcome[];
+
 export const FIND_OUTCOME_OPTIONS: { value: EventOutcome; label: string }[] = [
   { value: "left_in_place", label: "Left it where I found it" },
   { value: "moved", label: "Moved it somewhere new" },

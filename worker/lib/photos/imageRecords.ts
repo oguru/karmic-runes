@@ -6,7 +6,7 @@ const ID_BYTES = 16;
 
 type ReserveImageInput = { stoneId: number; eventId: number | null };
 
-type FinaliseImageInput = {
+export type FinaliseImageInput = {
   id: string;
   status: "pending" | "approved";
   width: number;

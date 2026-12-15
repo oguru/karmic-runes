@@ -2,7 +2,7 @@
 
 The home of [karmicstones.co.uk](https://karmicstones.co.uk): a project of unique hand-painted stones released into the world. Each Karmic Rune has its own name, lore and journey; people who find one scan its code, share a photograph and where they found it, and leave it for the next person.
 
-**Status:** planning complete, the scaffold (Slice 1.1), database and seed (Slice 1.2) and the public read API and pages with the first critical scenario, C1 (Slice 1.3), are in place. The security headers and CSP (first task of Slice 1.4) are in too, and so are the image pipeline, the admin session check and the portrait upload endpoint with the second critical scenario, C2 (Slice 2.1). Admin sign-in with Google, sessions, sign out and the `/admin` shell are built, with the third critical scenario, C3 (Slice 2.2); real sign-in still needs checking by hand against a Google client. Stone management is built (Slice 2.3): an admin rune list and an in-place editor with portraits, chapters, publishing and deleting drafts, plus the browser photo pipeline. The find form (`/:id/found`, Slice 3.1) is built and waits for its submit endpoint (Slice 3.2); local setups need `TURNSTILE_SITE_KEY` from `.dev.vars.example` in their `.dev.vars`. The deploy itself waits on Phase 0 (accounts and proof of concept), in the [roadmap](docs/architecture/roadmap.md).
+**Status:** planning complete, the scaffold (Slice 1.1), database and seed (Slice 1.2) and the public read API and pages with the first critical scenario, C1 (Slice 1.3), are in place. The security headers and CSP (first task of Slice 1.4) are in too, and so are the image pipeline, the admin session check and the portrait upload endpoint with the second critical scenario, C2 (Slice 2.1). Admin sign-in with Google, sessions, sign out and the `/admin` shell are built, with the third critical scenario, C3 (Slice 2.2); real sign-in still needs checking by hand against a Google client. Stone management is built (Slice 2.3): an admin rune list and an in-place editor with portraits, chapters, publishing and deleting drafts, plus the browser photo pipeline. The find form (`/:id/found`, Slice 3.1) and its submit endpoint with the abuse gates and the fourth critical scenario, C4 (Slice 3.2), are built; local setups need the names in `.dev.vars.example` (`TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET`, `IP_HASH_SECRET`) in their `.dev.vars`, and submitting needs network access because Turnstile is always checked with Cloudflare. The daily cleanup cron (Slice 3.3) is built; run `npm run db:migrate` to pick up migration `0002`, and set `CLEANUP_DRY_RUN` for the first run against real data. The deploy itself waits on Phase 0 (accounts and proof of concept), in the [roadmap](docs/architecture/roadmap.md).
 
 ## How it is built
 
@@ -40,6 +40,8 @@ npm run e2e:steps    list the step definitions
 ```
 
 The first `e2e` run needs the Playwright browser: `npx playwright install chromium`.
+
+A fresh clone, or a changed `database_id` in `wrangler.jsonc` (which points the dev server at a new, empty local database), needs `npm run db:migrate` then `npm run db:seed` before `npm run dev`; otherwise pages fail with `no such table: public_stones`.
 
 `db:seed` only ever touches local state in `.wrangler/state`. The sample photographs in `scripts/seed/images/` are generated placeholders named by image id (`<id>.large.webp`, `<id>.thumb.webp`).
 

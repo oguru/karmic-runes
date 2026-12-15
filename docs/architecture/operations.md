@@ -18,12 +18,13 @@ Accounts, configuration, deployment, backups, migration and runbooks for a one-p
 | `TURNSTILE_SITE_KEY` | Variable | Public by design; the Worker puts it in every HTML shell as a `turnstile-site-key` meta tag for the widget |
 | `GOOGLE_CLIENT_ID` | Variable | Public by design |
 | `ADMIN_GOOGLE_SUB` | Variable, set in the dashboard | Comma-separated allowlist; not committed |
-| `SUBMISSIONS_DISABLED` | Variable, dashboard | Emergency switch; `1` disables finds |
+| `SUBMISSIONS_DISABLED` | Variable, dashboard | Emergency switch; any value except empty or `0` disables finds |
+| `CLEANUP_DRY_RUN` | Variable, dashboard | Any value except empty or `0` makes the daily cleanup log its counts and change nothing |
 | `GOOGLE_CLIENT_SECRET` | Secret | `wrangler secret put` |
 | `TURNSTILE_SECRET` | Secret | |
 | `IP_HASH_SECRET` | Secret | Rotating only resets rate-limit counters |
 | `AUTH_COOKIE_SECRET` | Secret | Rotating invalidates in-flight sign-ins |
-| `NOTIFY_WEBHOOK_URL` | Secret, optional | Moderation ping |
+| `NOTIFY_WEBHOOK_URL` | Secret, optional | Moderation ping: a plain-text POST naming the rune, sent when a find is left pending |
 
 Local values live in a git-ignored `.dev.vars`, using Cloudflare's dummy Turnstile keys. Nothing secret reaches the browser, logs or the bundle; the browser never touches D1, KV or any token.
 
@@ -61,7 +62,7 @@ Cloudflare may end a free service and owes no retention, so a copy outside Cloud
 
 ```powershell
 wrangler d1 execute karmic-runes --remote --command "UPDATE events SET status='rejected', moderated_at=CAST(strftime('%s','now') AS INTEGER) WHERE id=123"
-wrangler d1 execute karmic-runes --remote --command "UPDATE images SET status='rejected' WHERE id='<image id>'"
+wrangler d1 execute karmic-runes --remote --command "UPDATE images SET status='rejected', moderated_at=CAST(strftime('%s','now') AS INTEGER) WHERE id='<image id>'"
 ```
 
 It applies to the next request; browsers may keep a copy for up to an hour.

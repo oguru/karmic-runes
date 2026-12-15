@@ -62,7 +62,7 @@ const variant = async (env: Env, bytes: Uint8Array, { edge, quality }: VariantSp
 
 Decoding and encoding happen in the Images service, so Worker CPU stays small (parse, sniff, scan, hash). POC-3 measures it against the 10 ms limit.
 
-In `worker/lib/photos/`, `readPhotoUpload` and `inspectPhoto` cover steps 1 to 4 and `transcodePhoto` covers steps 6 to 8, so step 5 can sit between the two calls. `storePhotoUpload` runs the whole pipeline for the admin routes `POST /api/admin/stones/:id/images` (portraits) and `POST /api/admin/events/:id/images` (at most six per chapter). Admin previews use `GET /api/admin/images/:id[/thumb]`, which also serves drafts and pending photographs.
+In `worker/lib/photos/`, `readPhotoUpload` and `inspectPhoto` cover steps 1 to 4 and `transcodePhoto` covers steps 6 to 8, so step 5 can sit between the two calls. `storePhotoUpload` runs the whole pipeline for the admin routes `POST /api/admin/stones/:id/images` (portraits) and `POST /api/admin/events/:id/images` (at most six per chapter). Finds go through `acceptFind` in `worker/lib/finds/`, which runs the gates, then `inspectPhoto`, reserves the chapter and photograph and the two transformations of the monthly budget, and only then calls `transcodePhoto`. Admin previews use `GET /api/admin/images/:id[/thumb]`, which also serves drafts and pending photographs.
 
 ### Refusals
 

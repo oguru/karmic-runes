@@ -1,10 +1,11 @@
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 
+import { type TurnstileAction } from "@/models/turnstile/TurnstileAction";
 import { loadTurnstile } from "@/utils/turnstile/loadTurnstile";
 import { readTurnstileSiteKey } from "@/utils/turnstile/readTurnstileSiteKey";
 
 type TurnstileWidgetProps = {
-  action: "find" | "report";
+  action: TurnstileAction;
   onToken: (token: string | null) => void;
 };
 

@@ -17,5 +17,6 @@
   ],
   "kv_namespaces": [{ "binding": "PHOTOS", "id": "10516acd475047469f2ef05b0993fd86" }],
   "images": { "binding": "IMAGES" },
+  "triggers": { "crons": ["17 3 * * *"] },
   "vars": { "PUBLIC_ORIGIN": "https://karmicstones.co.uk" }
 }

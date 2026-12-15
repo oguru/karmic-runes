@@ -1,4 +1,4 @@
-const HEX_BYTE_LENGTH = 2;
+import { toHex } from "./toHex";
 
 /**
  * Lower-case hexadecimal SHA-256 of a string (as UTF-8) or of raw bytes. Uses Web Crypto, so it
@@ -6,7 +6,6 @@ const HEX_BYTE_LENGTH = 2;
  */
 export const sha256Hex = async (data: string | Uint8Array<ArrayBuffer>): Promise<string> => {
   const input = typeof data === "string" ? new TextEncoder().encode(data) : data;
-  const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", input));
 
-  return Array.from(digest, (byte) => byte.toString(16).padStart(HEX_BYTE_LENGTH, "0")).join("");
+  return toHex(new Uint8Array(await crypto.subtle.digest("SHA-256", input)));
 };

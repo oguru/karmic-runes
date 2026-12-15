@@ -32,5 +32,19 @@ export const listPublicEvents = (
 export const publicStoneExists = async (db: D1Database, id: number): Promise<boolean> =>
   (await db.prepare("SELECT 1 AS found FROM public_stones WHERE id = ?").bind(id).first()) !== null;
 
+/**
+ * Whether a rune is `published` or `archived`, or `null` for a draft or a number never issued.
+ */
+export const getPublicVisibility = async (
+  db: D1Database,
+  id: number
+): Promise<PublicStone["visibility"] | null> =>
+  (
+    await db
+      .prepare("SELECT visibility FROM public_stones WHERE id = ?")
+      .bind(id)
+      .first<{ visibility: PublicStone["visibility"] }>()
+  )?.visibility ?? null;
+
 export const publicImageExists = async (db: D1Database, id: string): Promise<boolean> =>
   (await db.prepare("SELECT 1 AS found FROM public_images WHERE id = ?").bind(id).first()) !== null;

@@ -10,3 +10,9 @@
 - source_spec: `_bmad-output/implementation-artifacts/spec-slice-2-1-image-pipeline.md`
   summary: `scripts/seed.mjs` builds the KV key `img:<id>:<variant>` itself instead of using `photoKey` in `worker/lib/photos/photoStorage.ts`, so a key-format change would leave `npm run db:seed` photographs unserved.
   evidence: The inline key already existed in `scripts/seed.mjs` before this slice. A plain Node script on Node 22.16 cannot import the Worker's TypeScript (type stripping is off by default there), and no scenario seeds photographs through that script.
+- source_spec: `_bmad-output/implementation-artifacts/spec-slice-3-2-submit-endpoint.md`
+  summary: Admin photograph uploads are not counted against the monthly Images transformation guard, so the count the limiter keeps can understate real use.
+  evidence: `storePhotoUpload` calls `transcodePhoto` twice per photograph without taking from the `transformations:month` bucket that finds now use; a few admin uploads a month against a 4,000 allowance (platform 5,000) make it small, and counting them is a change to the admin routes, outside Slice 3.2.
+- source_spec: `_bmad-output/implementation-artifacts/spec-slice-3-3-cleanup-cron.md`
+  summary: The cleanup cron's CPU time with a full batch of 400 photographs against the 10 ms free-tier limit is unmeasured (maybe-false, would be medium).
+  evidence: A normal run touches no rows; a full batch is 800 KV deletes and a few D1 queries, mostly I/O wait. The user's dry run against real data, or a seeded local run, would settle it.

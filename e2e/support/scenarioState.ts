@@ -1,14 +1,22 @@
+import { type FindAttempt } from "./actions/finds";
 import { type UploadOutcome } from "./actions/photos";
 import { type AdminSession } from "./seeding/seeding";
 
 /**
- * What one scenario's steps hand to each other: who is signed in, what the last upload got and
- * the address a visitor last went to.
+ * What one scenario's steps hand to each other: who is signed in, what the last upload and the
+ * last find got and the address a visitor last went to.
  */
 export type ScenarioState = {
   adminSession?: AdminSession;
   lastUpload?: UploadOutcome;
+  lastFind?: FindAttempt;
   visitedAddress?: string;
+};
+
+export const getLastFind = ({ lastFind }: ScenarioState): FindAttempt => {
+  if (!lastFind) throw new Error("Nothing has been submitted");
+
+  return lastFind;
 };
 
 export const getLastUpload = ({ lastUpload }: ScenarioState): UploadOutcome => {

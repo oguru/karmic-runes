@@ -12,6 +12,7 @@ import {
   listPublishedStones,
   publicStoneExists
 } from "../lib/publicQueries";
+import { finds } from "./finds";
 
 export const publicApi = new Hono<{ Bindings: Env }>();
 
@@ -19,6 +20,8 @@ publicApi.use("*", async (context, next) => {
   await next();
   context.header("Cache-Control", "no-store");
 });
+
+publicApi.route("/", finds);
 
 publicApi.get("/stones", async (context) => {
   const query = stonesQuery.safeParse(context.req.query());

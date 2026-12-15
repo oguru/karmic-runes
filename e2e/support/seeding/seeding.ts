@@ -2,6 +2,7 @@ import { readdirSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 
 import { SESSION_SECRET_BYTES } from "@/constants/auth";
+import { SECONDS_PER_DAY } from "@/constants/time";
 import { type EventType } from "@/models/events/EventType";
 import { type Trait } from "@/models/stones/Trait";
 import { createRandomToken } from "@/utils/crypto/randomToken";
@@ -15,7 +16,15 @@ export type ChapterFields = { type: EventType; place?: string; comment?: string 
 export type AdminSession = { token: string; csrfToken: string };
 type SignInOptions = { sub?: string; expired?: boolean; altered?: boolean };
 
-const SECONDS_PER_DAY = 86_400;
+export const FIND_LIMIT_COLUMNS = {
+  "each network": { hour: "limit_ip_hour", day: "limit_ip_day" },
+  "each rune": { day: "limit_stone_day" },
+  "the whole site": { day: "limit_global_day" }
+} as const;
+
+export type LimitedParty = keyof typeof FIND_LIMIT_COLUMNS;
+export type LimitPeriod = "hour" | "day";
+
 const FIRST_CHAPTER_AT = 1_793_491_200;
 const ADMIN_CHAPTER_TYPES: EventType[] = ["released", "moved", "note"];
 
@@ -46,6 +55,10 @@ export const openSeeding = () => {
 
   const reset = () => {
     database.exec(`
+      CREATE TABLE IF NOT EXISTS e2e_settings_defaults AS SELECT * FROM settings;
+      DELETE FROM settings;
+      INSERT INTO settings SELECT * FROM e2e_settings_defaults;
+      DELETE FROM rate_limits;
       DELETE FROM admin_sessions;
       DELETE FROM reports;
       DELETE FROM images;
@@ -62,6 +75,34 @@ export const openSeeding = () => {
          VALUES (?, ?, ?, ?, ?, ?, ?)`
       )
       .run(runeNumber, name ?? null, tagline ?? null, lore ?? "", state, now, now);
+  };
+
+  const retireRune = (runeNumber: number) => {
+    database.prepare("UPDATE stones SET visibility = 'archived' WHERE id = ?").run(runeNumber);
+  };
+
+  const switchSubmissionsOff = () => {
+    database.exec("UPDATE settings SET submissions_enabled = 0");
+  };
+
+  const setFindLimit = (party: LimitedParty, period: LimitPeriod, count: number) => {
+    const columns: Partial<Record<LimitPeriod, string>> = FIND_LIMIT_COLUMNS[party];
+    const column = columns[period];
+
+    if (!column) throw new Error(`There is no limit on finds for ${party} per ${period}`);
+
+    database.prepare(`UPDATE settings SET ${column} = ?`).run(count);
+  };
+
+  const countPendingFinds = (runeNumber: number): number => {
+    const row = database
+      .prepare(
+        `SELECT COUNT(*) AS total FROM events
+         WHERE stone_id = ? AND type = 'found' AND source = 'public' AND status = 'pending'`
+      )
+      .get(runeNumber);
+
+    return Number(row?.total);
   };
 
   const setTraits = (runeNumber: number, traits: Trait[]) => {
@@ -128,7 +169,19 @@ export const openSeeding = () => {
 
   const close = () => database.close();
 
-  return { reset, addRune, setTraits, addApprovedChapters, signInAdmin, expectNoRune, close };
+  return {
+    reset,
+    addRune,
+    retireRune,
+    switchSubmissionsOff,
+    setFindLimit,
+    countPendingFinds,
+    setTraits,
+    addApprovedChapters,
+    signInAdmin,
+    expectNoRune,
+    close
+  };
 };
 
 export type Seeding = ReturnType<typeof openSeeding>;

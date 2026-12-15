@@ -86,7 +86,7 @@ Auth routes: `GET /auth/google`, `GET /auth/google/callback`, `POST /auth/logout
 
 ## Cloudflare configuration
 
-Target shape of `wrangler.jsonc`. The file exists from Slice 1.1 without the cron, routes and custom domain, which arrive in Slices 3.3 and 1.4. The Vite plugin supplies the assets directory, so none is set. After editing the file, run `npm run cf-typegen` to regenerate the committed `worker-configuration.d.ts`. The script also reads the names in `.dev.vars.example`, so a new secret or dashboard variable such as `ADMIN_GOOGLE_SUB` gets its type from there.
+Target shape of `wrangler.jsonc`. The file exists from Slice 1.1 without the routes and custom domain, which arrive in Slice 1.4; the cron arrived in Slice 3.3. The Vite plugin supplies the assets directory, so none is set. After editing the file, run `npm run cf-typegen` to regenerate the committed `worker-configuration.d.ts`. The script also reads the names in `.dev.vars.example`, so a new secret or dashboard variable such as `ADMIN_GOOGLE_SUB` gets its type from there.
 
 ```jsonc
 {

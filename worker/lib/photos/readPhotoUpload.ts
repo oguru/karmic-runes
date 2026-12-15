@@ -38,10 +38,10 @@ const readCappedBody = async (request: Request): Promise<Uint8Array<ArrayBuffer>
 };
 
 /**
- * The bytes of the `photo` part of a multipart upload. The whole request is capped while it
- * streams in; whether the bytes really are a photograph is decided later by `inspectPhoto`.
+ * The parts of a multipart upload. The whole request is capped while it streams in, so a body
+ * that is too large is refused before it is parsed.
  */
-export const readPhotoUpload = async (request: Request): Promise<Uint8Array<ArrayBuffer>> => {
+export const readUploadForm = async (request: Request): Promise<FormData> => {
   const contentType = request.headers.get("Content-Type") ?? "";
 
   if (!contentType.startsWith(MULTIPART_TYPE)) throw new PhotoRefusedError("missing_photo");
@@ -50,9 +50,23 @@ export const readPhotoUpload = async (request: Request): Promise<Uint8Array<Arra
   const form = await new Response(body, { headers: { "Content-Type": contentType } })
     .formData()
     .catch(() => null);
-  const photo = form?.get(PHOTO_FIELD);
+
+  if (!form) throw new PhotoRefusedError("missing_photo");
+
+  return form;
+};
+
+/**
+ * The bytes of the `photo` part. Whether they really are a photograph is decided later by
+ * `inspectPhoto`.
+ */
+export const readPhotoPart = async (form: FormData): Promise<Uint8Array<ArrayBuffer>> => {
+  const photo = form.get(PHOTO_FIELD);
 
   if (!(photo instanceof File)) throw new PhotoRefusedError("missing_photo");
 
   return new Uint8Array(await photo.arrayBuffer());
 };
+
+export const readPhotoUpload = async (request: Request): Promise<Uint8Array<ArrayBuffer>> =>
+  readPhotoPart(await readUploadForm(request));

@@ -19,10 +19,10 @@ Cheap checks run first and **no D1 write happens before a valid Turnstile token*
 | # | Gate | Refusal |
 |----|----|----|
 | 1 | `SUBMISSIONS_DISABLED` variable set (no D1 needed) | 503 `paused` |
-| 2 | Route, stone id format, `Content-Length` at most 3.25 MiB, required `X-Turnstile-Token` and `Idempotency-Key` (UUID) headers | 400 / 413 |
+| 2 | Route, stone id format (404), `Content-Length` at most 3.25 MiB (413), `Idempotency-Key` (UUID, else 400) and `X-Turnstile-Token` (missing is 403 `verification_failed`) headers | 400 / 403 / 404 / 413 |
 | 3 | Workers Rate Limiting binding or WAF rule, if available (POC-7); in memory, no D1 | 429 |
 | 4 | Turnstile `siteverify` with the visitor IP; unreachable service fails closed | 403 `verification_failed` / 503 |
-| 5 | Read settings and the stone: stone `published`, `submissions_enabled` | 404 / 503 `paused` |
+| 5 | Read settings and the stone: `submissions_enabled`, stone `published` (a retired stone is 404 `not_taking_finds`, a draft or unknown number 404 `not_found`) | 404 / 503 `paused` |
 | 6 | Token replay guard in D1 (one use per token) | 403 |
 | 7 | Limiter takes: network per hour, network per day, stone per day, global per day | 429 with `Retry-After` |
 | 8 | Backlog (`pending` count under the cap) and storage (`used + 2 MiB` within the cap) | 503 `backlog` / `full` |
@@ -68,7 +68,7 @@ RETURNING count;
 
 No returned row means the limit is reached. `?4` is the limit and `?5` the cost (1 for a find, 2 for transformations). Buckets look like `ip:<hash>:hour`, `stone:8:day`, `global:day`, `transformations:month`, `ts:<token-hash>`. Rows carry `expires_at` and the cron removes them a day later.
 
-**Network key.** From `CF-Connecting-IP`: IPv4 whole address, IPv6 the /64 prefix, then `HMAC-SHA-256` with `IP_HASH_SECRET`, truncated to 128 bits. Raw addresses are never stored or logged. Rotating the secret only resets counters.
+**Network key.** From `CF-Connecting-IP`: IPv4 whole address, IPv6 the /64 prefix, then `HMAC-SHA-256` with `IP_HASH_SECRET`, truncated to 128 bits. Raw addresses are never stored or logged. Rotating the secret only resets counters. A request without the header (local development) shares one network. A limit of 0 refuses without a database call, because the first insert for a window is not bounded by `?4`.
 
 ## Turnstile
 
@@ -76,7 +76,7 @@ No returned row means the limit is reached. `?4` is the limit and `?5` the cost 
 - The Worker verifies server-side with the secret, the token and the visitor IP, and checks `success`, the expected `action` (`find` or `report`) and `hostname`. Client-side verification is never trusted.
 - Single use is enforced twice: Turnstile's own check and our D1 replay guard, because Turnstile's duplicate detection is eventually consistent.
 - Verification service down: refuse with 503 and a friendly retry message; never skip it.
-- Tests and local development use Cloudflare's documented dummy keys.
+- Tests and local development use Cloudflare's documented dummy keys. Their answer carries no `action` and a fixed hostname but says it came from a testing key, so the `action` and `hostname` checks are skipped for that answer only.
 
 ## Kill switches
 
@@ -132,7 +132,7 @@ Every public chapter with a photograph has "Report this" (reason, optional note,
 
 | Data | Kept | Then |
 |----|----|----|
-| Rejected events and photographs | 30 days | Hard delete: reports, then images (KV bytes first), then events; at most 400 per run |
+| Rejected events and photographs | 30 days from `moderated_at` | Hard delete: reports, then images (KV bytes first), then events; at most 400 photographs per run, `processing` ones included |
 | `ip_hash` on events and reports | 30 days | Set to null |
 | `processing` rows | 15 minutes | Deleted with any KV keys |
 | Rate-limit rows | Expiry plus 1 day | Deleted |
@@ -140,7 +140,7 @@ Every public chapter with a photograph has "Report this" (reason, optional note,
 | Pending finds | Until reviewed | Never auto-deleted |
 | Approved content | Indefinitely | Removed on request or takedown |
 
-The purge touches only `rejected` and `processing` rows and never `approved` ones; it logs counts and is dry-run checked once before first use.
+The purge touches only `rejected` and `processing` rows and never `approved` ones. A rejected row with no `moderated_at` is never purged, and an event is purged only once it has no photograph left. The cron logs its counts as one JSON line. With `CLEANUP_DRY_RUN` set it logs what it would remove and changes nothing; run it that way once against real data before first use.
 
 ## UK regulatory notes
 

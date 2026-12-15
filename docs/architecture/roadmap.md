@@ -112,20 +112,20 @@ No production code. A throwaway Worker on `workers.dev` is deleted at the end. R
 
 ### Slice 3.2 Submit endpoint (delivers **C4**)
 
-- [ ] The [gates](abuse-and-moderation.md#submission-gates) in order, limiter primitive, settings and kill switches, pending, storage and monthly guards, pipeline reuse, status by moderation mode, link-hold rule, optional webhook
-- [ ] Error codes mapped to friendly messages
-- [ ] Specify and automate C4 (off switch, limit reached, no verification)
+- [x] The [gates](abuse-and-moderation.md#submission-gates) in order, limiter primitive, settings and kill switches, pending, storage and monthly guards, pipeline reuse, status by moderation mode, link-hold rule, optional webhook
+- [x] Error codes mapped to friendly messages
+- [x] Specify and automate C4 (off switch, limit reached, no verification), specified in `e2e/features/public/leaving-a-find.feature`
 
 ### Slice 3.3 Cleanup cron (no automated tests)
 
-- [ ] Daily `scheduled()` handler: stale `processing`, expired limiter rows and sessions, purge of rejected items in batches of at most 400, null old `ip_hash`
+- [x] Daily `scheduled()` handler: stale `processing`, expired limiter rows and sessions, purge of rejected items in batches of at most 400, null old `ip_hash`
 - [ ] Dry-run once against real data before the deletes are enabled
 
 ## Phase 4 — Moderation and reports
 
 ### Slice 4.1 Moderation queue (delivers **C5**)
 
-- [ ] Pending list with photograph preview through the admin image route (retry for KV propagation); approve, reject, remove a photograph only, edit or clear text, `moderation_note`
+- [ ] Pending list with photograph preview through the admin image route (retry for KV propagation); approve, reject, remove a photograph only (rejections set `moderated_at` on the event and photograph, which the [purge](abuse-and-moderation.md#retention) counts from), edit or clear text, `moderation_note`
 - [ ] Specify and automate C5 (pending hidden including the direct photograph address; approved shows; rejected stays hidden)
 
 ### Slice 4.2 Reports (no automated tests)
