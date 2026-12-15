@@ -6,7 +6,7 @@ The tracking document for the build. Each slice is sized for one working session
 |----|----|----|
 | 0 | Accounts and proof of concept | Platform assumptions proven, go or no-go on server-side image processing |
 | 1 | Foundation and read-only public site | Live skeleton showing seeded runes |
-| 2 | Image pipeline and admin | You can publish real runes with photographs and QR codes |
+| 2 | Image pipeline and admin | You can publish real runes with photographs |
 | 3 | Public submissions | Finders can report a find safely |
 | 4 | Moderation and reports | Finds are reviewed before they appear; reports work |
 | 5 | Polish and launch | Designed, checked, backed up and announced |
@@ -45,7 +45,6 @@ No production code. A throwaway Worker on `workers.dev` is deleted at the end. R
 - [ ] **POC-8** Google sign-in end to end with `oauth4webapi` and `jose` on `workers.dev` and `localhost`; Personal mode availability; confirm what `oauth4webapi` verifies by itself; allowlist bootstrap page
 - [ ] **POC-9** Client photos on iPhone Safari (camera, library, HEIC, Live Photo, Display P3), Android Chrome and desktop: decode time and memory at 12 MP and 48 MP, output size, orientation, retry on a flaky network
 - [ ] **POC-10** Link previews with a WebP `og:image` in WhatsApp, iMessage, Facebook, X, Discord and Slack
-- [ ] **POC-11** QR: print 20, 25 and 30 mm codes at error correction Q and H on a sticker and on a painted stone; scan with iOS and Android cameras at distance and angle; confirm `uqr` gives version 3 for `https://karmicstones.co.uk/<id>`
 - [ ] **POC-12** Backup: `wrangler d1 export`, pick the KV fetch mechanism, restore into scratch D1 and KV
 - [ ] Delete the PoC Worker and data; fold results into the docs and the [open decisions](#open-decisions)
 
@@ -99,11 +98,9 @@ No production code. A throwaway Worker on `workers.dev` is deleted at the end. R
 - [x] Portrait upload screen using the 2.1 endpoint, with alt text and ordering
 - [x] Chapters: release chapter (place, optional photographs), notes, edit and remove; preview as the public sees it
 
-### Slice 2.4 QR codes and printing (no automated tests)
+### Slice 2.4 First real runes (no automated tests)
 
-- [ ] `uqr` SVG per stone from `PUBLIC_ORIGIN`, showing the exact URL; download SVG and PNG; error correction from POC-11
-- [ ] A4 print sheet in millimetres with "No. N" captions
-- [ ] Publish the first real runes; scan each on production
+- [ ] Publish the first real runes; open each on production
 
 ## Phase 3 — Public submissions
 
@@ -159,7 +156,7 @@ No production code. A throwaway Worker on `workers.dev` is deleted at the end. R
 ### Slice 5.4 Operations and launch
 
 - [ ] `npm run backup` and restore scripts; restore drill; put the routine checks in your calendar
-- [ ] Launch checklist: `workers_dev` and preview URLs off, `exiftool` on a served photograph, QR scan on iPhone and Android, print stickers, announce
+- [ ] Launch checklist: `workers_dev` and preview URLs off, `exiftool` on a served photograph, announce
 
 ## Backlog
 
@@ -185,5 +182,4 @@ Each becomes a slice when chosen.
 | Use of the Rate Limiting binding and WAF rule | POC-7 | D1 limiter only |
 | Client HEIC handling | POC-9 | Restricted `accept`, friendly error |
 | JPEG `og` variant | POC-10 | Not built |
-| QR error correction and printed size | POC-11 | Q, 25 mm; H if scans fail |
 | KV backup fetch mechanism | POC-12 | `wrangler kv key get` loop |

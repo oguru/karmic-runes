@@ -42,7 +42,7 @@ Admin sign-in only: Worker <----> Google OpenID Connect
 |----|----|
 | Hosting | One Worker with Static Assets on `karmicstones.co.uk`; free plans only |
 | Front end | React, Vite and TypeScript single-page app, React Router data router, CSS Modules and design tokens; no UI kit, state library or CSS framework |
-| First paint | The Worker inlines the page's data and Open Graph tags into the HTML, so a QR scan needs no extra fetch |
+| First paint | The Worker inlines the page's data and Open Graph tags into the HTML, so a first visit needs no extra fetch |
 | API | Hono, Zod validation at every boundary, raw parameterised SQL |
 | Data | D1 for everything but photograph bytes; KV for photographs ([ADR-0003](../adr/0003-photographs-in-workers-kv.md)) |
 | Identifiers | Sequential rune numbers, never reused ([ADR-0001](../adr/0001-sequential-public-ids.md)) |
@@ -150,10 +150,10 @@ The repo already contains ESLint, Prettier and TypeScript configs (`eslint.confi
 
 ## Dependencies
 
-Kept deliberately small. Versions are chosen at scaffold time; at planning Hono was 5.x, `oauth4webapi` 3.x, `jose` 6.x and `uqr` 0.1.x.
+Kept deliberately small. Versions are chosen at scaffold time; at planning Hono was 5.x, `oauth4webapi` 3.x and `jose` 6.x.
 
 | Runtime | Development |
 |----|----|
-| `react`, `react-dom`, `react-router`, `hono`, `zod`, `@fontsource-variable/fraunces`, `@fontsource-variable/figtree`; `oauth4webapi`, `jose`; later `uqr` (admin only) | `vite`, `@vitejs/plugin-react`, `@rolldown/plugin-babel` with `@babel/core` and `babel-plugin-react-compiler`, `@cloudflare/vite-plugin`, `wrangler`, `typescript`, `eslint` and its plugins, `prettier`, `@playwright/test`, `playwright-bdd` |
+| `react`, `react-dom`, `react-router`, `hono`, `zod`, `@fontsource-variable/fraunces`, `@fontsource-variable/figtree`; `oauth4webapi`, `jose` | `vite`, `@vitejs/plugin-react`, `@rolldown/plugin-babel` with `@babel/core` and `babel-plugin-react-compiler`, `@cloudflare/vite-plugin`, `wrangler`, `typescript`, `eslint` and its plugins, `prettier`, `@playwright/test`, `playwright-bdd` |
 
 Deliberately absent: a UI kit, CSS framework, state library, ORM, Storybook, Vitest or React Testing Library, and `browser-image-compression`.

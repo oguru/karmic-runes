@@ -91,7 +91,7 @@ What this is; how to take part and etiquette (place stones where it is safe and 
 
 ### Admin `/admin`
 
-Utilitarian, same tokens and none of the flourish, in its own layout (no public header or footer). Sections: Queue (pending finds and open reports), Stones (list, edit, chapters, portraits), QR and print, Settings and usage. Moderation must be comfortable on a phone.
+Utilitarian, same tokens and none of the flourish, in its own layout (no public header or footer). Sections: Queue (pending finds and open reports), Stones (list, edit, chapters, portraits), Settings and usage. Moderation must be comfortable on a phone.
 
 The stone list is the public grid of cards (portrait, name, tagline) with the state and a link to the public page. The editor is the public rune page with each field editable in place, plus a toolbar (Save, publish, unpublish, archive, reinstate, delete a draft). Deleting a rune, chapter or photograph asks first; archiving and unpublishing do not.
 
@@ -117,7 +117,6 @@ Each exists because it has at least two real uses; everything else is page-priva
 | `ConfirmDialog` | Admin confirmations: delete a rune, chapter or photograph |
 | `PhotoManager` | Admin portraits and chapter photographs |
 | `Button`, `TextField`, `TextArea`, `Select`, `RadioGroup`, `Switch`, `Field` | Every form |
-| `QrCode` | Admin stone page, print sheet |
 | `Layout` (header, footer, backdrop) | Every page |
 
 ## Accessibility

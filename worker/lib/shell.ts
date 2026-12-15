@@ -55,7 +55,7 @@ const bootScript = ({ path, data }: ShellPage) =>
 
 /**
  * The built HTML shell with this page's title, Open Graph tags and data filled in, so a first
- * visit (usually a QR scan) renders without a second request. `<` is escaped in the data so it
+ * visit (usually a typed address or a shared link) renders without a second request. `<` is escaped in the data so it
  * can never close its script element.
  */
 export const renderShell = async (context: Context<{ Bindings: Env }>, page: ShellPage) => {

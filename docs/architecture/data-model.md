@@ -15,8 +15,8 @@ D1 (SQLite) is the single authority for what exists and what is public. KV holds
 
 | Option | For | Against | Verdict |
 |----|----|----|----|
-| Sequential integer (`/8`) | Shortest URL and smallest QR code; collectible "No. 8" feel; memorable | Guessable and shows the count (all public anyway) | **Chosen** ([ADR-0001](../adr/0001-sequential-public-ids.md)) |
-| Zero-padded (`/008`) | Uniform look | Longer, wastes QR space, caps at 999 | No. Padded input redirects to the canonical form |
+| Sequential integer (`/8`) | Shortest URL, easy to read and paint on a stone; collectible "No. 8" feel; memorable | Guessable and shows the count (all public anyway) | **Chosen** ([ADR-0001](../adr/0001-sequential-public-ids.md)) |
+| Zero-padded (`/008`) | Uniform look | Longer, wastes space on a small stone, caps at 999 | No. Padded input redirects to the canonical form |
 | Short random (`/k7f2`) | Unguessable | Not memorable or ordered, needs collision handling, secrecy is not needed | No |
 
 - `stones.id` is `INTEGER PRIMARY KEY AUTOINCREMENT`, so a number is never issued twice, even after a delete. Published stones are archived, never deleted; only never-published drafts may be hard-deleted (their number is burned).
@@ -24,7 +24,7 @@ D1 (SQLite) is the single authority for what exists and what is public. KV holds
 - Draft and never-issued numbers both return 404, so unreleased numbers cannot be probed.
 - To start at an existing number, insert the first stone with an explicit `id`; the sequence continues from the highest.
 - Image ids are 128 random bits, base64url (22 characters), and appear in `/images/<id>`. They are unguessable but not secrets: D1 status, not secrecy, protects pending photos.
-- Printed QR codes are forever: the admin UI shows the exact URL before printing and `PUBLIC_ORIGIN` is configuration, not code. Keep the domain on auto-renew.
+- Addresses written on stones are forever: `PUBLIC_ORIGIN` is configuration, not code. Keep the domain on auto-renew.
 
 ## Schema
 

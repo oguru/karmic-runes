@@ -11,11 +11,11 @@
     {
       "binding": "DB",
       "database_name": "karmic-runes",
-      "database_id": "<id>",
+      "database_id": "2ce1a709-f40d-4a47-9404-29d551fe69d4",
       "migrations_dir": "migrations"
     }
   ],
-  "kv_namespaces": [{ "binding": "PHOTOS", "id": "<id>" }],
+  "kv_namespaces": [{ "binding": "PHOTOS", "id": "10516acd475047469f2ef05b0993fd86" }],
   "images": { "binding": "IMAGES" },
   "vars": { "PUBLIC_ORIGIN": "https://karmicstones.co.uk" }
 }

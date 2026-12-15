@@ -5,7 +5,7 @@ Accounts, configuration, deployment, backups, migration and runbooks for a one-p
 ## Accounts and setup (Phase 0)
 
 1. Cloudflare account on the Free plan. Confirm no payment method is requested and none is added (POC-1).
-2. List the existing DNS records of `karmicstones.co.uk` (email records especially), add the zone, copy the records, change nameservers at the registrar and wait for Active. Keep domain auto-renew on and the registrar login protected with two-factor: every printed QR code depends on this domain.
+2. List the existing DNS records of `karmicstones.co.uk` (email records especially), add the zone, copy the records, change nameservers at the registrar and wait for Active. Keep domain auto-renew on and the registrar login protected with two-factor: every address written on a stone depends on this domain.
 3. Create the D1 database `karmic-runes` (location hint `weur`), the KV namespace `karmic-runes-photos`, and a Turnstile widget for the production hostname. The Images binding needs only Wrangler config.
 4. Create the Google Cloud project and OAuth client ([admin-auth](admin-auth.md#google-client-lifecycle)).
 5. Install Node LTS, run `wrangler login` (browser OAuth). Never put an API token in the repo; the only token ever needed is a read-only KV token for the backup script, kept on the local machine.
@@ -14,7 +14,7 @@ Accounts, configuration, deployment, backups, migration and runbooks for a one-p
 
 | Name | Type | Notes |
 |----|----|----|
-| `PUBLIC_ORIGIN` | Variable | `https://karmicstones.co.uk`; used in QR codes, CSRF origin check and sitemap |
+| `PUBLIC_ORIGIN` | Variable | `https://karmicstones.co.uk`; used in the CSRF origin check, sign-in redirect, Open Graph tags and sitemap |
 | `TURNSTILE_SITE_KEY` | Variable | Public by design |
 | `GOOGLE_CLIENT_ID` | Variable | Public by design |
 | `ADMIN_GOOGLE_SUB` | Variable, set in the dashboard | Comma-separated allowlist; not committed |
@@ -51,9 +51,9 @@ Cloudflare may end a free service and owes no retention, so a copy outside Cloud
 
 ## Migration path
 
-- **Photographs to R2 or any object store:** implement `putPhoto`, `getPhoto` and `deletePhoto` in `worker/lib/photos.ts`, copy objects to the same keys, switch over, keep KV a week. `/images/<id>` URLs do not change, so pages and QR codes keep working ([ADR-0003](../adr/0003-photographs-in-workers-kv.md)).
+- **Photographs to R2 or any object store:** implement `putPhoto`, `getPhoto` and `deletePhoto` in `worker/lib/photos.ts`, copy objects to the same keys, switch over, keep KV a week. `/images/<id>` URLs do not change, so pages keep working ([ADR-0003](../adr/0003-photographs-in-workers-kv.md)).
 - **Database elsewhere:** the export is plain SQLite and all SQL sits in `worker/lib/`.
-- **Other hosting:** the React app is static; only the Worker's bindings, Turnstile and the Images service are Cloudflare-specific. Leaving Cloudflare means moving DNS; QR codes depend only on the domain.
+- **Other hosting:** the React app is static; only the Worker's bindings, Turnstile and the Images service are Cloudflare-specific. Leaving Cloudflare means moving DNS; the addresses on the stones depend only on the domain.
 
 ## Runbooks
 
@@ -72,7 +72,7 @@ It applies to the next request; browsers may keep a copy for up to an hour.
 
 **Locked out or OAuth client deleted:** restore the client in the Google console within about 30 days, or create a new one and update `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`; update `ADMIN_GOOGLE_SUB` if the Google account changed. Meanwhile use `wrangler d1 execute` for anything urgent.
 
-**Cloudflare ends the account:** restore the backup into another account or host using the migration path; QR codes work again once the domain points at the new host.
+**Cloudflare ends the account:** restore the backup into another account or host using the migration path; the addresses on the stones work again once the domain points at the new host.
 
 ## Routine checks
 
