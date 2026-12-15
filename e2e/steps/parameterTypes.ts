@@ -2,6 +2,7 @@ import { defineParameterType } from "playwright-bdd";
 
 import { findPersona, personas } from "../support/personas/personas";
 import { type RuneState } from "../support/seeding/seeding";
+import { findUploadFile, uploadFiles } from "../support/uploadFiles";
 
 const escapeRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
@@ -15,4 +16,10 @@ defineParameterType({
   name: "runeState",
   regexp: /published|a draft/,
   transformer: (text): RuneState => (text === "published" ? "published" : "draft")
+});
+
+defineParameterType({
+  name: "uploadFile",
+  regexp: new RegExp(Object.keys(uploadFiles).map(escapeRegExp).join("|")),
+  transformer: findUploadFile
 });

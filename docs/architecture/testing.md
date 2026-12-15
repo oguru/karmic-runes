@@ -24,7 +24,7 @@ The `.feature` files in `e2e/features/` are the specification. They are written 
 - QR output, scanned on real devices (POC-11).
 - Google sign-in itself, which needs a real Google account; checked by hand in Slice 2.2 and after any auth change.
 - The cleanup cron: its SQL touches only `rejected` and `processing` rows and is dry-run by hand once ([abuse-and-moderation](abuse-and-moderation.md#retention)).
-- The real Images service. The local simulator is used, so C2 proves our own sanitiser and the served result; Cloudflare's behaviour is checked in POC-2 and by running `exiftool` on a served photograph before launch.
+- The real Images service. The local simulator (`sharp`) drops metadata itself, so C2 proves the upload path and the served result but not the WebP sanitiser, which is checked by hand when it changes; Cloudflare's behaviour is checked in POC-2 and by running `exiftool` on a served photograph before launch.
 - Performance and accessibility, covered by a Lighthouse and manual keyboard and screen-reader pass in Slice 5.2.
 
 ## Safety nets that are not tests
@@ -39,9 +39,9 @@ The `.feature` files in `e2e/features/` are the specification. They are written 
 - Scripts match what the repo skills expect: `e2e`, `e2e:wip`, `e2e:steps`.
 - They run against the production build served by the Cloudflare Vite plugin's preview (workerd with local D1, KV and the Images simulator) on port 4173, with state recreated per run from the migrations (`scripts/e2eServer.mjs`, state in the git-ignored `.e2e-state`). Playwright runs one worker, so scenarios never share the database at the same time.
 - Each scenario starts from an empty database. Its `Given` steps write the runes, traits and chapters they name straight into the local D1 file (`e2e/support/seeding/seeding.ts`), so every value a scenario asserts is visible in its text. The app has no test-only routes.
-- Admin scenarios seed a session row the same way and set the cookie. The app has no test-only login route.
+- Admin scenarios seed a session row the same way (`signInAdmin`) and send its cookie and CSRF token. The e2e build overrides `PUBLIC_ORIGIN` and `ADMIN_GOOGLE_SUB` (`vite.config.ts`, values in `e2e/support/e2eEnvironment.ts`) so the origin check and the allowlist can pass. The app has no test-only login route.
 - Turnstile uses Cloudflare's documented dummy keys, so verification still calls Cloudflare and needs network access.
-- Fixtures: a small JPEG carrying EXIF GPS and XMP, and a text file named `.jpg`.
+- Fixtures (`e2e/support/uploadFiles.ts`): a small JPEG carrying EXIF GPS and XMP (`e2e/fixtures/photoWithLocation.jpg`), and a text file named `.jpg`.
 
 ## E2E and vertical slices
 

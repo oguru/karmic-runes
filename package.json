@@ -12,7 +12,7 @@
     "format": "prettier --write src worker e2e vite.config.ts playwright.config.ts",
     "format:check": "prettier --check src worker e2e vite.config.ts playwright.config.ts",
     "tsc": "tsc -b",
-    "cf-typegen": "wrangler types",
+    "cf-typegen": "wrangler types --env-file .dev.vars.example",
     "db:migrate": "wrangler d1 migrations apply karmic-runes --local",
     "db:seed": "node scripts/seed.mjs",
     "e2e": "bddgen && playwright test",

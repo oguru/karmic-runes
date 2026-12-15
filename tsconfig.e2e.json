@@ -23,5 +23,5 @@
       "@/*": ["./src/*"]
     }
   },
-  "include": ["e2e", "playwright.config.ts", "src/constants", "src/models"]
+  "include": ["e2e", "playwright.config.ts", "src/constants", "src/models", "src/utils/crypto", "src/utils/images"]
 }

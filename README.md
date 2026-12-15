@@ -2,7 +2,7 @@
 
 The home of [karmicstones.co.uk](https://karmicstones.co.uk): a project of unique hand-painted stones released into the world. Each Karmic Rune has its own name, lore and journey; people who find one scan its code, share a photograph and where they found it, and leave it for the next person.
 
-**Status:** planning complete, the scaffold (Slice 1.1), database and seed (Slice 1.2) and the public read API and pages with the first critical scenario, C1 (Slice 1.3), are in place. The security headers and CSP (first task of Slice 1.4) are in too. The deploy itself waits on Phase 0 (accounts and proof of concept), in the [roadmap](docs/architecture/roadmap.md).
+**Status:** planning complete, the scaffold (Slice 1.1), database and seed (Slice 1.2) and the public read API and pages with the first critical scenario, C1 (Slice 1.3), are in place. The security headers and CSP (first task of Slice 1.4) are in too, and so are the image pipeline, the admin session check and the portrait upload endpoint with the second critical scenario, C2 (Slice 2.1). The deploy itself waits on Phase 0 (accounts and proof of concept), in the [roadmap](docs/architecture/roadmap.md).
 
 ## How it is built
 
@@ -31,7 +31,7 @@ npm run check        lint, Prettier check, type-check (app, Worker, Vite config)
 npm run preview      serve the production build locally
 npm run format       Prettier over src, worker, e2e and the configs (lint:fix does not run Prettier)
 npm run lint:fix     ESLint with fixes (import order and the rest)
-npm run cf-typegen   regenerate worker-configuration.d.ts after editing wrangler.jsonc
+npm run cf-typegen   regenerate worker-configuration.d.ts after editing wrangler.jsonc or .dev.vars.example
 npm run db:migrate   apply migrations/ to the local D1 database
 npm run db:seed      reset the local D1 database to three sample runes (plus a hidden draft) and write their placeholder WebPs to local KV
 npm run e2e          build, serve the production app on port 4173 with fresh local state and run every scenario on the chromium and mobile projects
@@ -43,4 +43,4 @@ The first `e2e` run needs the Playwright browser: `npx playwright install chromi
 
 `db:seed` only ever touches local state in `.wrangler/state`. The sample photographs in `scripts/seed/images/` are generated placeholders named by image id (`<id>.large.webp`, `<id>.thumb.webp`).
 
-Copy `.dev.vars.example` to `.dev.vars` for local secrets (git-ignored). Tooling choices and version pins are under [Tooling](docs/architecture/README.md#tooling).
+Copy `.dev.vars.example` to `.dev.vars` for local secrets and the admin allowlist (git-ignored). Tooling choices and version pins are under [Tooling](docs/architecture/README.md#tooling).

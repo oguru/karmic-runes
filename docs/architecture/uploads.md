@@ -60,6 +60,26 @@ const variant = async (env: Env, bytes: Uint8Array, { edge, quality }: VariantSp
 
 Decoding and encoding happen in the Images service, so Worker CPU stays small (parse, sniff, scan, hash). POC-3 measures it against the 10 ms limit.
 
+In `worker/lib/photos/`, `readPhotoUpload` and `inspectPhoto` cover steps 1 to 4 and `transcodePhoto` covers steps 6 to 8, so step 5 can sit between the two calls. The admin portrait upload, `POST /api/admin/stones/:id/images`, is the first caller.
+
+### Refusals
+
+A refused upload returns `{ code, message }`; the message is written for the person uploading and shown as it is.
+
+| Code | Status | When |
+|----|----|----|
+| `payload_too_large` | 413 | Request over 3.25 MiB or image part over 3 MiB |
+| `unsupported_type` | 415 | Not JPEG, PNG or WebP by magic bytes, or animated |
+| `missing_photo` | 422 | Not multipart, or no `photo` part |
+| `invalid_image` | 422 | The Images binding cannot read it, or disagrees with the magic bytes or size |
+| `image_too_small` | 422 | Shorter edge under 480 px |
+| `image_too_large` | 422 | Longer edge over 2,400 px or over 6,000,000 pixels |
+| `processing_failed` | 500 | The binding failed, or an output failed the sanitiser or verifier |
+
+### Metadata and dates
+
+No metadata is read or kept, the capture date included. The client re-encode removes it before upload, a photograph's date is often not the find's date (a library photo, a screenshot, a camera with the wrong clock), and the find form has no date field, so a find is dated when it is submitted. If a "when did you find it" field is ever wanted, the client reads the date before it re-encodes and offers it as an editable default; the server still strips everything.
+
 ### WebP sanitiser
 
 The binding cannot be told to drop metadata, and may return the source unchanged, so the Worker rewrites the RIFF container:

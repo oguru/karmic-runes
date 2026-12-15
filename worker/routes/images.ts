@@ -1,8 +1,9 @@
 import { type Context, Hono } from "hono";
 
-import { publicImageExists } from "../lib/publicQueries";
+import { type ImageVariant } from "@/models/images/ImageVariant";
 
-type ImageVariant = "large" | "thumb";
+import { getPhoto } from "../lib/photos/photoStorage";
+import { publicImageExists } from "../lib/publicQueries";
 
 const IMAGE_ID = /^[A-Za-z0-9_-]{22}$/;
 const IMAGE_CACHE_SECONDS = 3600;
@@ -37,10 +38,7 @@ const serveImage = async (context: Context<{ Bindings: Env }>, variant: ImageVar
     return context.body(null, 304, headers);
   }
 
-  const bytes = await context.env.PHOTOS.get(`img:${id}:${variant}`, {
-    type: "arrayBuffer",
-    cacheTtl: IMAGE_CACHE_SECONDS
-  });
+  const bytes = await getPhoto(context.env.PHOTOS, id, variant, IMAGE_CACHE_SECONDS);
 
   if (!bytes) return notFound(context);
 

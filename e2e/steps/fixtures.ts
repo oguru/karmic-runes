@@ -1,8 +1,9 @@
 import { createBdd, test as base } from "playwright-bdd";
 
+import { type ScenarioState } from "../support/scenarioState";
 import { openSeeding, type Seeding } from "../support/seeding/seeding";
 
-export const test = base.extend<{ seeding: Seeding }>({
+export const test = base.extend<{ seeding: Seeding; scenario: ScenarioState }>({
   seeding: [
     // eslint-disable-next-line no-empty-pattern
     async ({}, use) => {
@@ -13,6 +14,13 @@ export const test = base.extend<{ seeding: Seeding }>({
       seeding.close();
     },
     { auto: true }
+  ],
+  scenario: [
+    // eslint-disable-next-line no-empty-pattern
+    async ({}, use) => {
+      await use({});
+    },
+    { scope: "test" }
   ]
 });
 

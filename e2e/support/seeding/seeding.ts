@@ -1,14 +1,20 @@
+import { randomBytes } from "node:crypto";
 import { readdirSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 
 import { type EventType } from "@/models/events/EventType";
 import { type Trait } from "@/models/stones/Trait";
+import { sha256Hex } from "@/utils/crypto/sha256Hex";
+
+import { E2E_ADMIN_SUB } from "../e2eEnvironment";
 
 export type RuneState = "published" | "draft";
 export type RuneFields = { name?: string; tagline?: string; lore?: string };
 export type ChapterFields = { type: EventType; place?: string; comment?: string };
+export type AdminSession = { token: string; csrfToken: string };
 
 const SECONDS_PER_DAY = 86_400;
+const SESSION_SECRET_BYTES = 32;
 const FIRST_CHAPTER_AT = 1_793_491_200;
 const ADMIN_CHAPTER_TYPES: EventType[] = ["released", "moved", "note"];
 
@@ -39,6 +45,7 @@ export const openSeeding = () => {
 
   const reset = () => {
     database.exec(`
+      DELETE FROM admin_sessions;
       DELETE FROM reports;
       DELETE FROM images;
       DELETE FROM events;
@@ -86,6 +93,28 @@ export const openSeeding = () => {
     });
   };
 
+  const signInAdmin = async (): Promise<AdminSession> => {
+    const session = {
+      token: randomBytes(SESSION_SECRET_BYTES).toString("base64url"),
+      csrfToken: randomBytes(SESSION_SECRET_BYTES).toString("base64url")
+    };
+
+    database
+      .prepare(
+        `INSERT INTO admin_sessions (token_hash, sub, csrf_token, created_at, expires_at)
+         VALUES (?, ?, ?, ?, ?)`
+      )
+      .run(
+        await sha256Hex(session.token),
+        E2E_ADMIN_SUB,
+        session.csrfToken,
+        now,
+        now + SECONDS_PER_DAY
+      );
+
+    return session;
+  };
+
   const expectNoRune = (runeNumber: number) => {
     const existing = database.prepare("SELECT id FROM stones WHERE id = ?").get(runeNumber);
 
@@ -94,7 +123,7 @@ export const openSeeding = () => {
 
   const close = () => database.close();
 
-  return { reset, addRune, setTraits, addApprovedChapters, expectNoRune, close };
+  return { reset, addRune, setTraits, addApprovedChapters, signInAdmin, expectNoRune, close };
 };
 
 export type Seeding = ReturnType<typeof openSeeding>;

@@ -83,12 +83,12 @@ No production code. A throwaway Worker on `workers.dev` is deleted at the end. R
 
 ### Slice 2.1 Image pipeline (delivers **C2**)
 
-- [ ] `worker/lib/`: stream cap, sniff, animation scan, `info()` checks, two variants, WebP sanitiser and verifier, hash, `photos.ts` (KV put, get, delete), D1 reserve and finalise helpers, applying the PoC decisions
-- [ ] Specify and automate C2 at API level using a seeded session, a JPEG fixture with EXIF GPS and XMP, and a non-photo fixture
+- [x] `worker/lib/photos/`: stream cap, sniff, animation scan, `info()` checks, two variants, WebP sanitiser and verifier, hash, KV put, get and delete, D1 reserve and finalise helpers, on the [open decisions](#open-decisions) defaults until POC-2 and POC-3 are done
+- [x] Specify and automate C2 at API level using a seeded session, a JPEG fixture with EXIF GPS and XMP, and a non-photo fixture, through the admin session check and `POST /api/admin/stones/:id/images` pulled forward from Slices 2.2 and 2.3
 
 ### Slice 2.2 Admin sign-in (delivers **C3**)
 
-- [ ] Google flow, transaction cookie, ID-token verification, allowlist and bootstrap page, session table and cookie, CSRF and Origin checks, admin middleware, logout and sign out everywhere
+- [ ] Google flow, transaction cookie, ID-token verification, allowlist bootstrap page, session creation and cookie, logout and sign out everywhere (the admin middleware with its allowlist, CSRF and Origin checks arrived in Slice 2.1)
 - [ ] Code-split admin shell and `GET /api/admin/session`
 - [ ] Specify and automate C3 (no session, expired or altered session refused; seeded session accepted)
 - [ ] By hand on production: real sign-in works and a different Google account is refused
@@ -96,7 +96,7 @@ No production code. A throwaway Worker on `workers.dev` is deleted at the end. R
 ### Slice 2.3 Stone management (no automated tests)
 
 - [ ] Admin API and screens: list, create, edit (name, tagline, lore, painted date, element, rarity, traits editor, featured), publish, unpublish, archive, delete a draft
-- [ ] Portrait upload using 2.1, with alt text and ordering
+- [ ] Portrait upload screen using the 2.1 endpoint, with alt text and ordering
 - [ ] Chapters: release chapter (place, optional photographs), notes, edit and remove; preview as the public sees it
 
 ### Slice 2.4 QR codes and printing (no automated tests)

@@ -28,6 +28,8 @@
     "worker-configuration.d.ts",
     "src/constants",
     "src/models",
+    "src/utils/crypto",
+    "src/utils/images",
     "src/utils/runes"
   ]
 }
