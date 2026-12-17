@@ -1,22 +1,27 @@
 .ledger {
   display: grid;
-  gap: var(--size-2);
   margin: 0;
 }
 
 .row {
   display: grid;
-  grid-template-columns: minmax(0, 12rem) minmax(0, 1fr);
-  align-items: start;
+  grid-template-columns: minmax(0, 11rem) minmax(0, 1fr);
+  align-items: baseline;
   gap: var(--size-1) var(--size-4);
-  padding: var(--size-3) var(--size-4);
-  border-radius: var(--radius-1);
-  background: var(--colour-paper-deep);
+  padding-block: var(--size-3);
+  border-block-end: 3px dotted color-mix(in srgb, var(--colour-ink-soft) 35%, transparent);
+}
+
+.row:last-child {
+  border-block-end: 0;
 }
 
 .row dt {
   color: var(--colour-ink-soft);
-  font-weight: 600;
+  font-size: var(--text-sm);
+  font-weight: 700;
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
 }
 
 .row dd {
@@ -27,8 +32,15 @@
   margin-block-end: 0;
 }
 
-.curse {
-  box-shadow: inset 0 0 0 2px var(--colour-berry);
+.curse dt,
+.curse dd {
+  color: var(--colour-berry);
+}
+
+.curse dd {
+  text-decoration: underline wavy;
+  text-decoration-thickness: 0.08em;
+  text-underline-offset: 0.2em;
 }
 
 @media (width < 32rem) {

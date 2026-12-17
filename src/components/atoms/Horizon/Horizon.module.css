@@ -1,0 +1,13 @@
+.horizon {
+  display: block;
+  width: 100%;
+  height: clamp(4.5rem, 11vw, 12rem);
+}
+
+.back {
+  fill: var(--horizon-back);
+}
+
+.front {
+  fill: var(--horizon-front);
+}

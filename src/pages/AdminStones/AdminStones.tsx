@@ -43,6 +43,7 @@ export const AdminStones = () => {
           <li key={stone.id}>
             <StoneCard
               stone={stone}
+              runeNumber={stone.number}
               title={getAdminStoneTitle(stone)}
               href={`${ADMIN_PAGE_PATH}/${stone.id}`}
               imageBasePath={ADMIN_IMAGES_PATH}

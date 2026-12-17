@@ -1,0 +1,102 @@
+.fireflies {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.firefly {
+  position: absolute;
+  width: 0.3rem;
+  height: 0.3rem;
+  border-radius: 50%;
+  background: var(--colour-lantern-soft);
+  box-shadow: 0 0 0.6rem 0.2rem color-mix(in srgb, var(--colour-lantern) 60%, transparent);
+  opacity: 0.8;
+}
+
+.firefly:nth-child(1) {
+  inset: 22% auto auto 12%;
+}
+
+.firefly:nth-child(2) {
+  inset: 38% auto auto 26%;
+}
+
+.firefly:nth-child(3) {
+  inset: 14% auto auto 44%;
+}
+
+.firefly:nth-child(4) {
+  inset: 52% auto auto 58%;
+}
+
+.firefly:nth-child(5) {
+  inset: 30% auto auto 70%;
+}
+
+.firefly:nth-child(6) {
+  inset: 64% auto auto 82%;
+}
+
+.firefly:nth-child(7) {
+  inset: 18% auto auto 90%;
+}
+
+.firefly:nth-child(8) {
+  inset: 70% auto auto 36%;
+}
+
+.firefly:nth-child(9) {
+  inset: 46% auto auto 6%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .firefly {
+    animation:
+      drift 9s ease-in-out infinite alternate,
+      glimmer 3.2s ease-in-out infinite;
+  }
+
+  .firefly:nth-child(3n + 1) {
+    animation-duration: 11s, 3.8s;
+    animation-delay:
+      -3s,
+      -1s;
+  }
+
+  .firefly:nth-child(3n + 2) {
+    animation-duration: 8s, 2.6s;
+    animation-delay:
+      -6s,
+      -2s;
+  }
+
+  .firefly:nth-child(4n) {
+    animation-duration: 13s, 4.4s;
+    animation-delay:
+      -9s,
+      -3s;
+  }
+}
+
+@keyframes drift {
+  from {
+    translate: 0 0;
+  }
+
+  to {
+    translate: 1.5rem -1rem;
+  }
+}
+
+@keyframes glimmer {
+  0%,
+  100% {
+    opacity: 0.25;
+  }
+
+  50% {
+    opacity: 1;
+  }
+}

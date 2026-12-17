@@ -1,6 +1,8 @@
 import { z } from "zod";
 
+import { PEBBLE_SHAPES } from "@/constants/pebbles";
 import {
+  HOME_ORDERS,
   MAX_STORAGE_CAP_BYTES,
   MAX_TRANSFORMATIONS_LIMIT,
   MODERATION_MODES
@@ -21,7 +23,8 @@ export const stoneFieldsSchema = z.object({
   lore: z.string().trim().max(STONE_LIMITS.lore),
   paintedOn: z.union([z.literal(""), z.iso.date()]).transform(blankToNull),
   traits: traitsSchema,
-  featured: z.boolean()
+  featured: z.boolean(),
+  pebble: z.literal(PEBBLE_SHAPES).nullable()
 });
 
 export type StoneUpdate = z.output<typeof stoneFieldsSchema>;
@@ -64,6 +67,7 @@ const countLimit = (max = Number.MAX_SAFE_INTEGER) => z.int().min(0).max(max);
 export const settingsSchema = z.object({
   submissionsEnabled: z.boolean(),
   moderationMode: z.enum(MODERATION_MODES),
+  homeOrder: z.enum(HOME_ORDERS),
   limitIpHour: countLimit(),
   limitIpDay: countLimit(),
   limitStoneDay: countLimit(),

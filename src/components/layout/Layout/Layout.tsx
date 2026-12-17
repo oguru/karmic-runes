@@ -1,36 +1,50 @@
-import { Link, Outlet } from "react-router";
+import { Link, NavLink, Outlet, ScrollRestoration } from "react-router";
 
-import { SITE_NAME } from "@/constants/site";
+import { RuneMark } from "@/components/atoms/RuneMark/RuneMark";
+import { RUNES_SECTION_ID, SITE_NAME } from "@/constants/site";
+import { useHeaderTone } from "@/hooks/useHeaderTone";
 import targets from "@/styles/targets.module.css";
 import { classNames } from "@/utils/view/classNames";
 
 import styles from "./Layout.module.css";
+import { SiteFooter } from "./SiteFooter";
 
-export const Layout = () => (
-  <>
-    <a className={classNames(styles.skipLink, targets.tapTarget)} href="#main">
-      Skip to content
-    </a>
-    <header className={styles.header}>
-      <Link className={classNames(styles.wordmark, targets.tapTarget)} to="/">
-        {SITE_NAME}
-      </Link>
-      <nav aria-label="Main">
-        <Link className={targets.tapTarget} to="/about">
-          About
+export const Layout = () => {
+  const tone = useHeaderTone();
+
+  return (
+    <>
+      <a className={classNames(styles.skipLink, targets.tapTarget)} href="#main">
+        Skip to content
+      </a>
+      <header className={styles.header} data-tone={tone}>
+        <Link className={classNames(styles.brand, targets.tapTarget)} to="/" viewTransition>
+          <RuneMark />
+          <span className={styles.wordmark}>{SITE_NAME}</span>
         </Link>
-      </nav>
-    </header>
-    <main className={styles.main} id="main">
-      <Outlet />
-    </main>
-    <footer className={styles.footer}>
-      <p>Painted by hand. Left for you to find.</p>
-      <p>
-        <Link className={targets.tapTarget} to="/about">
-          About and privacy
-        </Link>
-      </p>
-    </footer>
-  </>
-);
+        <nav className={styles.nav} aria-label="Main">
+          <Link
+            className={classNames(styles.navLink, targets.tapTarget)}
+            to={`/#${RUNES_SECTION_ID}`}
+          >
+            The runes
+          </Link>
+          <NavLink
+            className={({ isActive }) =>
+              classNames(styles.navLink, targets.tapTarget, isActive && styles.current)
+            }
+            to="/about"
+            viewTransition
+          >
+            About
+          </NavLink>
+        </nav>
+      </header>
+      <main className={styles.main} id="main">
+        <Outlet />
+      </main>
+      <SiteFooter />
+      <ScrollRestoration />
+    </>
+  );
+};

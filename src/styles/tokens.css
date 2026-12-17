@@ -1,18 +1,28 @@
 :root {
-  --colour-paper: #f6f0e4;
-  --colour-paper-deep: #ece2cf;
-  --colour-line: #d9cdb4;
-  --colour-ink: #1f1b3a;
-  --colour-ink-soft: #4a4663;
-  --colour-night: #14122b;
-  --colour-night-glow: #2b2757;
-  --colour-lantern: #e3a53b;
-  --colour-moss: #2f6f62;
-  --colour-berry: #a23b5c;
+  --colour-paper: #f7f0df;
+  --colour-paper-deep: #eadfc6;
+  --colour-line: #d9c9a6;
+  --colour-ink: #2a2018;
+  --colour-ink-soft: #5a4a3a;
+  --colour-night: #12201c;
+  --colour-night-glow: #24413a;
+  --colour-lantern: #eaa73a;
+  --colour-lantern-soft: #f6cf7a;
+  --colour-moss: #2f6a43;
+  --colour-moss-soft: #7ea55f;
+  --colour-berry: #a2352c;
+  --colour-clay: #b25a33;
+  --colour-water: #8db3ad;
   --colour-focus: var(--colour-ink);
 
   --colour-star: color-mix(in srgb, var(--colour-paper) 75%, transparent);
+  --colour-hill-far: color-mix(in srgb, var(--colour-night-glow) 78%, var(--colour-clay));
+  --colour-hill-mid: color-mix(in srgb, var(--colour-night-glow) 88%, var(--colour-night));
+  --colour-hill-near: color-mix(in srgb, var(--colour-night) 92%, var(--colour-moss));
 
+  --texture-grain: url("/static/grain.svg");
+  --scribble-height: 0.35rem;
+  --mask-scribble: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 104 11' preserveAspectRatio='none'%3E%3Cpath d='M2 5.5c8-5 17-5 25 0s17 5 25 0 17-5 25 0 17 5 25 0' fill='none' stroke='black' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E");
   --texture-stars:
     radial-gradient(circle at 8% 24%, var(--colour-star) 1px, transparent 1.5px),
     radial-gradient(circle at 21% 71%, var(--colour-star) 1px, transparent 1.5px),
@@ -25,6 +35,7 @@
 
   --font-display: "Fraunces Variable", Georgia, "Times New Roman", serif;
   --font-ui: "Figtree Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-hand: "Nothing You Could Do", "Segoe Print", "Bradley Hand", "Comic Sans MS", cursive;
 
   --text-sm: 0.9375rem;
   --text-base: clamp(1.0625rem, 1.02rem + 0.2vw, 1.1875rem);
@@ -32,8 +43,11 @@
   --text-xl: clamp(1.5rem, 1.3rem + 1vw, 2rem);
   --text-2xl: clamp(2rem, 1.6rem + 2vw, 3rem);
   --text-3xl: clamp(2.5rem, 1.9rem + 3vw, 4rem);
-  --leading-tight: 1.15;
-  --leading-body: 1.6;
+  --text-hero: clamp(2.75rem, 1.7rem + 4.4vw, 5rem);
+  --leading-tight: 1.1;
+  --leading-body: 1.65;
+  --leading-hand: 1.4;
+  --tracking-label: 0.14em;
 
   --size-1: 0.25rem;
   --size-2: 0.5rem;
@@ -44,12 +58,33 @@
   --size-7: 3rem;
   --size-8: 4rem;
   --size-9: 6rem;
+  --size-10: 8rem;
   --size-tap: 2.75rem;
   --width-content: 72rem;
+  --width-prose: 38rem;
 
   --radius-1: 0.75rem;
   --radius-2: 1.25rem;
   --radius-pill: 999px;
+  --shape-pebble-1: 52% 48% 55% 45% / 58% 44% 56% 42%;
+  --shape-pebble-2: 46% 54% 42% 58% / 52% 60% 40% 48%;
+  --shape-pebble-3: 58% 42% 50% 50% / 46% 54% 46% 54%;
+  --shape-pebble-4: 44% 56% 58% 42% / 56% 48% 52% 44%;
+  --shape-pebble-5: 50% 50% 46% 54% / 44% 58% 42% 56%;
+
+  --shadow-paper:
+    0 1px 0 color-mix(in srgb, var(--colour-ink) 8%, transparent),
+    0 0.75rem 1.5rem -1rem color-mix(in srgb, var(--colour-ink) 45%, transparent);
+  --shadow-lift:
+    0 1px 0 color-mix(in srgb, var(--colour-ink) 10%, transparent),
+    0 1.5rem 2rem -1.25rem color-mix(in srgb, var(--colour-ink) 55%, transparent);
+  --shadow-glow: 0 0 2rem color-mix(in srgb, var(--colour-lantern) 55%, transparent);
+
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --duration-fast: 160ms;
+  --duration-base: 320ms;
+  --duration-slow: 700ms;
 
   --focus-width: 3px;
   --focus-offset: 3px;

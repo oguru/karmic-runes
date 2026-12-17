@@ -1,0 +1,127 @@
+.hero {
+  --colour-focus: var(--colour-lantern-soft);
+  --scene-height: min(68svh, 50rem);
+
+  position: relative;
+  display: grid;
+  align-content: start;
+  min-height: min(100svh, 64rem);
+  overflow-x: clip;
+  color: var(--colour-paper);
+}
+
+.backdrop {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  background: linear-gradient(
+    to bottom,
+    var(--colour-night) 0%,
+    var(--colour-night-glow) 48%,
+    color-mix(in srgb, var(--colour-clay) 38%, var(--colour-night-glow)) 80%,
+    color-mix(in srgb, var(--colour-lantern) 36%, var(--colour-clay)) 100%
+  );
+}
+
+.sky {
+  position: absolute;
+  inset: 0;
+  mask-image: linear-gradient(to bottom, #000 0%, #000 38%, transparent 70%);
+}
+
+.stage {
+  position: absolute;
+  inset: auto auto 0 50%;
+  width: max(100%, calc(var(--scene-height) * 16 / 9));
+  aspect-ratio: 16 / 9;
+  container-type: inline-size;
+  translate: -50% 0;
+}
+
+.art {
+  pointer-events: none;
+}
+
+.glow {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse 38% 46% at 53% 58%,
+    color-mix(in srgb, var(--colour-lantern) 62%, transparent),
+    color-mix(in srgb, var(--colour-clay) 32%, transparent) 46%,
+    transparent 100%
+  );
+}
+
+.content {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  justify-items: start;
+  gap: var(--size-4);
+  width: min(100% - var(--size-5) * 2, var(--width-content));
+  margin-inline: auto;
+  padding-block: clamp(5.5rem, 15svh, 9rem) 0;
+}
+
+.content > * {
+  margin: 0;
+}
+
+.note {
+  color: var(--colour-lantern-soft);
+}
+
+.heading {
+  max-width: 11em;
+  font-size: var(--text-hero);
+  font-weight: 700;
+  line-height: 1.02;
+  text-shadow: 0 0.125rem 1.5rem color-mix(in srgb, var(--colour-night) 70%, transparent);
+}
+
+.lead {
+  max-width: 26rem;
+  font-size: var(--text-lg);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--size-3) var(--size-5);
+}
+
+.secondaryLink {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--size-tap);
+  color: var(--colour-paper);
+  text-decoration: none;
+}
+
+.secondaryLink::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 calc(var(--size-2) - var(--size-1) / 2);
+  height: var(--scribble-height);
+  background: currentColor;
+  mask: var(--mask-scribble) center / 100% 100% no-repeat;
+  opacity: 0.7;
+}
+
+.runesLayer {
+  z-index: 3;
+  pointer-events: none;
+}
+
+@media (min-width: 48rem) {
+  .hero {
+    --scene-height: min(78svh, 54rem);
+  }
+
+  .heading {
+    max-width: 9em;
+  }
+}

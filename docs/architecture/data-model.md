@@ -41,6 +41,7 @@ CREATE TABLE stones (
   traits TEXT NOT NULL DEFAULT '[]' CHECK (json_valid(traits) AND length(traits) <= 2000),
   visibility TEXT NOT NULL DEFAULT 'draft' CHECK (visibility IN ('draft', 'published', 'archived')),
   featured INTEGER NOT NULL DEFAULT 0 CHECK (featured IN (0, 1)),
+  pebble INTEGER CHECK (pebble IS NULL OR pebble BETWEEN 1 AND 5), -- added by migration 0005; the photograph's frame shape, NULL = chosen automatically from the number
   created_at INTEGER NOT NULL,
   updated_at INTEGER NOT NULL
 );
@@ -130,12 +131,14 @@ CREATE TABLE settings (
   limit_global_day INTEGER NOT NULL CHECK (limit_global_day >= 0),
   limit_pending INTEGER NOT NULL CHECK (limit_pending >= 0),
   limit_transformations_month INTEGER NOT NULL CHECK (limit_transformations_month >= 0),
-  storage_cap_bytes INTEGER NOT NULL CHECK (storage_cap_bytes >= 0)
+  storage_cap_bytes INTEGER NOT NULL CHECK (storage_cap_bytes >= 0),
+  -- added by migration 0006: which three runes lead the home page
+  home_order TEXT NOT NULL DEFAULT 'featured' CHECK (home_order IN ('featured', 'newest'))
 );
 
--- as redefined by migration 0003, which keys the views by `stones.number`
+-- as redefined by migration 0003, which keys the views by `stones.number` (0005 adds `pebble`)
 CREATE VIEW public_stones AS
-SELECT number AS id, name, tagline, lore, painted_on, traits, visibility, featured
+SELECT number AS id, name, tagline, lore, painted_on, traits, visibility, featured, pebble
 FROM stones WHERE visibility IN ('published', 'archived');
 
 CREATE VIEW public_events AS

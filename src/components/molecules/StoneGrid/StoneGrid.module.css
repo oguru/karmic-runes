@@ -1,8 +1,49 @@
 .grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
-  gap: var(--size-5);
+  gap: var(--size-7) var(--size-5);
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+.grid[data-staggered] {
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--size-7);
+}
+
+.grid[data-staggered] > :nth-child(even) {
+  width: min(100%, 22rem);
+  margin-inline-start: auto;
+}
+
+@media (min-width: 40rem) {
+  .grid[data-staggered] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--size-7) var(--size-6);
+  }
+
+  .grid[data-staggered] > :nth-child(even) {
+    width: auto;
+    margin-block-start: var(--size-8);
+    margin-inline-start: 0;
+  }
+}
+
+@media (min-width: 64rem) {
+  .grid[data-staggered] {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .grid[data-staggered] > :nth-child(even) {
+    margin-block-start: 0;
+  }
+
+  .grid[data-staggered] > :nth-child(3n + 2) {
+    margin-block-start: var(--size-8);
+  }
+
+  .grid[data-staggered] > :nth-child(3n) {
+    margin-block-start: var(--size-5);
+  }
 }

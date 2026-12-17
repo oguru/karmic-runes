@@ -1,5 +1,7 @@
-import { Link, useLoaderData } from "react-router";
+import { useLoaderData } from "react-router";
 
+import { ButtonLink } from "@/components/atoms/Button/ButtonLink";
+import { Glyph } from "@/components/atoms/Glyph/Glyph";
 import { StonePhoto } from "@/components/atoms/StonePhoto/StonePhoto";
 import { Ledger, LedgerRow } from "@/components/molecules/Ledger/Ledger";
 import { StoneSection } from "@/components/molecules/StoneSection/StoneSection";
@@ -9,6 +11,7 @@ import { StoneJourney } from "@/components/organisms/StoneJourney/StoneJourney";
 import { PROPERTIES_HEADING } from "@/constants/pageHeadings";
 import { CURSE_LABEL, STONE_PORTRAIT_SIZES } from "@/constants/stones";
 import { formatDate } from "@/utils/view/dates";
+import { getRunePersonality } from "@/utils/view/runePersonality";
 import { getStoneTitle } from "@/utils/view/stones";
 
 import { ReportChapter } from "./ReportChapter";
@@ -27,51 +30,70 @@ export const Stone = () => {
         floating
         heading={<h1>{getStoneTitle(stone)}</h1>}
         tagline={stone.tagline}
-        portrait={portrait && <StonePhoto image={portrait} sizes={STONE_PORTRAIT_SIZES} priority />}
+        portrait={
+          portrait && (
+            <StonePhoto
+              image={portrait}
+              sizes={STONE_PORTRAIT_SIZES}
+              pebble={getRunePersonality(stone.id, stone.pebble).pebble}
+              priority
+              morph
+            />
+          )
+        }
       >
         {stone.paintedOn && <p>Painted on {formatDate(new Date(stone.paintedOn))}</p>}
       </StoneHeaderPanel>
-      {stone.visibility === "archived" && (
-        <p className={styles.retired}>
-          This rune has retired. Its story stays here, but it no longer takes new finds.
-        </p>
-      )}
-      <Whereabouts text={stone.whereabouts} />
-      {stone.visibility === "published" && (
-        <p className={styles.foundBar}>
-          <Link className={styles.foundLink} to={`/${stone.id}/found`}>
-            I found this rune
-          </Link>
-        </p>
-      )}
-      {stone.lore && (
-        <StoneSection headingId="story-heading" heading="The story">
-          {stone.lore.split("\n\n").map((paragraph, index) => (
-            <p key={index} className={styles.lore}>
-              {paragraph}
+      <div className={styles.page}>
+        {stone.visibility === "archived" && (
+          <p className={styles.retired}>
+            <Glyph name="moon" />
+            This rune has retired. Its story stays here, but it no longer takes new finds.
+          </p>
+        )}
+        <div className={styles.lead}>
+          <Whereabouts text={stone.whereabouts} />
+          {stone.visibility === "published" && (
+            <p className={styles.foundBar}>
+              <ButtonLink to={`/${stone.id}/found`}>
+                <Glyph name="camera" />I found this rune
+              </ButtonLink>
             </p>
-          ))}
-        </StoneSection>
-      )}
-      {stone.traits.length > 0 && (
-        <StoneSection headingId="properties-heading" heading={PROPERTIES_HEADING}>
-          <Ledger>
-            {stone.traits.map(({ label, value }, index) => (
-              <LedgerRow key={index} label={label} curse={label === CURSE_LABEL}>
-                {value}
-              </LedgerRow>
-            ))}
-          </Ledger>
-        </StoneSection>
-      )}
-      <StoneJourney
-        eventsPath={`/api/stones/${stone.id}/events`}
-        firstPage={events}
-        renderActions={(chapter) =>
-          chapter.images.length > 0 && <ReportChapter chapter={chapter} />
-        }
-      />
-      <ShareRune title={getStoneTitle(stone)} />
+          )}
+        </div>
+        <div className={styles.spread}>
+          {stone.lore && (
+            <StoneSection headingId="story-heading" heading="The story">
+              {stone.lore.split("\n\n").map((paragraph, index) => (
+                <p key={index} className={styles.lore}>
+                  {paragraph}
+                </p>
+              ))}
+            </StoneSection>
+          )}
+          {stone.traits.length > 0 && (
+            <StoneSection headingId="properties-heading" heading={PROPERTIES_HEADING}>
+              <div className={styles.notes}>
+                <Ledger>
+                  {stone.traits.map(({ label, value }, index) => (
+                    <LedgerRow key={index} label={label} curse={label === CURSE_LABEL}>
+                      {value}
+                    </LedgerRow>
+                  ))}
+                </Ledger>
+              </div>
+            </StoneSection>
+          )}
+        </div>
+        <StoneJourney
+          eventsPath={`/api/stones/${stone.id}/events`}
+          firstPage={events}
+          renderActions={(chapter) =>
+            chapter.images.length > 0 && <ReportChapter chapter={chapter} />
+          }
+        />
+        <ShareRune title={getStoneTitle(stone)} />
+      </div>
     </article>
   );
 };

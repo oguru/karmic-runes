@@ -1,20 +1,77 @@
 .button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--size-2);
   min-height: var(--size-7);
   padding: var(--size-2) var(--size-5);
-  border: 2px solid var(--colour-ink-soft);
+  border: 2px solid transparent;
   border-radius: var(--radius-pill);
-  background: transparent;
-  color: var(--colour-ink);
   cursor: pointer;
   font: inherit;
-  font-weight: 600;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+  transition:
+    transform var(--duration-fast) var(--ease-out),
+    background-color var(--duration-fast) var(--ease-out),
+    box-shadow var(--duration-fast) var(--ease-out);
 }
 
-.button:hover:not(:disabled) {
+.quiet {
+  border-color: var(--colour-ink-soft);
+  background: transparent;
+  color: var(--colour-ink);
+}
+
+.quiet:hover:not(:disabled) {
   background: var(--colour-paper-deep);
+}
+
+.primary {
+  background: var(--colour-berry);
+  color: var(--colour-paper);
+  box-shadow:
+    inset 0 0.15rem 0 color-mix(in srgb, var(--colour-paper) 22%, transparent),
+    inset 0 -0.2rem 0.3rem color-mix(in srgb, var(--colour-ink) 30%, transparent),
+    0 0.6rem 0.9rem -0.6rem color-mix(in srgb, var(--colour-berry) 85%, var(--colour-ink));
+}
+
+.glow {
+  background: var(--colour-lantern);
+  color: var(--colour-ink);
+  box-shadow:
+    inset 0 -0.2rem 0.3rem color-mix(in srgb, var(--colour-clay) 45%, transparent),
+    var(--shadow-glow);
+}
+
+.text {
+  min-height: var(--size-tap);
+  padding-inline: var(--size-2);
+  background: transparent;
+  color: var(--colour-ink-soft);
+  font-size: var(--text-sm);
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+.text:hover:not(:disabled) {
+  color: var(--colour-ink);
 }
 
 .button:disabled {
   cursor: not-allowed;
   opacity: 0.6;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .primary:hover:not(:disabled),
+  .glow:hover:not(:disabled) {
+    transform: translateY(-0.125rem) rotate(-1deg);
+  }
+
+  .button:active:not(:disabled) {
+    transform: translateY(0.0625rem) scale(0.98);
+  }
 }

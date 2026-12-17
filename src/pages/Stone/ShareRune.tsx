@@ -1,6 +1,7 @@
 import { useState } from "react";
 
 import { Button } from "@/components/atoms/Button/Button";
+import { Glyph } from "@/components/atoms/Glyph/Glyph";
 import { StoneSection } from "@/components/molecules/StoneSection/StoneSection";
 import layout from "@/styles/layout.module.css";
 
@@ -29,8 +30,16 @@ export const ShareRune = ({ title }: ShareRuneProps) => {
   return (
     <StoneSection headingId="share-heading" heading="Share">
       <p className={layout.actions}>
-        <Button onClick={copyLink}>Copy link</Button>
-        {canShare && <Button onClick={shareLink}>Share</Button>}
+        <Button onClick={copyLink}>
+          <Glyph name="link" />
+          Copy link
+        </Button>
+        {canShare && (
+          <Button onClick={shareLink}>
+            <Glyph name="share" />
+            Share
+          </Button>
+        )}
       </p>
       <p role="status">
         {copyStatus === "copied" && "Link copied."}

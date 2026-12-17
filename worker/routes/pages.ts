@@ -4,8 +4,9 @@ import { SITE_NAME } from "@/constants/site";
 import { parseRuneNumber } from "@/utils/runes/parseRuneNumber";
 
 import { encodeEventCursor } from "../lib/eventCursor";
-import { EVENTS_PAGE_SIZE, STONES_PAGE_SIZE, toApiPage } from "../lib/paging";
-import { getPublicStone, listPublicEvents, listPublishedStones } from "../lib/publicQueries";
+import { getHomeData } from "../lib/homeData";
+import { EVENTS_PAGE_SIZE, toApiPage } from "../lib/paging";
+import { getPublicStone, listPublicEvents } from "../lib/publicQueries";
 import { renderShell } from "../lib/shell";
 
 type PageContext = Context<{ Bindings: Env }>;
@@ -77,20 +78,15 @@ const runePage =
 
 export const pages = new Hono<{ Bindings: Env }>({ strict: false });
 
-pages.get("/", async (context) => {
-  const stones = await listPublishedStones(context.env.DB, {
-    before: null,
-    limit: STONES_PAGE_SIZE
-  });
-
-  return renderShell(context, {
+pages.get("/", async (context) =>
+  renderShell(context, {
     status: 200,
     path: "/",
     title: SITE_NAME,
     description: HOME_DESCRIPTION,
-    data: { type: "home", stones: toApiPage(stones, String) }
-  });
-});
+    data: { type: "home", home: await getHomeData(context.env.DB) }
+  })
+);
 
 pages.get("/about", (context) =>
   renderShell(context, {

@@ -15,6 +15,10 @@ export const CURSE_LABEL = "Curse";
 
 export const STONE_PORTRAIT_SIZES = "(min-width: 48rem) 24rem, 80vw";
 
+export const PORTRAIT_ASPECT = 1;
+
+export const WAY_STONE_COUNT = 3;
+
 export const CHAPTER_LIMITS = { place: 120, body: 1000 };
 export const IMAGE_ALT_LIMIT = 200;
 

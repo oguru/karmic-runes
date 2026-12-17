@@ -18,6 +18,7 @@ export const ReportChapter = ({ chapter }: ReportChapterProps) => {
     <>
       <div>
         <Button
+          tone="text"
           onClick={() => setReporting(true)}
           aria-label={`Report this chapter: ${describeChapterTitle(chapter)}`}
         >

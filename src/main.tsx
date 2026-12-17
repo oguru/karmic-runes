@@ -1,5 +1,6 @@
 import "@fontsource-variable/figtree/wght.css";
-import "@fontsource-variable/fraunces/opsz.css";
+import "@fontsource-variable/fraunces/wght.css";
+import "@fontsource/nothing-you-could-do/latin-400.css";
 import "@/styles/tokens.css";
 import "@/styles/global.css";
 

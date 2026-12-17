@@ -4,6 +4,7 @@ import { type AdminStoneSummary } from "@/models/stones/AdminStoneSummary";
 import { type PublicImage } from "@/models/stones/PublicImage";
 import { type PublicStone } from "@/models/stones/PublicStone";
 import { type StoneVisibility } from "@/models/stones/StoneVisibility";
+import { type PebbleShape } from "@/models/ui/PebbleShape";
 
 import { type Page, toPage } from "./paging";
 import { parseTraits } from "./traits";
@@ -50,6 +51,7 @@ type StoneSummaryRow = {
   name: string | null;
   tagline: string | null;
   featured: 0 | 1;
+  pebble: PebbleShape | null;
   visibility: StoneVisibility;
   whereabouts_type: WhereaboutsChapter["type"] | null;
   whereabouts_place: string | null;
@@ -82,7 +84,7 @@ export type ImageRow = {
 export const NO_CURSOR_ID = Number.MAX_SAFE_INTEGER;
 
 const summaryColumns = ({ number }: RowSource) => `s.id, ${number} AS number, s.name, s.tagline,
-  s.featured, s.visibility,
+  s.featured, s.pebble, s.visibility,
   w.type AS whereabouts_type, w.place AS whereabouts_place`;
 
 /**
@@ -119,6 +121,7 @@ const toStoneSummary = (row: StoneSummaryRow, portraits: PublicImage[]): AdminSt
   name: row.name,
   tagline: row.tagline,
   featured: row.featured === 1,
+  pebble: row.pebble,
   visibility: row.visibility,
   whereabouts: toWhereabouts(row),
   portraits
@@ -158,6 +161,22 @@ export const groupImages = (rows: ImageRow[], keyOf: (row: ImageRow) => number |
   return groups;
 };
 
+const withPortraits = async (
+  db: D1Database,
+  source: RowSource,
+  rows: StoneSummaryRow[]
+): Promise<AdminStoneSummary[]> => {
+  const portraitRows = await listImages(
+    db,
+    source,
+    "portrait",
+    rows.map(({ id }) => id)
+  );
+  const portraits = groupImages(portraitRows, (row) => row.stone_id);
+
+  return rows.map((row) => toStoneSummary(row, portraits.get(row.id) ?? []));
+};
+
 /**
  * Listed runes, newest number first. `limit` stays at or below 99 because D1 allows 100 bound
  * parameters per statement.
@@ -176,18 +195,29 @@ export const listStones = async (
     .bind(before ?? NO_CURSOR_ID, limit + 1)
     .all<StoneSummaryRow>();
   const page = toPage(results, limit, (row) => row.id);
-  const portraitRows = await listImages(
-    db,
-    source,
-    "portrait",
-    page.items.map(({ id }) => id)
-  );
-  const portraits = groupImages(portraitRows, (row) => row.stone_id);
 
-  return {
-    items: page.items.map((row) => toStoneSummary(row, portraits.get(row.id) ?? [])),
-    next: page.next
-  };
+  return { items: await withPortraits(db, source, page.items), next: page.next };
+};
+
+/**
+ * The first few listed runes, from the whole list rather than one page: the newest, or with
+ * `featuredFirst` the featured ones before the newest.
+ */
+export const listLeadingStones = async (
+  db: D1Database,
+  source: RowSource,
+  { featuredFirst, limit }: { featuredFirst: boolean; limit: number }
+): Promise<AdminStoneSummary[]> => {
+  const { results } = await db
+    .prepare(
+      `SELECT ${summaryColumns(source)} ${withWhereabouts(source)}
+       WHERE ${source.listed}
+       ORDER BY ${featuredFirst ? "s.featured DESC, " : ""}s.id DESC LIMIT ?`
+    )
+    .bind(limit)
+    .all<StoneSummaryRow>();
+
+  return withPortraits(db, source, results);
 };
 
 /**

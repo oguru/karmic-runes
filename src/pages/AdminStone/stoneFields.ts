@@ -7,5 +7,6 @@ export const toStoneFields = (stone: AdminStone): AdminStoneFields => ({
   lore: stone.lore,
   paintedOn: stone.paintedOn ?? "",
   traits: stone.traits,
-  featured: stone.featured
+  featured: stone.featured,
+  pebble: stone.pebble
 });

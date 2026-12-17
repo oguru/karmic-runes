@@ -1,0 +1,172 @@
+.scene {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.moonHaloStart {
+  stop-color: var(--colour-lantern-soft);
+  stop-opacity: 0.32;
+}
+
+.cairnGlowStart {
+  stop-color: var(--colour-lantern);
+  stop-opacity: 0.7;
+}
+
+.haloEnd {
+  stop-color: var(--colour-lantern);
+  stop-opacity: 0;
+}
+
+.moonDisc {
+  fill: color-mix(in srgb, var(--colour-paper) 86%, var(--colour-lantern));
+}
+
+.moonCrater {
+  fill: color-mix(in srgb, var(--colour-paper-deep) 70%, var(--colour-clay));
+  opacity: 0.55;
+}
+
+.farRidge {
+  fill: var(--colour-hill-far);
+}
+
+.farTree {
+  fill: color-mix(in srgb, var(--colour-hill-far) 62%, var(--colour-night));
+}
+
+.midHill {
+  fill: var(--colour-hill-mid);
+}
+
+.midTree {
+  fill: color-mix(in srgb, var(--colour-hill-mid) 60%, var(--colour-night));
+}
+
+.nearHill {
+  fill: var(--colour-hill-near);
+}
+
+.mist {
+  fill: color-mix(in srgb, var(--colour-lantern-soft) 14%, transparent);
+}
+
+.trailBody {
+  fill: none;
+  stroke: color-mix(in srgb, var(--colour-lantern-soft) 42%, var(--colour-hill-mid));
+  stroke-linecap: round;
+}
+
+.dotsNear,
+.dotsMid,
+.dotsFar {
+  fill: none;
+  stroke: var(--colour-paper);
+  stroke-linecap: round;
+}
+
+.dotsNear {
+  --march: -442;
+
+  stroke-dasharray: 0.1 22;
+  stroke-width: 7;
+}
+
+.dotsMid {
+  --march: -453;
+
+  stroke-dasharray: 0.1 15;
+  stroke-width: 5;
+}
+
+.dotsFar {
+  --march: -437;
+
+  stroke-dasharray: 0.1 9;
+  stroke-width: 3;
+}
+
+.cairnStone {
+  fill: color-mix(in srgb, var(--colour-paper-deep) 52%, var(--colour-hill-far));
+}
+
+.cairnRune {
+  fill: none;
+  stroke: var(--colour-lantern);
+  stroke-linecap: round;
+  stroke-width: 2.6;
+}
+
+.tuft {
+  fill: none;
+  stroke: color-mix(in srgb, var(--colour-moss-soft) 50%, var(--colour-hill-near));
+  stroke-linecap: round;
+  stroke-width: 3.5;
+}
+
+.flowerLantern {
+  fill: var(--colour-lantern);
+}
+
+.flowerPaper {
+  fill: var(--colour-paper);
+}
+
+.flowerBerry {
+  fill: color-mix(in srgb, var(--colour-berry) 80%, var(--colour-paper));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .trail {
+    animation: grow 2.6s var(--ease-out) 0.3s both;
+  }
+
+  .dotsNear,
+  .dotsMid,
+  .dotsFar {
+    animation: march 40s linear infinite;
+  }
+
+  .cairnGlow {
+    animation: pulse 4.5s ease-in-out infinite;
+  }
+
+  .mist {
+    animation: sway 24s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes grow {
+  from {
+    clip-path: inset(100% 0 0 0);
+  }
+
+  to {
+    clip-path: inset(0);
+  }
+}
+
+@keyframes march {
+  to {
+    stroke-dashoffset: var(--march);
+  }
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes sway {
+  to {
+    translate: 3rem 0;
+  }
+}

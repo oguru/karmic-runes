@@ -1,8 +1,15 @@
-.picker {
+.choices {
   display: grid;
   gap: var(--size-3);
 }
 
 .input {
   display: none;
+}
+
+@media (min-width: 30rem) {
+  .choices {
+    grid-auto-flow: column;
+    grid-auto-columns: max-content;
+  }
 }

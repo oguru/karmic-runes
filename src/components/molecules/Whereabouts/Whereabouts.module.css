@@ -1,17 +1,40 @@
 .whereabouts {
+  display: flex;
+  align-items: center;
+  gap: var(--size-2);
   margin: 0;
   color: var(--colour-ink-soft);
 }
 
+.whereabouts svg {
+  color: var(--colour-berry);
+}
+
 .banner {
-  padding: var(--size-3) var(--size-4);
-  border-radius: var(--radius-1);
-  background: var(--colour-paper-deep);
   color: var(--colour-ink);
-  font-family: var(--font-display);
+  font-family: var(--font-hand);
   font-size: var(--text-lg);
+  line-height: var(--leading-hand);
+}
+
+.banner svg {
+  font-size: 1.5em;
+}
+
+.banner::after {
+  content: "";
+  flex: 1;
+  min-width: var(--size-5);
+  border-block-start: 3px dotted color-mix(in srgb, var(--colour-clay) 60%, transparent);
 }
 
 .compact {
+  align-items: flex-start;
   font-size: var(--text-sm);
+  line-height: 1.35;
+}
+
+.compact svg {
+  margin-block-start: 0.1em;
+  font-size: 1.15em;
 }

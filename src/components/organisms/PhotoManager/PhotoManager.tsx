@@ -9,6 +9,7 @@ import { ADMIN_IMAGES_PATH } from "@/constants/admin";
 import { IMAGE_ALT_LIMIT } from "@/constants/stones";
 import { PHOTO_FIELD, UPLOAD_FILE_NAME } from "@/constants/uploads";
 import { useAdminAction } from "@/hooks/useAdminAction";
+import { type PhotoFrame } from "@/models/photos/PhotoFrame";
 import { type PublicImage } from "@/models/stones/PublicImage";
 import layout from "@/styles/layout.module.css";
 
@@ -18,14 +19,27 @@ type PhotoManagerProps = {
   images: PublicImage[];
   uploadPath: string;
   maxPhotos?: number;
+  single?: boolean;
+  frame?: PhotoFrame;
 };
 
 /**
  * Lists a rune's or chapter's photographs with their descriptions, order, replacement and removal,
- * and adds new ones as soon as they are chosen. Changes are saved as they are made.
+ * and adds new ones once they are framed and confirmed. Changes are saved as they are made. With
+ * `single` the owner has one photograph: there is no ordering and it can always be replaced. A
+ * `frame` is the shape the photographs are shown in: new ones are cropped to it and listed in its
+ * outline.
  */
-export const PhotoManager = ({ images, uploadPath, maxPhotos = Infinity }: PhotoManagerProps) => {
+export const PhotoManager = ({
+  images,
+  uploadPath,
+  maxPhotos = Infinity,
+  single = false,
+  frame
+}: PhotoManagerProps) => {
   const { run, busy, error } = useAdminAction();
+  const canAdd = images.length < (single ? 1 : maxPhotos);
+  const canReplace = single || canAdd;
   const [removing, setRemoving] = useState<PublicImage | null>(null);
   const [replacing, setReplacing] = useState<PublicImage | null>(null);
 
@@ -91,8 +105,13 @@ export const PhotoManager = ({ images, uploadPath, maxPhotos = Infinity }: Photo
         <ul className={styles.list}>
           {images.map((image, index) => (
             <li key={image.id} className={styles.item}>
-              <StonePhoto image={image} sizes="8rem" basePath={ADMIN_IMAGES_PATH} />
-              <div className={styles.details}>
+              <StonePhoto
+                image={image}
+                sizes="8rem"
+                basePath={ADMIN_IMAGES_PATH}
+                pebble={frame?.pebble}
+              />
+              <div className={layout.stack}>
                 <TextField
                   label="Description for people who cannot see it"
                   defaultValue={image.alt ?? ""}
@@ -100,16 +119,20 @@ export const PhotoManager = ({ images, uploadPath, maxPhotos = Infinity }: Photo
                   onBlur={(event) => saveDescription(image, event.target.value)}
                 />
                 <div className={layout.actions}>
-                  <Button onClick={() => move(index, -1)} disabled={busy || index === 0}>
-                    Move earlier
-                  </Button>
-                  <Button
-                    onClick={() => move(index, 1)}
-                    disabled={busy || index === images.length - 1}
-                  >
-                    Move later
-                  </Button>
-                  {images.length < maxPhotos && (
+                  {!single && (
+                    <>
+                      <Button onClick={() => move(index, -1)} disabled={busy || index === 0}>
+                        Move earlier
+                      </Button>
+                      <Button
+                        onClick={() => move(index, 1)}
+                        disabled={busy || index === images.length - 1}
+                      >
+                        Move later
+                      </Button>
+                    </>
+                  )}
+                  {canReplace && (
                     <Button
                       onClick={() => setReplacing(replacing?.id === image.id ? null : image)}
                       disabled={busy}
@@ -122,7 +145,11 @@ export const PhotoManager = ({ images, uploadPath, maxPhotos = Infinity }: Photo
                   </Button>
                 </div>
                 {replacing?.id === image.id && (
-                  <PhotoPicker disabled={busy} onUpload={(photo) => replace(image, photo)} />
+                  <PhotoPicker
+                    disabled={busy}
+                    frame={frame}
+                    onUpload={(photo) => replace(image, photo)}
+                  />
                 )}
               </div>
             </li>
@@ -130,7 +157,7 @@ export const PhotoManager = ({ images, uploadPath, maxPhotos = Infinity }: Photo
         </ul>
       )}
       {error && <p role="alert">{error}</p>}
-      {images.length < maxPhotos && <PhotoPicker disabled={busy} onUpload={add} />}
+      {canAdd && <PhotoPicker disabled={busy} frame={frame} onUpload={add} />}
       {removing && (
         <ConfirmDialog
           title="Remove this photograph?"

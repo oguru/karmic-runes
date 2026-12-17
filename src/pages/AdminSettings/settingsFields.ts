@@ -22,6 +22,7 @@ const isStorageCap = (megabytes: string) =>
 export const toSettingsFields = (settings: AdminSettings): SettingsFields => ({
   submissionsEnabled: settings.submissionsEnabled,
   moderationMode: settings.moderationMode,
+  homeOrder: settings.homeOrder,
   limitIpHour: String(settings.limitIpHour),
   limitIpDay: String(settings.limitIpDay),
   limitStoneDay: String(settings.limitStoneDay),
@@ -45,6 +46,7 @@ export const parseSettingsFields = (fields: SettingsFields): AdminSettings | nul
   return {
     submissionsEnabled: fields.submissionsEnabled,
     moderationMode: fields.moderationMode,
+    homeOrder: fields.homeOrder,
     limitIpHour: Number(fields.limitIpHour),
     limitIpDay: Number(fields.limitIpDay),
     limitStoneDay: Number(fields.limitStoneDay),

@@ -1,9 +1,11 @@
 import { type ComponentPropsWithoutRef } from "react";
 
-import styles from "./Button.module.css";
+import { type ButtonTone } from "@/models/ui/ButtonTone";
 
-type ButtonProps = Omit<ComponentPropsWithoutRef<"button">, "className">;
+import { getButtonClassName } from "./getButtonClassName";
 
-export const Button = ({ type = "button", ...props }: ButtonProps) => (
-  <button className={styles.button} type={type} {...props} />
+type ButtonProps = Omit<ComponentPropsWithoutRef<"button">, "className"> & { tone?: ButtonTone };
+
+export const Button = ({ type = "button", tone = "quiet", ...props }: ButtonProps) => (
+  <button className={getButtonClassName(tone)} type={type} {...props} />
 );

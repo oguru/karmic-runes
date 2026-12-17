@@ -1,9 +1,18 @@
+import { WAY_STONE_COUNT } from "@/constants/stones";
 import { type PublicEvent } from "@/models/events/PublicEvent";
+import { type HomeOrder } from "@/models/settings/HomeOrder";
 import { type PublicStone } from "@/models/stones/PublicStone";
 import { type PublicStoneSummary } from "@/models/stones/PublicStoneSummary";
 
 import { type Page } from "./paging";
-import { type EventCursor, getStone, listEvents, listStones, PUBLIC_SOURCE } from "./stoneReads";
+import {
+  type EventCursor,
+  getStone,
+  listEvents,
+  listLeadingStones,
+  listStones,
+  PUBLIC_SOURCE
+} from "./stoneReads";
 
 /**
  * Published runes, newest number first. Archived runes are unlisted. `limit` stays at or below 99
@@ -13,6 +22,19 @@ export const listPublishedStones = (
   db: D1Database,
   page: { before: number | null; limit: number }
 ): Promise<Page<PublicStoneSummary, number>> => listStones(db, PUBLIC_SOURCE, page);
+
+/**
+ * The published runes that lead the home page, chosen as the admin's `homeOrder` says: the
+ * featured ones first and then the newest, or only the newest.
+ */
+export const listWayStones = (
+  db: D1Database,
+  homeOrder: HomeOrder
+): Promise<PublicStoneSummary[]> =>
+  listLeadingStones(db, PUBLIC_SOURCE, {
+    featuredFirst: homeOrder === "featured",
+    limit: WAY_STONE_COUNT
+  });
 
 /**
  * One published or archived rune, or `null` for a draft or a number never issued.

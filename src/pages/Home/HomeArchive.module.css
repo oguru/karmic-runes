@@ -1,0 +1,23 @@
+.archive {
+  width: min(100% - var(--size-5) * 2, var(--width-content));
+  margin: var(--size-9) auto 0;
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--size-2) var(--size-5);
+  margin-block-end: var(--size-7);
+}
+
+.heading {
+  margin: 0;
+  font-size: var(--text-3xl);
+}
+
+.note {
+  margin: 0;
+  color: var(--colour-clay);
+  rotate: -1.5deg;
+}

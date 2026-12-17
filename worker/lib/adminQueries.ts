@@ -78,7 +78,7 @@ export const updateStone = async (db: D1Database, id: number, fields: StoneUpdat
   await db
     .prepare(
       `UPDATE stones
-       SET name = ?, tagline = ?, lore = ?, painted_on = ?, traits = ?, featured = ?,
+       SET name = ?, tagline = ?, lore = ?, painted_on = ?, traits = ?, featured = ?, pebble = ?,
            updated_at = ?
        WHERE id = ?`
     )
@@ -89,6 +89,7 @@ export const updateStone = async (db: D1Database, id: number, fields: StoneUpdat
       fields.paintedOn,
       JSON.stringify(fields.traits),
       fields.featured ? 1 : 0,
+      fields.pebble,
       nowInSeconds(),
       id
     )

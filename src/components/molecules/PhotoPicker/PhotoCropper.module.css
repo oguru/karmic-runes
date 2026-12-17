@@ -1,28 +1,46 @@
-.cropper {
-  display: grid;
-  gap: var(--size-3);
-}
-
 .hint {
   margin: 0;
   font-size: var(--text-sm);
 }
 
 .frame {
+  position: relative;
+  overflow: hidden;
   width: min(100%, 24rem);
-  height: auto;
   border-radius: var(--radius-1);
   background: var(--colour-paper-deep);
+  box-shadow:
+    0 0 0 var(--size-2) var(--colour-paper),
+    var(--shadow-paper);
+}
+
+.hint + .frame {
+  margin-block: var(--size-2);
+}
+
+.canvas {
+  display: block;
+  width: 100%;
+  height: auto;
   cursor: grab;
   touch-action: none;
 }
 
-.frame:active {
+.canvas:active {
   cursor: grabbing;
+}
+
+.outline {
+  position: absolute;
+  inset: 0;
+  box-shadow:
+    inset 0 0 0 0.125rem var(--colour-paper),
+    0 0 0 100vmax color-mix(in srgb, var(--colour-night) 60%, transparent);
+  pointer-events: none;
 }
 
 .slider {
   width: min(100%, 24rem);
   min-height: var(--size-tap);
-  accent-color: var(--colour-ink);
+  accent-color: var(--colour-berry);
 }

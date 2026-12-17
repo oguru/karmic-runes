@@ -1,0 +1,19 @@
+.pebble {
+  border-radius: var(--shape-pebble-1);
+}
+
+.pebble[data-pebble="2"] {
+  border-radius: var(--shape-pebble-2);
+}
+
+.pebble[data-pebble="3"] {
+  border-radius: var(--shape-pebble-3);
+}
+
+.pebble[data-pebble="4"] {
+  border-radius: var(--shape-pebble-4);
+}
+
+.pebble[data-pebble="5"] {
+  border-radius: var(--shape-pebble-5);
+}

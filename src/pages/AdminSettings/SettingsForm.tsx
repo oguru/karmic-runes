@@ -8,6 +8,7 @@ import { ADMIN_SETTINGS_PATH } from "@/constants/admin";
 import { SETTINGS_HEADING } from "@/constants/pageHeadings";
 import {
   COUNT_LIMIT_FIELDS,
+  HOME_ORDER_OPTIONS,
   MAX_STORAGE_CAP_MEGABYTES,
   MODERATION_MODE_OPTIONS
 } from "@/constants/settings";
@@ -58,6 +59,13 @@ export const SettingsForm = ({ settings }: SettingsFormProps) => {
         options={MODERATION_MODE_OPTIONS}
         value={fields.moderationMode}
         onChange={(moderationMode) => update({ moderationMode })}
+      />
+      <RadioGroup
+        legend="First three runes on the home page"
+        name="home-order"
+        options={HOME_ORDER_OPTIONS}
+        value={fields.homeOrder}
+        onChange={(homeOrder) => update({ homeOrder })}
       />
       {COUNT_LIMIT_FIELDS.map(({ key, label, max }) => (
         <TextField

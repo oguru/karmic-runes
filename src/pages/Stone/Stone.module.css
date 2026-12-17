@@ -1,8 +1,30 @@
+.page {
+  width: min(100% - var(--size-5) * 2, var(--width-content));
+  margin-inline: auto;
+}
+
 .retired {
-  margin-block: var(--size-4);
+  display: flex;
+  align-items: center;
+  gap: var(--size-3);
+  margin-block: var(--size-5);
   padding: var(--size-3) var(--size-4);
-  border: 2px solid var(--colour-ink-soft);
+  border: 2px dashed var(--colour-ink-soft);
   border-radius: var(--radius-1);
+  background: var(--colour-paper-deep);
+}
+
+.retired svg {
+  flex: none;
+  font-size: 1.5rem;
+}
+
+.lead {
+  display: contents;
+}
+
+.lead > :first-child {
+  margin-block: var(--size-5);
 }
 
 .foundBar {
@@ -15,29 +37,97 @@
   pointer-events: none;
 }
 
-@media (min-width: 48rem) {
-  .foundBar {
-    position: static;
-  }
+.foundBar > * {
+  pointer-events: auto;
 }
 
-.foundLink {
-  display: inline-flex;
-  align-items: center;
-  min-height: var(--size-7);
-  padding: var(--size-3) var(--size-5);
-  border-radius: var(--radius-pill);
-  background: var(--colour-berry);
-  color: var(--colour-paper);
-  font-weight: 600;
-  pointer-events: auto;
-  text-decoration: none;
+.spread {
+  display: grid;
+  gap: var(--size-8);
+  margin-block: var(--size-8);
+}
+
+.spread > section {
+  margin: 0;
+}
+
+.lore {
+  max-width: var(--width-prose);
+  margin: 0 0 var(--size-4);
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  font-weight: 420;
+  line-height: 1.7;
 }
 
 .lore:first-of-type::first-letter {
   float: inline-start;
-  margin-inline-end: var(--size-2);
+  margin-inline-end: 0.08em;
+  color: var(--colour-berry);
+  font-size: 3.6em;
+  font-weight: 700;
+  line-height: 0.82;
+}
+
+.notes {
+  position: relative;
+  padding: var(--size-5);
+  border-radius: var(--radius-1);
+  background: var(--colour-paper-deep);
+  box-shadow: var(--shadow-paper);
+  outline: 2px dashed color-mix(in srgb, var(--colour-ink-soft) 40%, transparent);
+  outline-offset: calc(var(--size-2) * -1);
+  rotate: 0.5deg;
+}
+
+.notes::before {
+  content: "";
+  position: absolute;
+  inset: calc(var(--size-3) * -1) auto auto 50%;
+  width: 5rem;
+  height: 1.5rem;
+  background: color-mix(in srgb, var(--colour-lantern-soft) 72%, transparent);
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--colour-ink) 18%, transparent);
+  translate: -50% 0;
+  rotate: -3deg;
+}
+
+.notes dd {
   font-family: var(--font-display);
-  font-size: var(--text-3xl);
-  line-height: 1;
+  font-size: var(--text-lg);
+  font-weight: 500;
+}
+
+@media (min-width: 48rem) {
+  .lead {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--size-4) var(--size-6);
+    margin-block: var(--size-5);
+  }
+
+  .lead > :first-child {
+    flex: 1 1 20rem;
+    margin-block: 0;
+  }
+
+  .foundBar {
+    position: static;
+    margin: 0;
+    pointer-events: auto;
+  }
+}
+
+@media (min-width: 64rem) {
+  .spread {
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    align-items: start;
+    gap: var(--size-9);
+  }
+
+  .spread > :only-child {
+    grid-column: 1 / -1;
+  }
 }

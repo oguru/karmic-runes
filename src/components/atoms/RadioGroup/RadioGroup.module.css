@@ -6,6 +6,12 @@
   border: 0;
 }
 
+.group[data-inline] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--size-1) var(--size-5);
+}
+
 .legend {
   padding: 0;
   font-weight: 600;

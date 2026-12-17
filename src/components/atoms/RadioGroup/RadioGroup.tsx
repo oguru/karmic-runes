@@ -1,17 +1,21 @@
+import { type ReactNode } from "react";
+
 import styles from "./RadioGroup.module.css";
 
 type RadioGroupProps<Value extends string> = {
   legend: string;
   name: string;
-  options: { value: Value; label: string }[];
+  options: { value: Value; label: ReactNode }[];
   value: Value | null;
   onChange: (value: Value) => void;
   required?: boolean;
   disabled?: boolean;
+  inline?: boolean;
 };
 
 /**
- * A set of native radio buttons under one legend. `value` is null until one is chosen.
+ * A set of native radio buttons under one legend, stacked or, with `inline`, side by side as far as
+ * they fit. `value` is null until one is chosen.
  */
 export const RadioGroup = <Value extends string>({
   legend,
@@ -20,9 +24,10 @@ export const RadioGroup = <Value extends string>({
   value,
   onChange,
   required = false,
-  disabled = false
+  disabled = false,
+  inline = false
 }: RadioGroupProps<Value>) => (
-  <fieldset className={styles.group}>
+  <fieldset className={styles.group} data-inline={inline || undefined}>
     <legend className={styles.legend}>{legend}</legend>
     {options.map((option) => (
       <label key={option.value} className={styles.option}>

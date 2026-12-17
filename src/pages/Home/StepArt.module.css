@@ -1,0 +1,133 @@
+.art {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.ground {
+  fill: color-mix(in srgb, var(--colour-moss-soft) 70%, var(--colour-paper-deep));
+}
+
+.tuft,
+.stem,
+.vein {
+  fill: none;
+  stroke: var(--colour-moss);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 3;
+}
+
+.vein {
+  stroke: color-mix(in srgb, var(--colour-paper) 55%, var(--colour-moss));
+  stroke-width: 2;
+}
+
+.leaf {
+  fill: var(--colour-moss);
+}
+
+.leafLight {
+  fill: var(--colour-moss-soft);
+}
+
+.stone {
+  fill: var(--colour-paper);
+  stroke: var(--colour-ink);
+  stroke-linejoin: round;
+  stroke-width: 3;
+}
+
+.rune {
+  fill: none;
+  stroke: var(--colour-berry);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 4.5;
+}
+
+.flowerA {
+  fill: var(--colour-lantern);
+}
+
+.flowerB {
+  fill: color-mix(in srgb, var(--colour-berry) 75%, var(--colour-paper));
+}
+
+.sparkle,
+.dotted,
+.arrowHead,
+.brick {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.sparkle {
+  stroke: var(--colour-lantern);
+  stroke-width: 3;
+}
+
+.dotted {
+  stroke: var(--colour-clay);
+  stroke-dasharray: 0.1 9;
+  stroke-width: 4;
+}
+
+.arrowHead {
+  stroke: var(--colour-clay);
+  stroke-width: 4;
+}
+
+.label {
+  fill: var(--colour-paper-deep);
+  stroke: var(--colour-ink);
+  stroke-width: 2;
+}
+
+.code {
+  fill: var(--colour-ink);
+}
+
+.phone {
+  fill: var(--colour-ink);
+}
+
+.screen {
+  fill: var(--colour-night-glow);
+}
+
+.screenStone {
+  fill: var(--colour-paper);
+}
+
+.screenRune {
+  fill: none;
+  stroke: var(--colour-berry);
+  stroke-linecap: round;
+  stroke-width: 3;
+}
+
+.screenLines {
+  fill: none;
+  stroke: color-mix(in srgb, var(--colour-paper) 45%, transparent);
+  stroke-linecap: round;
+  stroke-width: 4;
+}
+
+.trunk {
+  fill: none;
+  stroke: var(--colour-clay);
+  stroke-linecap: round;
+  stroke-width: 7;
+}
+
+.wall {
+  fill: color-mix(in srgb, var(--colour-clay) 30%, var(--colour-paper-deep));
+}
+
+.brick {
+  stroke: color-mix(in srgb, var(--colour-clay) 55%, var(--colour-ink));
+  stroke-width: 2;
+}

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useLoaderData } from "react-router";
 
+import { RadioGroup } from "@/components/atoms/RadioGroup/RadioGroup";
 import { StonePhoto } from "@/components/atoms/StonePhoto/StonePhoto";
 import { Switch } from "@/components/atoms/Switch/Switch";
 import { TextArea } from "@/components/atoms/TextArea/TextArea";
@@ -11,14 +12,39 @@ import { PhotoManager } from "@/components/organisms/PhotoManager/PhotoManager";
 import { StoneHeaderPanel } from "@/components/organisms/StoneHeaderPanel/StoneHeaderPanel";
 import { ADMIN_IMAGES_PATH, ADMIN_STONES_PATH } from "@/constants/admin";
 import { PROPERTIES_HEADING } from "@/constants/pageHeadings";
-import { STONE_LIMITS, STONE_PORTRAIT_SIZES } from "@/constants/stones";
+import { PEBBLE_SHAPES } from "@/constants/pebbles";
+import { PORTRAIT_ASPECT, STONE_LIMITS, STONE_PORTRAIT_SIZES } from "@/constants/stones";
 import { type AdminStoneFields } from "@/models/stones/AdminStoneFields";
+import layout from "@/styles/layout.module.css";
+import pebbles from "@/styles/pebbles.module.css";
+import { classNames } from "@/utils/view/classNames";
+import { getRunePersonality } from "@/utils/view/runePersonality";
 
 import { AdminJourney } from "./AdminJourney";
+import styles from "./AdminStone.module.css";
 import { type AdminStoneLoaderData } from "./adminStoneLoader";
 import { toStoneFields } from "./stoneFields";
 import { StoneToolbar } from "./StoneToolbar";
 import { TraitsEditor } from "./TraitsEditor";
+
+const AUTOMATIC_SHAPE = "automatic";
+
+const FRAME_SHAPE_OPTIONS = [
+  { value: AUTOMATIC_SHAPE, label: "Automatic" },
+  ...PEBBLE_SHAPES.map((shape) => ({
+    value: `${shape}` as const,
+    label: (
+      <>
+        <span
+          className={classNames(styles.swatch, pebbles.pebble)}
+          data-pebble={shape}
+          aria-hidden="true"
+        />
+        Shape {shape}
+      </>
+    )
+  }))
+];
 
 /**
  * The rune's public page with every field editable in place. Edits are held here until Save;
@@ -38,6 +64,7 @@ export const AdminStone = () => {
   }
 
   const dirty = JSON.stringify([stone.id, fields]) !== loadedKey;
+  const pebble = fields.pebble ?? getRunePersonality(stone.number ?? stone.id).pebble;
 
   const update = (patch: Partial<AdminStoneFields>) =>
     setFields((current) => ({ ...current, ...patch }));
@@ -74,6 +101,7 @@ export const AdminStone = () => {
               image={portrait}
               sizes={STONE_PORTRAIT_SIZES}
               basePath={ADMIN_IMAGES_PATH}
+              pebble={pebble}
             />
           )
         }
@@ -86,11 +114,25 @@ export const AdminStone = () => {
         />
       </StoneHeaderPanel>
       <Whereabouts text={stone.whereabouts} />
-      <StoneSection headingId="portraits-heading" heading="Portraits">
-        <PhotoManager
-          images={stone.portraits}
-          uploadPath={`${ADMIN_STONES_PATH}/${stone.id}/images`}
-        />
+      <StoneSection headingId="portrait-heading" heading="Portrait">
+        <div className={layout.stack}>
+          <RadioGroup
+            inline
+            legend="Frame shape"
+            name="frame-shape"
+            options={FRAME_SHAPE_OPTIONS}
+            value={fields.pebble === null ? AUTOMATIC_SHAPE : `${fields.pebble}`}
+            onChange={(choice) =>
+              update({ pebble: PEBBLE_SHAPES.find((shape) => `${shape}` === choice) ?? null })
+            }
+          />
+          <PhotoManager
+            single
+            images={stone.portraits}
+            uploadPath={`${ADMIN_STONES_PATH}/${stone.id}/images`}
+            frame={{ aspect: PORTRAIT_ASPECT, pebble }}
+          />
+        </div>
       </StoneSection>
       <StoneSection headingId="story-heading" heading="The story">
         <TextArea

@@ -1,9 +1,10 @@
 import { type ChangeEvent, useRef, useState } from "react";
 
 import { Button } from "@/components/atoms/Button/Button";
+import { Glyph } from "@/components/atoms/Glyph/Glyph";
 import layout from "@/styles/layout.module.css";
 import { type DecodedPhoto } from "@/utils/photos/DecodedPhoto";
-import { PhotoProblemError } from "@/utils/photos/PhotoProblemError";
+import { getPhotoProblemMessage } from "@/utils/photos/getPhotoProblemMessage";
 import { readPhoto } from "@/utils/photos/readPhoto";
 
 import styles from "./PhotoPicker.module.css";
@@ -12,8 +13,6 @@ type PhotoChooserProps = {
   disabled?: boolean;
   onChoose: (photo: DecodedPhoto) => void;
 };
-
-const PROCESSING_FAILURE = "That photograph could not be prepared. Try another one.";
 
 /**
  * The buttons to take or choose a photograph. It checks and decodes the one chosen and hands it to
@@ -38,7 +37,7 @@ export const PhotoChooser = ({ disabled = false, onChoose }: PhotoChooserProps) 
     try {
       onChoose(await readPhoto(file));
     } catch (error) {
-      setProblem(error instanceof PhotoProblemError ? error.message : PROCESSING_FAILURE);
+      setProblem(getPhotoProblemMessage(error));
     } finally {
       setPreparing(false);
     }
@@ -47,9 +46,10 @@ export const PhotoChooser = ({ disabled = false, onChoose }: PhotoChooserProps) 
   const isBusy = disabled || preparing;
 
   return (
-    <div className={styles.picker}>
-      <div className={layout.actions}>
-        <Button onClick={() => cameraInput.current?.click()} disabled={isBusy}>
+    <div className={layout.stack}>
+      <div className={styles.choices}>
+        <Button tone="primary" onClick={() => cameraInput.current?.click()} disabled={isBusy}>
+          <Glyph name="camera" />
           Take a photo
         </Button>
         <Button onClick={() => libraryInput.current?.click()} disabled={isBusy}>

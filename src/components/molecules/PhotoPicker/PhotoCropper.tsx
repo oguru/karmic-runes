@@ -1,9 +1,12 @@
-import { type PointerEvent, useEffect, useRef, useState } from "react";
+import { type PointerEvent, type ReactNode, useEffect, useRef, useState } from "react";
 
 import { Button } from "@/components/atoms/Button/Button";
 import { Field } from "@/components/atoms/Field/Field";
 import { CROP_PREVIEW_LONG_EDGE } from "@/constants/uploads";
 import { type PhotoCrop } from "@/models/photos/PhotoCrop";
+import { type PhotoFrame } from "@/models/photos/PhotoFrame";
+import layout from "@/styles/layout.module.css";
+import pebbles from "@/styles/pebbles.module.css";
 import {
   clampCrop,
   getFrameAspect,
@@ -15,14 +18,17 @@ import {
   zoomCrop
 } from "@/utils/photos/cropGeometry";
 import { type DecodedPhoto } from "@/utils/photos/DecodedPhoto";
+import { classNames } from "@/utils/view/classNames";
 
 import styles from "./PhotoCropper.module.css";
 
 type PhotoCropperProps = {
   photo: DecodedPhoto;
   busy: boolean;
+  frame?: PhotoFrame;
   onCropChange?: (crop: PhotoCrop) => void;
   onCancel: () => void;
+  children?: ReactNode;
 };
 
 type Point = { x: number; y: number };
@@ -75,10 +81,19 @@ const measureGesture = (pointers: Map<number, Point>): Gesture | null => {
  * Lets the person choose which part of a photograph is kept: drag to move it, pinch or use the
  * slider to zoom. The sliders do the same without a pointer. Nothing is sent from here. The chosen
  * crop goes to `onCropChange` as it changes, starting with the opening one. Keep `onCropChange`
- * stable.
+ * stable. With a `frame` the crop takes the frame's proportions and its outline is drawn over the
+ * photograph, so what falls outside it is plainly the part that will be cut off. `children` are
+ * extra buttons shown beside "Choose another".
  */
-export const PhotoCropper = ({ photo, busy, onCropChange, onCancel }: PhotoCropperProps) => {
-  const aspect = getFrameAspect(photo);
+export const PhotoCropper = ({
+  photo,
+  busy,
+  frame,
+  onCropChange,
+  onCancel,
+  children
+}: PhotoCropperProps) => {
+  const aspect = frame?.aspect ?? getFrameAspect(photo);
   const [crop, setCrop] = useState(() => getInitialCrop(photo, aspect));
   const canvas = useRef<HTMLCanvasElement>(null);
   const pointers = useRef(new Map<number, Point>());
@@ -164,22 +179,32 @@ export const PhotoCropper = ({ photo, busy, onCropChange, onCancel }: PhotoCropp
   };
 
   return (
-    <div className={styles.cropper}>
+    <div className={layout.stack}>
       <p className={styles.hint}>
         Drag the photograph to move it. Pinch or use the slider to zoom.
+        {frame && " Anything outside the outline is cut off."}
       </p>
-      <canvas
-        ref={canvas}
-        className={styles.frame}
-        width={previewWidth}
-        height={previewHeight}
-        role="img"
-        aria-label="The part of the photograph that will be used"
-        onPointerDown={handlePointerDown}
-        onPointerMove={handlePointerMove}
-        onPointerUp={handlePointerEnd}
-        onPointerCancel={handlePointerEnd}
-      />
+      <div className={styles.frame}>
+        <canvas
+          ref={canvas}
+          className={styles.canvas}
+          width={previewWidth}
+          height={previewHeight}
+          role="img"
+          aria-label="The part of the photograph that will be used"
+          onPointerDown={handlePointerDown}
+          onPointerMove={handlePointerMove}
+          onPointerUp={handlePointerEnd}
+          onPointerCancel={handlePointerEnd}
+        />
+        {frame && (
+          <div
+            className={classNames(styles.outline, pebbles.pebble)}
+            data-pebble={frame.pebble}
+            aria-hidden="true"
+          />
+        )}
+      </div>
       <CropSlider
         label="Zoom"
         value={crop.zoom}
@@ -208,7 +233,8 @@ export const PhotoCropper = ({ photo, busy, onCropChange, onCancel }: PhotoCropp
           onChange={(position) => moveTo("y", position)}
         />
       )}
-      <div>
+      <div className={layout.actions}>
+        {children}
         <Button onClick={onCancel} disabled={busy}>
           Choose another
         </Button>

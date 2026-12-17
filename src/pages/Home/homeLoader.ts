@@ -1,14 +1,13 @@
 import { type LoaderFunctionArgs } from "react-router";
 
-import { type ApiPage } from "@/models/api/ApiPage";
-import { type PublicStoneSummary } from "@/models/stones/PublicStoneSummary";
+import { type HomeData } from "@/models/api/HomeData";
 import { takeBootData } from "@/utils/api/bootData";
 import { fetchJson } from "@/utils/api/fetchJson";
 
 export const homeLoader = ({ request }: LoaderFunctionArgs) => {
   const bootData = takeBootData(new URL(request.url).pathname);
 
-  if (bootData?.type === "home") return bootData.stones;
+  if (bootData?.type === "home") return bootData.home;
 
-  return fetchJson<ApiPage<PublicStoneSummary>>("/api/stones");
+  return fetchJson<HomeData>("/api/home");
 };

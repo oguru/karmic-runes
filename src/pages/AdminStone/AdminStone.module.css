@@ -19,6 +19,14 @@
   flex: 1 1 12rem;
 }
 
+.swatch {
+  flex: none;
+  width: var(--size-6);
+  height: var(--size-6);
+  border: 0.125rem solid var(--colour-ink);
+  background: var(--colour-paper-deep);
+}
+
 .addChapter {
   margin-block-end: var(--size-4);
 }

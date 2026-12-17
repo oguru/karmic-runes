@@ -13,11 +13,6 @@
   align-items: start;
 }
 
-.details {
-  display: grid;
-  gap: var(--size-3);
-}
-
 @media (width < 32rem) {
   .item {
     grid-template-columns: 1fr;

@@ -4,6 +4,7 @@ import { parseRuneNumber } from "@/utils/runes/parseRuneNumber";
 
 import { INVALID_REQUEST, NOT_FOUND } from "../lib/apiErrors";
 import { encodeEventCursor } from "../lib/eventCursor";
+import { getHomeData } from "../lib/homeData";
 import { eventsQuery, stonesQuery } from "../lib/pageQueries";
 import { toApiPage } from "../lib/paging";
 import {
@@ -24,6 +25,8 @@ publicApi.use("*", async (context, next) => {
 
 publicApi.route("/", finds);
 publicApi.route("/", reports);
+
+publicApi.get("/home", async (context) => context.json(await getHomeData(context.env.DB)));
 
 publicApi.get("/stones", async (context) => {
   const query = stonesQuery.safeParse(context.req.query());

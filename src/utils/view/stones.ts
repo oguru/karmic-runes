@@ -1,7 +1,9 @@
 import { type AdminStoneSummary } from "@/models/stones/AdminStoneSummary";
 import { type PublicStoneSummary } from "@/models/stones/PublicStoneSummary";
 
-export const describeRuneNumber = (runeNumber: number) => `Rune No. ${runeNumber}`;
+export const formatRuneNumber = (runeNumber: number) => `No. ${runeNumber}`;
+
+export const describeRuneNumber = (runeNumber: number) => `Rune ${formatRuneNumber(runeNumber)}`;
 
 export const getStoneTitle = ({ id, name }: Pick<PublicStoneSummary, "id" | "name">) =>
   name ?? describeRuneNumber(id);

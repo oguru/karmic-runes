@@ -1,0 +1,38 @@
+.footer {
+  --horizon-back: var(--colour-hill-mid);
+  --horizon-front: var(--colour-night);
+  --colour-focus: var(--colour-lantern-soft);
+
+  margin-block-start: var(--size-8);
+  color: var(--colour-paper);
+}
+
+.ground {
+  position: relative;
+  margin-block-start: -1px;
+  background: var(--colour-night);
+}
+
+.body {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  justify-items: center;
+  gap: var(--size-3);
+  width: min(100% - var(--size-5) * 2, var(--width-content));
+  margin-inline: auto;
+  padding-block: var(--size-5) var(--size-8);
+  text-align: center;
+}
+
+.body > * {
+  margin: 0;
+}
+
+.tagline {
+  color: var(--colour-paper);
+}
+
+.links a {
+  color: var(--colour-lantern-soft);
+}

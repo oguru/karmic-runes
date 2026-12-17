@@ -1,3 +1,19 @@
 .section {
-  margin-block: var(--size-7);
+  margin-block: var(--size-8);
+}
+
+.section > h2 {
+  display: inline-block;
+  margin: 0 0 var(--size-4);
+  font-size: var(--text-2xl);
+  line-height: var(--leading-tight);
+}
+
+.section > h2::after {
+  content: "";
+  display: block;
+  height: calc(var(--scribble-height) * 1.125);
+  margin-block-start: 0.1em;
+  background: var(--colour-clay);
+  mask: var(--mask-scribble) left / 100% 100% no-repeat;
 }

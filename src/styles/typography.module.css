@@ -1,0 +1,14 @@
+.hand {
+  font-family: var(--font-hand);
+  font-size: var(--text-lg);
+  font-weight: 400;
+  line-height: var(--leading-hand);
+}
+
+.eyebrow {
+  margin: 0;
+  font-size: var(--text-sm);
+  font-weight: 700;
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}

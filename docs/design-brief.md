@@ -39,9 +39,9 @@ Tuned by eye and contrast-checked in Slice 1.1 (values unchanged); they are toke
 ### Shape, space and atmosphere
 
 - Spacing from the `--size-*` scale in `tokens.css`; generous corner radii (12 to 20 px). Rows of buttons and stacked forms use `src/styles/layout.module.css` (`actions`, `stack`), which zero their children's margins so the gap is the only spacing.
-- Portraits sit in a plain **near-square frame**; the number sits in a **wax-seal style badge** ("No. 8").
+- Portraits are cropped square and cut to one of five **pebble outlines** (`--shape-pebble-N`), worked out from the rune's number unless the admin chooses one in the editor; the number sits in a **wax-seal style badge** ("No. 8").
 - Paper background with a very subtle grain (one tiling file under 10 KB); no full-bleed photography.
-- **Night panels** for the home hero and the stone header: indigo gradient, sparse star speckle drawn in CSS, a soft glow behind the photograph.
+- **Night panels** for the home hero and the stone header: indigo gradient, a soft glow behind the photograph, and stars. The hero's stars are a seeded random scatter (`Starfield`, SVG) of varied size and warmth, about half of them twinkling out of step; the stone header keeps a sparse speckle drawn in CSS.
 - A small set of hand-drawn SVG glyphs (runes, stars, footprints, compass), each about 1 KB, used for dividers, markers and the timeline path.
 - Motion is progressive enhancement and switched off by `prefers-reduced-motion`: a slow float on the hero photograph, fade-up reveals using CSS scroll-driven animation where supported, a hover lift on cards, the timeline path drawing in. No animation libraries.
 
@@ -51,7 +51,7 @@ Tuned by eye and contrast-checked in Slice 1.1 (values unchanged); they are toke
 
 1. Night hero with the premise in one sentence, "Meet the runes" and "How it works".
 2. How it works in three steps: find a rune, scan and share its story, leave it for the next person.
-3. Featured runes (admin-flagged), a horizontal strip on mobile.
+3. The first three published runes are set along the hero's trail. An admin setting picks them: featured runes first and then the newest (the default), or only the newest. Featured runes carry no badge on the public site.
 4. Recently found: latest approved finds with thumbnail, rune, place and relative date.
 5. All runes: a grid of cards, twelve at a time with "Show more".
 6. Footer: About, privacy, terms and how to report.
@@ -89,9 +89,9 @@ What this is; how to take part and etiquette (place stones where it is safe and 
 
 ### Admin `/admin`
 
-Utilitarian, same tokens and none of the flourish, in its own layout (no public header or footer). Sections: Queue (pending finds and open reports), Stones (list, edit, chapters, portraits), Settings and usage. Moderation must be comfortable on a phone.
+Utilitarian, same tokens and none of the flourish, in its own layout (no public header or footer). Sections: Queue (pending finds and open reports), Stones (list, edit, chapters, portrait), Settings and usage. Moderation must be comfortable on a phone.
 
-The stone list is the public grid of cards (portrait, name, tagline) with the state and a link to the public page. The editor is the public rune page with each field editable in place, plus a toolbar (Save, publish, unpublish, archive, reinstate, delete a draft). Deleting a rune, chapter or photograph asks first; archiving and unpublishing do not.
+The stone list is the public grid of cards (portrait, name, tagline) with the state and a link to the public page. The editor is the public rune page with each field editable in place, plus a toolbar (Save, publish, unpublish, archive, reinstate, delete a draft). Deleting a rune, chapter or photograph asks first; archiving and unpublishing do not. A rune has a single portrait, and a chapter up to six photographs. Every photograph is framed before it is uploaded: choose or take it, then drag, pinch or use the sliders to zoom and move it, then **Use this photo**. A portrait is changed with **Replace**, which goes through the same steps. The portrait's crop is square, with its frame shape drawn over the photograph (the part outside it is dimmed and will be cut off); the shape is chosen under **Frame shape** (Automatic or one of five) and saved with the rune.
 
 ### Not found and error states
 
@@ -103,17 +103,18 @@ Each exists because it has at least two real uses; everything else is page-priva
 
 | Component | Used by |
 |----|----|
-| `StoneCard` and `StoneGrid` | Home featured strip, home grid, admin stone list |
+| `StoneCard` and `StoneGrid` | Home grid, admin stone list |
 | `StoneHeaderPanel`, `StoneSection`, `Ledger`, `StoneJourney` | Stone page, admin editor |
 | `StonePhoto` | Stone hero, journey chapters, cards, admin previews, lightbox |
 | `TraitBadge` | Card, stone header |
 | `Whereabouts` | Stone banner, card (compact) |
 | `JourneyTimeline` and `JourneyChapter` | Stone page, admin moderation preview |
-| `PhotoPicker` | Find form, admin portrait upload, admin chapter photographs |
+| `PhotoPicker` | Admin portrait upload, admin chapter photographs |
+| `PhotoChooser` and `PhotoCropper` | `PhotoPicker`, find form |
 | `TurnstileWidget` | Find form, report dialog |
 | `Dialog` | Lightbox, report dialog |
 | `ConfirmDialog` | Admin confirmations: delete a rune, chapter or photograph |
-| `PhotoManager` | Admin portraits and chapter photographs |
+| `PhotoManager` | Admin portrait and chapter photographs |
 | `Button`, `TextField`, `TextArea`, `Select`, `RadioGroup`, `Switch`, `Field` | Every form |
 | `Layout` (header, footer, backdrop) | Every page |
 

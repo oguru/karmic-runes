@@ -6,12 +6,14 @@
 
 html {
   -webkit-text-size-adjust: 100%;
+  scroll-padding-top: var(--size-8);
 }
 
 body {
   margin: 0;
   min-height: 100dvh;
-  background: var(--colour-paper) url("/static/grain.svg");
+  overflow-x: clip;
+  background: var(--colour-paper) var(--texture-grain);
   color: var(--colour-ink);
   font-family: var(--font-ui);
   font-size: var(--text-base);
@@ -23,7 +25,7 @@ h2,
 h3 {
   margin: 0 0 var(--size-3);
   font-family: var(--font-display);
-  font-optical-sizing: auto;
+  font-weight: 650;
   line-height: var(--leading-tight);
   text-wrap: balance;
 }
@@ -42,10 +44,22 @@ h3 {
 
 p {
   margin: 0 0 var(--size-4);
+  text-wrap: pretty;
 }
 
 a {
   color: var(--colour-moss);
+  text-decoration-thickness: 0.08em;
+  text-underline-offset: 0.22em;
+}
+
+a:hover {
+  text-decoration-thickness: 0.16em;
+}
+
+::selection {
+  background: var(--colour-lantern-soft);
+  color: var(--colour-ink);
 }
 
 p[role="alert"] {
@@ -64,10 +78,20 @@ img {
   outline-offset: var(--focus-offset);
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-group(rune-portrait) {
+    animation-duration: var(--duration-slow);
+    animation-timing-function: var(--ease-out);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
-  *::after {
+  *::after,
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     scroll-behavior: auto !important;

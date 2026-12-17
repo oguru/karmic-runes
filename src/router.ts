@@ -2,6 +2,7 @@ import { createBrowserRouter } from "react-router";
 
 import { Layout } from "@/components/layout/Layout/Layout";
 import { ADMIN_PAGE_PATH, ADMIN_ROUTE_ID } from "@/constants/admin";
+import { type RouteHandle } from "@/models/routes/RouteHandle";
 import { About } from "@/pages/About/About";
 import { Home } from "@/pages/Home/Home";
 import { homeLoader } from "@/pages/Home/homeLoader";
@@ -76,9 +77,19 @@ export const router = createBrowserRouter([
       {
         ErrorBoundary: RouteError,
         children: [
-          { index: true, Component: Home, loader: homeLoader },
+          {
+            index: true,
+            Component: Home,
+            loader: homeLoader,
+            handle: { headerTone: "night" } satisfies RouteHandle
+          },
           { path: "about", Component: About },
-          { path: ":id", Component: Stone, loader: stoneLoader },
+          {
+            path: ":id",
+            Component: Stone,
+            loader: stoneLoader,
+            handle: { headerTone: "night" } satisfies RouteHandle
+          },
           {
             path: ":id/found",
             lazy: async () => {

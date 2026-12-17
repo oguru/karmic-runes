@@ -1,0 +1,148 @@
+.wayStones {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wayStone {
+  --tilt: 0deg;
+
+  position: absolute;
+  width: var(--way-size);
+  translate: -50% -50%;
+}
+
+.wayStone[data-tilt="-2"] {
+  --tilt: -4deg;
+}
+
+.wayStone[data-tilt="-1"] {
+  --tilt: -2deg;
+}
+
+.wayStone[data-tilt="1"] {
+  --tilt: 2deg;
+}
+
+.wayStone[data-tilt="2"] {
+  --tilt: 4deg;
+}
+
+.wayStone:nth-child(1) {
+  --way-size: clamp(6.5rem, 15cqi, 13rem);
+
+  inset: 76% auto auto 60.5%;
+}
+
+.wayStone:nth-child(2) {
+  --way-size: clamp(5.5rem, 12cqi, 10.5rem);
+
+  inset: 70% auto auto 40.5%;
+}
+
+.wayStone:nth-child(3) {
+  --way-size: clamp(4.5rem, 9cqi, 8rem);
+
+  inset: 60% auto auto 60%;
+}
+
+@media (min-width: 48rem) {
+  .wayStone:nth-child(1) {
+    inset: 80% auto auto 67%;
+  }
+
+  .wayStone:nth-child(2) {
+    inset: 72% auto auto 41%;
+  }
+
+  .wayStone:nth-child(3) {
+    inset: 59.5% auto auto 62%;
+  }
+}
+
+.link {
+  position: relative;
+  display: block;
+  color: var(--colour-paper);
+  pointer-events: auto;
+  rotate: var(--tilt);
+  text-decoration: none;
+}
+
+.bareStone {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  border-radius: var(--shape-pebble-1);
+  background: var(--colour-paper-deep);
+  color: var(--colour-ink-soft);
+  font-size: 2rem;
+}
+
+.label {
+  position: absolute;
+  inset: 100% auto auto 50%;
+  display: grid;
+  justify-items: center;
+  width: max-content;
+  max-width: 14rem;
+  margin-block-start: var(--size-3);
+  padding: var(--size-1) var(--size-3);
+  border-radius: var(--radius-1);
+  background: var(--colour-paper);
+  box-shadow: var(--shadow-paper);
+  color: var(--colour-ink);
+  line-height: 1.15;
+  text-align: center;
+  translate: -50% 0;
+  white-space: nowrap;
+}
+
+.number {
+  color: var(--colour-berry);
+  font-size: var(--text-sm);
+}
+
+.name {
+  overflow: hidden;
+  max-width: 100%;
+  font-family: var(--font-display);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  text-overflow: ellipsis;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .wayStone {
+    animation: land var(--duration-slow) var(--ease-spring) both;
+    animation-delay: calc(1.2s + var(--order, 0) * 0.35s);
+  }
+
+  .wayStone:nth-child(2) {
+    --order: 1;
+  }
+
+  .wayStone:nth-child(3) {
+    --order: 2;
+  }
+
+  .link {
+    transition:
+      rotate var(--duration-base) var(--ease-spring),
+      scale var(--duration-base) var(--ease-spring);
+  }
+
+  .link:hover {
+    rotate: calc(var(--tilt) * -1);
+    scale: 1.07;
+  }
+}
+
+@keyframes land {
+  from {
+    opacity: 0;
+    translate: -50% calc(-50% - 2rem);
+  }
+}
