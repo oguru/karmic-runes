@@ -1,5 +1,8 @@
 import { type ReactNode, useEffect, useId, useRef } from "react";
 
+import layout from "@/styles/layout.module.css";
+import { classNames } from "@/utils/view/classNames";
+
 import styles from "./Dialog.module.css";
 
 type DialogProps = {
@@ -39,7 +42,7 @@ export const Dialog = ({ title, actions, onCancel, children }: DialogProps) => {
         {title}
       </h2>
       {children}
-      <div className={styles.actions}>{actions}</div>
+      <div className={classNames(layout.actions, styles.actions)}>{actions}</div>
     </dialog>
   );
 };

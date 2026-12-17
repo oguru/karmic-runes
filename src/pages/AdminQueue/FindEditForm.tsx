@@ -7,8 +7,7 @@ import { ADMIN_EVENTS_PATH } from "@/constants/admin";
 import { FIND_LIMITS, MODERATION_NOTE_LIMIT } from "@/constants/finds";
 import { useAdminAction } from "@/hooks/useAdminAction";
 import { type QueuedFind } from "@/models/events/QueuedFind";
-
-import styles from "./AdminQueue.module.css";
+import layout from "@/styles/layout.module.css";
 
 type FindEditFormProps = { find: QueuedFind; onDone: () => void };
 
@@ -34,7 +33,7 @@ export const FindEditForm = ({ find, onDone }: FindEditFormProps) => {
   };
 
   return (
-    <form className={styles.form} onSubmit={save}>
+    <form className={layout.stack} onSubmit={save}>
       <TextField
         label="Place"
         maxLength={FIND_LIMITS.place}
@@ -55,7 +54,7 @@ export const FindEditForm = ({ find, onDone }: FindEditFormProps) => {
         onChange={(event) => setNote(event.target.value)}
       />
       {error && <p role="alert">{error}</p>}
-      <div className={styles.actions}>
+      <div className={layout.actions}>
         <Button type="submit" disabled={busy}>
           Save changes
         </Button>

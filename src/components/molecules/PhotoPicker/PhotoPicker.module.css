@@ -3,12 +3,6 @@
   gap: var(--size-3);
 }
 
-.choices {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--size-3);
-}
-
 .input {
   display: none;
 }

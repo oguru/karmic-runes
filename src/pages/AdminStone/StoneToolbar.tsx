@@ -13,6 +13,7 @@ import { useAdminAction } from "@/hooks/useAdminAction";
 import { type AdminStone } from "@/models/stones/AdminStone";
 import { type AdminStoneFields } from "@/models/stones/AdminStoneFields";
 import { type StoneVisibility } from "@/models/stones/StoneVisibility";
+import layout from "@/styles/layout.module.css";
 import targets from "@/styles/targets.module.css";
 import { getAdminStoneTitle } from "@/utils/view/stones";
 
@@ -48,7 +49,7 @@ export const StoneToolbar = ({ stone, fields, dirty }: StoneToolbarProps) => {
         {VISIBILITY_LABELS[stone.visibility]}
         {dirty && " · Unsaved changes"}
       </p>
-      <div className={styles.actions}>
+      <div className={layout.actions}>
         <Button
           onClick={() => run(stonePath, { method: "PUT", body: fields })}
           disabled={busy || !dirty}

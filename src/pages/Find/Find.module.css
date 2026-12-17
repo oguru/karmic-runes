@@ -6,6 +6,11 @@
   padding-block: var(--size-5);
 }
 
+.page > *,
+.photo > * {
+  margin: 0;
+}
+
 .form {
   composes: page;
   gap: var(--size-5);
@@ -17,7 +22,6 @@
 }
 
 .summary {
-  margin: 0;
   padding: var(--size-3) var(--size-4);
   border: 2px solid var(--colour-berry);
   border-radius: var(--radius-1);

@@ -1,6 +1,6 @@
 .button {
   min-height: var(--size-7);
-  padding: var(--size-3) var(--size-5);
+  padding: var(--size-2) var(--size-5);
   border: 2px solid var(--colour-ink-soft);
   border-radius: var(--radius-pill);
   background: transparent;
@@ -10,7 +10,11 @@
   font-weight: 600;
 }
 
+.button:hover:not(:disabled) {
+  background: var(--colour-paper-deep);
+}
+
 .button:disabled {
-  cursor: progress;
+  cursor: not-allowed;
   opacity: 0.6;
 }

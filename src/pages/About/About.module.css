@@ -1,4 +1,9 @@
 .about {
   max-width: 40rem;
+  margin-inline: auto;
   padding-block: var(--size-6);
+}
+
+.about section {
+  margin-block-start: var(--size-6);
 }

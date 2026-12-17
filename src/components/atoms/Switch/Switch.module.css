@@ -7,7 +7,9 @@
 }
 
 .input {
+  flex: none;
   width: var(--size-5);
+  margin: 0;
   height: var(--size-5);
   accent-color: var(--colour-moss);
 }

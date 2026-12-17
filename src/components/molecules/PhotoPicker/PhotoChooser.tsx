@@ -1,6 +1,7 @@
 import { type ChangeEvent, useRef, useState } from "react";
 
 import { Button } from "@/components/atoms/Button/Button";
+import layout from "@/styles/layout.module.css";
 import { type DecodedPhoto } from "@/utils/photos/DecodedPhoto";
 import { PhotoProblemError } from "@/utils/photos/PhotoProblemError";
 import { readPhoto } from "@/utils/photos/readPhoto";
@@ -47,7 +48,7 @@ export const PhotoChooser = ({ disabled = false, onChoose }: PhotoChooserProps) 
 
   return (
     <div className={styles.picker}>
-      <div className={styles.choices}>
+      <div className={layout.actions}>
         <Button onClick={() => cameraInput.current?.click()} disabled={isBusy}>
           Take a photo
         </Button>

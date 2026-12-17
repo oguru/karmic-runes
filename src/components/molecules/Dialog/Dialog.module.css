@@ -13,11 +13,10 @@
 }
 
 .title {
+  margin-block-start: 0;
   font-size: var(--text-lg);
 }
 
 .actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--size-3);
+  margin-block-start: var(--size-5);
 }

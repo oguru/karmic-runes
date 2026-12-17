@@ -4,24 +4,23 @@
   margin-block-end: var(--size-4);
 }
 
-.actions {
+.toolbar > * {
+  margin: 0;
+}
+
+.traitValue {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--size-3);
 }
 
-.traitValue {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: end;
-  gap: var(--size-3);
+.traitValue > :first-child {
+  flex: 1 1 12rem;
 }
 
-.chapterForm,
-.form {
-  display: grid;
-  gap: var(--size-4);
+.addChapter {
+  margin-block-end: var(--size-4);
 }
 
 .chapterForm {

@@ -3,15 +3,6 @@
   gap: var(--size-5);
 }
 
-.item,
-.form {
-  display: grid;
-  gap: var(--size-3);
-}
-
-.actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--size-3);
+.queue:empty {
+  display: none;
 }

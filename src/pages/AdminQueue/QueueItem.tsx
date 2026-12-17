@@ -12,8 +12,8 @@ import {
 } from "@/constants/admin";
 import { useAdminAction } from "@/hooks/useAdminAction";
 import { type QueuedFind } from "@/models/events/QueuedFind";
+import layout from "@/styles/layout.module.css";
 
-import styles from "./AdminQueue.module.css";
 import { AdminRuneLink } from "./AdminRuneLink";
 import { FindEditForm } from "./FindEditForm";
 
@@ -34,7 +34,7 @@ export const QueueItem = ({ find }: QueueItemProps) => {
     run(`${ADMIN_IMAGES_PATH}/${imageId}/reject`, { method: "POST" });
 
   return (
-    <article className={styles.item} aria-labelledby={headingId}>
+    <article className={layout.stack} aria-labelledby={headingId}>
       <h2 id={headingId}>
         <AdminRuneLink
           stoneId={find.stoneId}
@@ -50,7 +50,7 @@ export const QueueItem = ({ find }: QueueItemProps) => {
           editing ? (
             <FindEditForm find={find} onDone={() => setEditing(false)} />
           ) : (
-            <div className={styles.actions}>
+            <div className={layout.actions}>
               <Button onClick={() => decide("approve")} disabled={busy}>
                 {APPROVE_FIND_LABEL}
               </Button>

@@ -208,7 +208,7 @@ export const PhotoCropper = ({ photo, busy, onCropChange, onCancel }: PhotoCropp
           onChange={(position) => moveTo("y", position)}
         />
       )}
-      <div className={styles.actions}>
+      <div>
         <Button onClick={onCancel} disabled={busy}>
           Choose another
         </Button>

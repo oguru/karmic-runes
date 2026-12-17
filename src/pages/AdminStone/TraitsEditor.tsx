@@ -3,6 +3,7 @@ import { TextField } from "@/components/atoms/TextField/TextField";
 import { Ledger, LedgerRow } from "@/components/molecules/Ledger/Ledger";
 import { CURSE_LABEL, STONE_LIMITS } from "@/constants/stones";
 import { type Trait } from "@/models/stones/Trait";
+import layout from "@/styles/layout.module.css";
 
 import styles from "./AdminStone.module.css";
 
@@ -13,7 +14,7 @@ export const TraitsEditor = ({ traits, onChange }: TraitsEditorProps) => {
     onChange(traits.map((trait, i) => (i === index ? { ...trait, ...patch } : trait)));
 
   return (
-    <>
+    <div className={layout.stack}>
       {traits.length > 0 && (
         <Ledger>
           {traits.map((trait, index) => (
@@ -46,12 +47,14 @@ export const TraitsEditor = ({ traits, onChange }: TraitsEditorProps) => {
           ))}
         </Ledger>
       )}
-      <Button
-        onClick={() => onChange([...traits, { label: "", value: "" }])}
-        disabled={traits.length >= STONE_LIMITS.traits}
-      >
-        Add a property
-      </Button>
-    </>
+      <div>
+        <Button
+          onClick={() => onChange([...traits, { label: "", value: "" }])}
+          disabled={traits.length >= STONE_LIMITS.traits}
+        >
+          Add a property
+        </Button>
+      </div>
+    </div>
   );
 };

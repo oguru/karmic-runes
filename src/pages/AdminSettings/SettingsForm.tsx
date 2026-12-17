@@ -14,8 +14,8 @@ import {
 import { useAdminAction } from "@/hooks/useAdminAction";
 import { type AdminSettings } from "@/models/settings/AdminSettings";
 import { type SettingsFields } from "@/models/settings/SettingsFields";
+import layout from "@/styles/layout.module.css";
 
-import styles from "./AdminSettings.module.css";
 import { parseSettingsFields, toSettingsFields } from "./settingsFields";
 
 type SettingsFormProps = { settings: AdminSettings };
@@ -45,7 +45,7 @@ export const SettingsForm = ({ settings }: SettingsFormProps) => {
   };
 
   return (
-    <section className={styles.form} aria-labelledby="settings-heading">
+    <section className={layout.stack} aria-labelledby="settings-heading">
       <h2 id="settings-heading">{SETTINGS_HEADING}</h2>
       <Switch
         label="Accept finds"
@@ -83,7 +83,7 @@ export const SettingsForm = ({ settings }: SettingsFormProps) => {
         value={fields.storageCapMegabytes}
         onChange={(event) => update({ storageCapMegabytes: event.target.value })}
       />
-      <div className={styles.actions}>
+      <div className={layout.actions}>
         <Button onClick={save} disabled={busy || !dirty || !settingsToSave}>
           Save settings
         </Button>

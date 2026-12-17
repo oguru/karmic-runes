@@ -2,8 +2,7 @@ import { useState } from "react";
 
 import { Button } from "@/components/atoms/Button/Button";
 import { StoneSection } from "@/components/molecules/StoneSection/StoneSection";
-
-import styles from "./Stone.module.css";
+import layout from "@/styles/layout.module.css";
 
 type ShareRuneProps = {
   title: string;
@@ -29,7 +28,7 @@ export const ShareRune = ({ title }: ShareRuneProps) => {
 
   return (
     <StoneSection headingId="share-heading" heading="Share">
-      <p className={styles.actions}>
+      <p className={layout.actions}>
         <Button onClick={copyLink}>Copy link</Button>
         {canShare && <Button onClick={shareLink}>Share</Button>}
       </p>

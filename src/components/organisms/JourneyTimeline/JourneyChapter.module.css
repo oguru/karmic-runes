@@ -1,14 +1,20 @@
 .chapter {
   position: relative;
+  display: grid;
+  gap: var(--size-3);
   padding: 0 0 var(--size-6) var(--size-5);
   border-inline-start: 2px solid var(--colour-line);
+}
+
+.chapter > * {
+  margin: 0;
 }
 
 .chapter::before {
   content: "";
   position: absolute;
   inset-block-start: var(--size-2);
-  inset-inline-start: calc(var(--size-2) * -1 - 1px);
+  inset-inline-start: calc(var(--size-3) / -2 - 1px);
   width: var(--size-3);
   height: var(--size-3);
   border-radius: var(--radius-pill);
@@ -16,18 +22,16 @@
 }
 
 .title {
-  margin: 0;
   font-size: var(--text-lg);
 }
 
 .meta {
-  margin: 0 0 var(--size-3);
+  margin-block-start: calc(var(--size-2) * -1);
   color: var(--colour-ink-soft);
   font-size: var(--text-sm);
 }
 
 .comment {
-  margin: 0 0 var(--size-3);
   padding-inline-start: var(--size-4);
   border-inline-start: 3px solid var(--colour-lantern);
   font-style: italic;

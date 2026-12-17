@@ -38,7 +38,7 @@ Tuned by eye and contrast-checked in Slice 1.1 (values unchanged); they are toke
 
 ### Shape, space and atmosphere
 
-- Spacing from the `--size-*` scale in `tokens.css`; generous corner radii (12 to 20 px).
+- Spacing from the `--size-*` scale in `tokens.css`; generous corner radii (12 to 20 px). Rows of buttons and stacked forms use `src/styles/layout.module.css` (`actions`, `stack`), which zero their children's margins so the gap is the only spacing.
 - Portraits sit in a plain **near-square frame**; the number sits in a **wax-seal style badge** ("No. 8").
 - Paper background with a very subtle grain (one tiling file under 10 KB); no full-bleed photography.
 - **Night panels** for the home hero and the stone header: indigo gradient, sparse star speckle drawn in CSS, a soft glow behind the photograph.

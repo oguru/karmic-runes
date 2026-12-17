@@ -9,9 +9,9 @@ import {
 import { REPORT_REASON_LABELS } from "@/constants/reports";
 import { useAdminAction } from "@/hooks/useAdminAction";
 import { type AdminReport } from "@/models/reports/AdminReport";
+import layout from "@/styles/layout.module.css";
 import { dateFromSeconds, formatDate } from "@/utils/view/dates";
 
-import styles from "./AdminQueue.module.css";
 import { AdminRuneLink } from "./AdminRuneLink";
 
 type ReportItemProps = { report: AdminReport };
@@ -29,7 +29,7 @@ export const ReportItem = ({ report }: ReportItemProps) => {
     run(`${ADMIN_REPORTS_PATH}/${report.id}/${action}`, { method: "POST" });
 
   return (
-    <article className={styles.item} aria-labelledby={headingId}>
+    <article className={layout.stack} aria-labelledby={headingId}>
       <h3 id={headingId}>
         <AdminRuneLink
           stoneId={report.stoneId}
@@ -47,7 +47,7 @@ export const ReportItem = ({ report }: ReportItemProps) => {
         labelledBy={headingId}
         imageBasePath={ADMIN_IMAGES_PATH}
         renderActions={() => (
-          <div className={styles.actions}>
+          <div className={layout.actions}>
             <Button onClick={() => resolve("hide")} disabled={busy}>
               {HIDE_REPORTED_CHAPTER_LABEL}
             </Button>

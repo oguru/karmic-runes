@@ -33,3 +33,7 @@
   gap: var(--size-5);
   padding-block: var(--size-6);
 }
+
+.main > * {
+  margin-block: 0;
+}

@@ -10,6 +10,7 @@ import { IMAGE_ALT_LIMIT } from "@/constants/stones";
 import { PHOTO_FIELD, UPLOAD_FILE_NAME } from "@/constants/uploads";
 import { useAdminAction } from "@/hooks/useAdminAction";
 import { type PublicImage } from "@/models/stones/PublicImage";
+import layout from "@/styles/layout.module.css";
 
 import styles from "./PhotoManager.module.css";
 
@@ -23,11 +24,7 @@ type PhotoManagerProps = {
  * Lists a rune's or chapter's photographs with their descriptions, order, replacement and removal,
  * and adds new ones as soon as they are chosen. Changes are saved as they are made.
  */
-export const PhotoManager = ({
-  images,
-  uploadPath,
-  maxPhotos = Infinity
-}: PhotoManagerProps) => {
+export const PhotoManager = ({ images, uploadPath, maxPhotos = Infinity }: PhotoManagerProps) => {
   const { run, busy, error } = useAdminAction();
   const [removing, setRemoving] = useState<PublicImage | null>(null);
   const [replacing, setReplacing] = useState<PublicImage | null>(null);
@@ -89,14 +86,12 @@ export const PhotoManager = ({
   };
 
   return (
-    <div className={styles.manager}>
+    <div className={layout.stack}>
       {images.length > 0 && (
         <ul className={styles.list}>
           {images.map((image, index) => (
             <li key={image.id} className={styles.item}>
-              <div className={styles.thumb}>
-                <StonePhoto image={image} sizes="8rem" basePath={ADMIN_IMAGES_PATH} />
-              </div>
+              <StonePhoto image={image} sizes="8rem" basePath={ADMIN_IMAGES_PATH} />
               <div className={styles.details}>
                 <TextField
                   label="Description for people who cannot see it"
@@ -104,7 +99,7 @@ export const PhotoManager = ({
                   maxLength={IMAGE_ALT_LIMIT}
                   onBlur={(event) => saveDescription(image, event.target.value)}
                 />
-                <div className={styles.actions}>
+                <div className={layout.actions}>
                   <Button onClick={() => move(index, -1)} disabled={busy || index === 0}>
                     Move earlier
                   </Button>

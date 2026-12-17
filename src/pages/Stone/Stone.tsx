@@ -27,15 +27,7 @@ export const Stone = () => {
         floating
         heading={<h1>{getStoneTitle(stone)}</h1>}
         tagline={stone.tagline}
-        portrait={
-          portrait && (
-            <StonePhoto
-              image={portrait}
-              sizes={STONE_PORTRAIT_SIZES}
-              priority
-            />
-          )
-        }
+        portrait={portrait && <StonePhoto image={portrait} sizes={STONE_PORTRAIT_SIZES} priority />}
       >
         {stone.paintedOn && <p>Painted on {formatDate(new Date(stone.paintedOn))}</p>}
       </StoneHeaderPanel>

@@ -5,9 +5,9 @@ import { ConfirmDialog } from "@/components/molecules/ConfirmDialog/ConfirmDialo
 import { ADMIN_EVENTS_PATH } from "@/constants/admin";
 import { useAdminAction } from "@/hooks/useAdminAction";
 import { type PublicEvent } from "@/models/events/PublicEvent";
+import layout from "@/styles/layout.module.css";
 import { isAdminChapterType } from "@/utils/events/isAdminChapterType";
 
-import styles from "./AdminStone.module.css";
 import { ChapterForm } from "./ChapterForm";
 
 type ChapterActionsProps = { stoneId: number; chapter: PublicEvent };
@@ -39,7 +39,7 @@ export const ChapterActions = ({ stoneId, chapter }: ChapterActionsProps) => {
   }
 
   return (
-    <div className={styles.actions}>
+    <div className={layout.actions}>
       <Button onClick={() => setEditing(true)}>Edit chapter</Button>
       <Button onClick={() => setConfirming(true)}>Remove chapter</Button>
       {error && <p role="alert">{error}</p>}

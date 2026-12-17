@@ -25,6 +25,7 @@
 
 .control {
   width: 100%;
+  max-width: 40rem;
   min-height: var(--size-7);
   padding: var(--size-2) var(--size-3);
   border: 2px solid var(--colour-ink-soft);
@@ -32,6 +33,7 @@
   background: var(--colour-paper);
   color: var(--colour-ink);
   font: inherit;
+  font-weight: 400;
 }
 
 textarea.control {

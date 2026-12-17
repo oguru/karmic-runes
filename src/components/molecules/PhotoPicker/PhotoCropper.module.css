@@ -26,9 +26,3 @@
   min-height: var(--size-tap);
   accent-color: var(--colour-ink);
 }
-
-.actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--size-3);
-}

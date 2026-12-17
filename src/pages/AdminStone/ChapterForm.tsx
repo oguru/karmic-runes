@@ -11,7 +11,9 @@ import { useAdminAction } from "@/hooks/useAdminAction";
 import { type AdminChapterFields } from "@/models/events/AdminChapterFields";
 import { type AdminChapterType } from "@/models/events/AdminChapterType";
 import { type PublicEvent } from "@/models/events/PublicEvent";
+import layout from "@/styles/layout.module.css";
 import { dateOnlyFromSeconds } from "@/utils/dates/dateOnly";
+import { classNames } from "@/utils/view/classNames";
 
 import styles from "./AdminStone.module.css";
 
@@ -53,8 +55,8 @@ export const ChapterForm = ({ stoneId, type, chapter, onDone }: ChapterFormProps
   };
 
   return (
-    <div className={styles.chapterForm}>
-      <form className={styles.form} onSubmit={save}>
+    <div className={classNames(layout.stack, styles.chapterForm)}>
+      <form className={layout.stack} onSubmit={save}>
         <TextField
           label={isRelease ? "Date released" : "Date"}
           type="date"
@@ -80,7 +82,7 @@ export const ChapterForm = ({ stoneId, type, chapter, onDone }: ChapterFormProps
           onChange={(event) => update({ body: event.target.value })}
         />
         {error && <p role="alert">{error}</p>}
-        <div className={styles.actions}>
+        <div className={layout.actions}>
           <Button type="submit" disabled={busy}>
             {chapter ? "Save chapter" : "Add chapter"}
           </Button>

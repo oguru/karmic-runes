@@ -10,13 +10,17 @@ type LoadMoreProps = {
   onLoadMore: () => void;
 };
 
-export const LoadMore = ({ label, hasMore, status, onLoadMore }: LoadMoreProps) => (
-  <div className={styles.loadMore}>
-    {status === "failed" && <p role="alert">The archive is resting. Please try again.</p>}
-    {hasMore && (
-      <Button onClick={onLoadMore} disabled={status === "loading"}>
-        {label}
-      </Button>
-    )}
-  </div>
-);
+export const LoadMore = ({ label, hasMore, status, onLoadMore }: LoadMoreProps) => {
+  if (!hasMore && status !== "failed") return null;
+
+  return (
+    <div className={styles.loadMore}>
+      {status === "failed" && <p role="alert">The archive is resting. Please try again.</p>}
+      {hasMore && (
+        <Button onClick={onLoadMore} disabled={status === "loading"}>
+          {label}
+        </Button>
+      )}
+    </div>
+  );
+};
