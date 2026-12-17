@@ -48,7 +48,7 @@ const WayStone = ({ stone }: WayStoneProps) => {
   );
 };
 
-/** The first few runes, resting where the hero's trail winds towards the cairn. */
+/** The first few runes, resting where the hero's trail winds towards the horizon. */
 export const WayStones = ({ stones }: WayStonesProps) => (
   <ul className={styles.wayStones}>
     {stones.map((stone) => (

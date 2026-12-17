@@ -14,7 +14,7 @@
   stop-opacity: 0.32;
 }
 
-.cairnGlowStart {
+.karmaGlowStart {
   stop-color: var(--colour-lantern);
   stop-opacity: 0.7;
 }
@@ -85,15 +85,18 @@
   scale: var(--dot-scale);
 }
 
-.cairnStone {
-  fill: color-mix(in srgb, var(--colour-paper-deep) 52%, var(--colour-hill-far));
+.karmaSymbol {
+  opacity: 0.3;
+  transform-box: fill-box;
+  transform-origin: center;
 }
 
-.cairnRune {
-  fill: none;
-  stroke: var(--colour-lantern);
-  stroke-linecap: round;
-  stroke-width: 2.6;
+.karmaLight {
+  fill: var(--colour-paper);
+}
+
+.karmaDark {
+  fill: var(--colour-night);
 }
 
 .tuft {
@@ -127,7 +130,11 @@
     animation-delay: calc(var(--dot-phase) * var(--march-duration) * -1);
   }
 
-  .cairnGlow {
+  .karmaSymbol {
+    animation: turn 90s linear infinite;
+  }
+
+  .karmaGlow {
     animation: pulse 4.5s ease-in-out infinite;
   }
 
@@ -164,6 +171,12 @@
 
   50% {
     opacity: 1;
+  }
+}
+
+@keyframes turn {
+  to {
+    rotate: 360deg;
   }
 }
 

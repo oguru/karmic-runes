@@ -106,14 +106,17 @@ const GROUND_TILES = [
   { id: "right", transform: "translate(3200 0) scale(-1 1)" }
 ];
 
+const KARMA_TRANSFORM = "translate(850 430)";
+
 type GroundLayerProps = { href: string };
 
 const GroundLayer = ({ href }: GroundLayerProps) =>
   GROUND_TILES.map(({ id, transform }) => <use key={id} href={href} transform={transform} />);
 
 /**
- * The dusk landscape behind the home page hero: layered hills, a winding trail and a cairn on the
- * far ridge. Decorative only; the parent draws the runes along the trail.
+ * The dusk landscape behind the home page hero: layered hills, a winding trail and a faint,
+ * slowly turning yin-yang (karma) rising behind the far ridge where the trail ends. Decorative
+ * only; the parent draws the runes along the trail.
  *
  * The view is centred on the trail (x 850) so the scene can be anchored by its trail, and the hills
  * are tiled mirrored either side so the ground continues however far the scene is shifted.
@@ -125,8 +128,8 @@ export const HeroScene = () => (
         <stop className={styles.moonHaloStart} offset="0.25" />
         <stop className={styles.haloEnd} offset="1" />
       </radialGradient>
-      <radialGradient id="hero-cairn-glow">
-        <stop className={styles.cairnGlowStart} offset="0" />
+      <radialGradient id="hero-karma-glow">
+        <stop className={styles.karmaGlowStart} offset="0" />
         <stop className={styles.haloEnd} offset="1" />
       </radialGradient>
       <symbol id="hero-pine" overflow="visible">
@@ -198,6 +201,17 @@ export const HeroScene = () => (
       <circle className={styles.moonCrater} cx="1048" cy="158" r="8" />
       <circle className={styles.moonCrater} cx="1040" cy="120" r="5" />
     </g>
+    <g transform={KARMA_TRANSFORM}>
+      <g className={styles.karmaSymbol}>
+        <circle className={styles.karmaLight} r="72" />
+        <path
+          className={styles.karmaDark}
+          d="M0-72A72 72 0 0 1 0 72A36 36 0 0 1 0 0A36 36 0 0 0 0-72z"
+        />
+        <circle className={styles.karmaDark} cy="-36" r="12" />
+        <circle className={styles.karmaLight} cy="36" r="12" />
+      </g>
+    </g>
     <GroundLayer href="#hero-far-ground" />
     <ellipse className={styles.mist} cx="420" cy="612" rx="560" ry="30" />
     <GroundLayer href="#hero-mid-ground" />
@@ -212,13 +226,8 @@ export const HeroScene = () => (
         </g>
       ))}
     </g>
-    <g className={styles.cairn} transform="translate(850 494) scale(1.35)">
-      <circle className={styles.cairnGlow} cx="0" cy="-44" r="150" fill="url(#hero-cairn-glow)" />
-      <ellipse className={styles.cairnStone} cx="0" cy="-9" rx="37" ry="14" />
-      <ellipse className={styles.cairnStone} cx="3" cy="-27" rx="28" ry="11" />
-      <ellipse className={styles.cairnStone} cx="-1" cy="-42" rx="21" ry="9" />
-      <ellipse className={styles.cairnStone} cx="1" cy="-55" rx="14" ry="7" />
-      <path className={styles.cairnRune} d="M1-62v12M1-58l4-4M1-53l4-4" />
+    <g transform={KARMA_TRANSFORM}>
+      <circle className={styles.karmaGlow} r="200" fill="url(#hero-karma-glow)" />
     </g>
     <GroundLayer href="#hero-near-ground" />
   </svg>
