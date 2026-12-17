@@ -10,7 +10,8 @@
   --tilt: 0deg;
 
   position: absolute;
-  width: var(--way-size);
+  inset: calc(var(--y) * var(--au)) auto auto calc(50% + var(--x) * var(--au));
+  width: calc(var(--size) * var(--au));
   translate: -50% -50%;
 }
 
@@ -31,35 +32,21 @@
 }
 
 .wayStone:nth-child(1) {
-  --way-size: clamp(6.5rem, 15cqi, 13rem);
-
-  inset: 76% auto auto 60.5%;
+  --x: 100;
+  --y: 712;
+  --size: 190;
 }
 
 .wayStone:nth-child(2) {
-  --way-size: clamp(5.5rem, 12cqi, 10.5rem);
-
-  inset: 70% auto auto 40.5%;
+  --x: -138;
+  --y: 736;
+  --size: 148;
 }
 
 .wayStone:nth-child(3) {
-  --way-size: clamp(4.5rem, 9cqi, 8rem);
-
-  inset: 60% auto auto 60%;
-}
-
-@media (min-width: 48rem) {
-  .wayStone:nth-child(1) {
-    inset: 80% auto auto 67%;
-  }
-
-  .wayStone:nth-child(2) {
-    inset: 72% auto auto 41%;
-  }
-
-  .wayStone:nth-child(3) {
-    inset: 59.5% auto auto 62%;
-  }
+  --x: -115;
+  --y: 503;
+  --size: 118;
 }
 
 .link {
@@ -87,7 +74,7 @@
   display: grid;
   justify-items: center;
   width: max-content;
-  max-width: 14rem;
+  max-width: 9.5rem;
   margin-block-start: var(--size-3);
   padding: var(--size-1) var(--size-3);
   border-radius: var(--radius-1);

@@ -60,6 +60,7 @@
   --size-9: 6rem;
   --size-10: 8rem;
   --size-tap: 2.75rem;
+  --edge-height: clamp(4.5rem, 11vw, 12rem);
   --width-content: 72rem;
   --width-prose: 38rem;
 

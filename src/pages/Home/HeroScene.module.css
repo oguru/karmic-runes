@@ -5,6 +5,10 @@
   overflow: visible;
 }
 
+.moon {
+  translate: 0 calc(var(--moon-drop) * 1px);
+}
+
 .moonHaloStart {
   stop-color: var(--colour-lantern-soft);
   stop-opacity: 0.32;

@@ -100,12 +100,26 @@ const FLOWERS = [
   { x: 1226, y: 783, className: styles.flowerBerry }
 ];
 
+const GROUND_TILES = [
+  { id: "left", transform: "scale(-1 1)" },
+  { id: "centre", transform: undefined },
+  { id: "right", transform: "translate(3200 0) scale(-1 1)" }
+];
+
+type GroundLayerProps = { href: string };
+
+const GroundLayer = ({ href }: GroundLayerProps) =>
+  GROUND_TILES.map(({ id, transform }) => <use key={id} href={href} transform={transform} />);
+
 /**
  * The dusk landscape behind the home page hero: layered hills, a winding trail and a cairn on the
  * far ridge. Decorative only; the parent draws the runes along the trail.
+ *
+ * The view is centred on the trail (x 850) so the scene can be anchored by its trail, and the hills
+ * are tiled mirrored either side so the ground continues however far the scene is shifted.
  */
 export const HeroScene = () => (
-  <svg className={styles.scene} viewBox="0 0 1600 900" aria-hidden="true" focusable="false">
+  <svg className={styles.scene} viewBox="50 0 1600 900" aria-hidden="true" focusable="false">
     <defs>
       <radialGradient id="hero-moon-halo">
         <stop className={styles.moonHaloStart} offset="0.25" />
@@ -127,6 +141,55 @@ export const HeroScene = () => (
       <symbol id="hero-tuft" overflow="visible">
         <path d="M0 0q-4-12-9-16M0 0q0-15-1-21M0 0q5-11 11-14" />
       </symbol>
+      <g id="hero-far-ground">
+        <path
+          className={styles.farRidge}
+          d="M0 566C180 546 330 552 500 534C640 518 740 496 850 490C960 496 1060 508 1180 526C1330 548 1460 536 1600 540V900H0z"
+        />
+        {FAR_TREES.map(([x, y, scale]) => (
+          <use
+            key={x}
+            className={styles.farTree}
+            href="#hero-pine"
+            transform={`translate(${x} ${y}) scale(${scale})`}
+          />
+        ))}
+      </g>
+      <g id="hero-mid-ground">
+        <path
+          className={styles.midHill}
+          d="M0 660C150 622 300 612 460 626C600 640 720 650 850 626C1000 600 1140 596 1300 616C1440 636 1530 640 1600 628V900H0z"
+        />
+        {MID_TREES.map(([x, y, scale]) => (
+          <use
+            key={x}
+            className={styles.midTree}
+            href="#hero-oak"
+            transform={`translate(${x} ${y}) scale(${scale})`}
+          />
+        ))}
+      </g>
+      <g id="hero-near-ground">
+        <path
+          className={styles.nearHill}
+          d="M0 744C130 706 270 714 390 772C490 820 560 876 640 900H0z"
+        />
+        <path
+          className={styles.nearHill}
+          d="M1600 724C1470 692 1330 722 1210 786C1130 830 1050 876 980 900H1600z"
+        />
+        {TUFTS.map(([x, y]) => (
+          <use
+            key={x}
+            className={styles.tuft}
+            href="#hero-tuft"
+            transform={`translate(${x} ${y})`}
+          />
+        ))}
+        {FLOWERS.map(({ x, y, className }) => (
+          <circle key={x} className={className} cx={x} cy={y} r="4.5" />
+        ))}
+      </g>
     </defs>
     <g className={styles.moon}>
       <circle cx="1030" cy="140" r="240" fill="url(#hero-moon-halo)" />
@@ -135,31 +198,9 @@ export const HeroScene = () => (
       <circle className={styles.moonCrater} cx="1048" cy="158" r="8" />
       <circle className={styles.moonCrater} cx="1040" cy="120" r="5" />
     </g>
-    <path
-      className={styles.farRidge}
-      d="M0 566C180 546 330 552 500 534C640 518 740 496 850 490C960 496 1060 508 1180 526C1330 548 1460 536 1600 540V900H0z"
-    />
-    {FAR_TREES.map(([x, y, scale]) => (
-      <use
-        key={x}
-        className={styles.farTree}
-        href="#hero-pine"
-        transform={`translate(${x} ${y}) scale(${scale})`}
-      />
-    ))}
+    <GroundLayer href="#hero-far-ground" />
     <ellipse className={styles.mist} cx="420" cy="612" rx="560" ry="30" />
-    <path
-      className={styles.midHill}
-      d="M0 660C150 622 300 612 460 626C600 640 720 650 850 626C1000 600 1140 596 1300 616C1440 636 1530 640 1600 628V900H0z"
-    />
-    {MID_TREES.map(([x, y, scale]) => (
-      <use
-        key={x}
-        className={styles.midTree}
-        href="#hero-oak"
-        transform={`translate(${x} ${y}) scale(${scale})`}
-      />
-    ))}
+    <GroundLayer href="#hero-mid-ground" />
     <ellipse className={styles.mist} cx="1240" cy="660" rx="520" ry="28" />
     <g className={styles.trail}>
       {TRAIL_SEGMENTS.map(({ d, width }) => (
@@ -179,19 +220,6 @@ export const HeroScene = () => (
       <ellipse className={styles.cairnStone} cx="1" cy="-55" rx="14" ry="7" />
       <path className={styles.cairnRune} d="M1-62v12M1-58l4-4M1-53l4-4" />
     </g>
-    <path
-      className={styles.nearHill}
-      d="M0 744C130 706 270 714 390 772C490 820 560 876 640 900H0z"
-    />
-    <path
-      className={styles.nearHill}
-      d="M1600 724C1470 692 1330 722 1210 786C1130 830 1050 876 980 900H1600z"
-    />
-    {TUFTS.map(([x, y]) => (
-      <use key={x} className={styles.tuft} href="#hero-tuft" transform={`translate(${x} ${y})`} />
-    ))}
-    {FLOWERS.map(({ x, y, className }) => (
-      <circle key={x} className={className} cx={x} cy={y} r="4.5" />
-    ))}
+    <GroundLayer href="#hero-near-ground" />
   </svg>
 );

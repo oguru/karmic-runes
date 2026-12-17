@@ -1,6 +1,9 @@
 .hero {
   --colour-focus: var(--colour-lantern-soft);
-  --scene-height: min(68svh, 50rem);
+  --au: clamp(0.7px, 0.13vw, 1px);
+  --content-width: min(100% - var(--size-5) * 2, var(--width-content));
+  --trail-x: 50%;
+  --moon-drop: 340;
 
   position: relative;
   display: grid;
@@ -31,10 +34,9 @@
 
 .stage {
   position: absolute;
-  inset: auto auto 0 50%;
-  width: max(100%, calc(var(--scene-height) * 16 / 9));
+  inset: auto auto 0 var(--trail-x);
+  width: calc(var(--au) * 1600);
   aspect-ratio: 16 / 9;
-  container-type: inline-size;
   translate: -50% 0;
 }
 
@@ -46,7 +48,7 @@
   position: absolute;
   inset: 0;
   background: radial-gradient(
-    ellipse 38% 46% at 53% 58%,
+    ellipse 38% 46% at 50% 58%,
     color-mix(in srgb, var(--colour-lantern) 62%, transparent),
     color-mix(in srgb, var(--colour-clay) 32%, transparent) 46%,
     transparent 100%
@@ -59,9 +61,9 @@
   display: grid;
   justify-items: start;
   gap: var(--size-4);
-  width: min(100% - var(--size-5) * 2, var(--width-content));
+  width: var(--content-width);
   margin-inline: auto;
-  padding-block: clamp(5.5rem, 15svh, 9rem) 0;
+  padding-block: clamp(5.5rem, 12svh, 9rem) calc(var(--au) * 465 + var(--size-5));
 }
 
 .content > * {
@@ -117,11 +119,21 @@
 }
 
 @media (min-width: 48rem) {
-  .hero {
-    --scene-height: min(78svh, 54rem);
-  }
-
   .heading {
     max-width: 9em;
+  }
+}
+
+@media (min-width: 48rem) and (min-aspect-ratio: 1/1) {
+  .hero {
+    --au: clamp(0.7px, min(0.085vw, 0.11svh), 1px);
+    --zone-width: calc(var(--au) * 440 + var(--size-4));
+    --trail-x: calc(50% + (var(--content-width) - var(--zone-width)) / 2);
+    --moon-drop: 190;
+  }
+
+  .content {
+    padding-block-end: calc(var(--edge-height) * 0.6);
+    padding-inline-end: calc(var(--zone-width) + var(--size-5));
   }
 }

@@ -2,8 +2,8 @@
   --wood: color-mix(in srgb, var(--colour-clay) 42%, var(--colour-ink));
 
   position: absolute;
-  inset: 69% auto auto 36%;
-  width: clamp(12rem, 24cqi, 19rem);
+  inset: calc(var(--au) * 640) auto auto calc(50% - var(--au) * 50);
+  width: clamp(12rem, var(--au) * 380, 19rem);
   padding: var(--size-3) var(--size-4) var(--size-4);
   border-radius: var(--radius-1);
   background:
