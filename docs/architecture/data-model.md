@@ -7,7 +7,7 @@ D1 (SQLite) is the single authority for what exists and what is public. KV holds
 - **D1 decides visibility.** Nothing is public because a KV key exists; every image request checks D1.
 - **The public sees data only through views** (`public_stones`, `public_events`, `public_images`). They list columns explicitly, so private columns (`ip_hash`, `moderation_note`, `submission_id`, byte counts) can never leak, and the visibility rule lives in one place.
 - **Times are unix seconds (UTC)**, bound from the Worker rather than defaulted in SQL.
-- **CHECK constraints only for control flow** (statuses, types, lengths, JSON validity). Taxonomies such as element and rarity are validated in the app so new values need no migration.
+- **CHECK constraints only for control flow** (statuses, types, lengths, JSON validity). Free-form lists such as a rune's properties live in JSON columns validated in the app.
 - **Parameterised SQL only.** Queries are plain functions in `worker/lib/`; no ORM.
 - **Schema changes ship as forward-only Wrangler migrations** in `migrations/`. Before any real data exists `0001_init.sql` may be rewritten (breaking: wipe D1 and KV).
 
@@ -38,8 +38,6 @@ CREATE TABLE stones (
   tagline TEXT CHECK (tagline IS NULL OR length(tagline) <= 140),
   lore TEXT NOT NULL DEFAULT '' CHECK (length(lore) <= 4000),
   painted_on TEXT CHECK (painted_on IS NULL OR painted_on GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'),
-  element TEXT,
-  rarity TEXT,
   traits TEXT NOT NULL DEFAULT '[]' CHECK (json_valid(traits) AND length(traits) <= 2000),
   visibility TEXT NOT NULL DEFAULT 'draft' CHECK (visibility IN ('draft', 'published', 'archived')),
   featured INTEGER NOT NULL DEFAULT 0 CHECK (featured IN (0, 1)),
@@ -137,7 +135,7 @@ CREATE TABLE settings (
 
 -- as redefined by migration 0003, which keys the views by `stones.number`
 CREATE VIEW public_stones AS
-SELECT number AS id, name, tagline, lore, painted_on, element, rarity, traits, visibility, featured
+SELECT number AS id, name, tagline, lore, painted_on, traits, visibility, featured
 FROM stones WHERE visibility IN ('published', 'archived');
 
 CREATE VIEW public_events AS
@@ -163,7 +161,6 @@ Foreign keys have no `ON DELETE CASCADE` on purpose: deleting images means delet
 
 - `visibility`: `draft` (admin only), `published` (listed, accepts finds), `archived` ("retired": page stays readable, unlisted, no new finds).
 - Allowed changes: draft to published, published to draft (unpublish) or archived, archived to published. Only a draft that was never published (no `number`) can be deleted, which removes its chapters and photographs too. Publishing needs a name, an approved portrait and an approved `released` chapter with a place; the API refuses it otherwise and lists what is missing.
-- `element` and `rarity` are columns because they drive styling and later filtering. Allowed values are constants in `src/constants/stones.ts`; unknown values render unstyled.
 - Everything else flavourful is a trait: `traits` is an ordered JSON array of `{ "label": "Alignment", "value": "Chaotic Good" }` (at most 8, label up to 24 characters, value up to 80, rendered as plain text). Blessing, power and alignment live here.
 - **Cursed stones need no schema.** A curse and how to lift it are two traits plus a line of lore. If the idea sticks and needs filtering or a dedicated panel, promote it to columns by migration then.
 - Lore is plain text with paragraph breaks. No HTML or markdown in v1, so there is nothing to sanitise.

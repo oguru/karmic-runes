@@ -1,5 +1,4 @@
 .header {
-  --glow-colour: var(--colour-night-glow);
   display: grid;
   justify-items: center;
   gap: var(--size-3);
@@ -8,7 +7,7 @@
   border-radius: var(--radius-2);
   background:
     var(--texture-stars),
-    radial-gradient(circle at 50% 45%, var(--glow-colour), var(--colour-night) 70%);
+    radial-gradient(circle at 50% 45%, var(--colour-night-glow), var(--colour-night) 70%);
   color: var(--colour-paper);
   text-align: center;
 }
@@ -16,26 +15,6 @@
 .header h1,
 .header p {
   margin: 0;
-}
-
-.glow-earth {
-  --glow-colour: var(--colour-earth);
-}
-
-.glow-water {
-  --glow-colour: var(--colour-water);
-}
-
-.glow-fire {
-  --glow-colour: var(--colour-fire);
-}
-
-.glow-air {
-  --glow-colour: var(--colour-air);
-}
-
-.glow-aether {
-  --glow-colour: var(--colour-aether);
 }
 
 .seal {
@@ -61,13 +40,6 @@
 
 .portrait {
   width: min(100%, 22rem);
-}
-
-.badges {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: var(--size-2);
 }
 
 @media (prefers-reduced-motion: no-preference) {

@@ -9,8 +9,6 @@ export type AdminStoneFields = {
   tagline: string;
   lore: string;
   paintedOn: string;
-  element: string;
-  rarity: string;
   traits: Trait[];
   featured: boolean;
 };

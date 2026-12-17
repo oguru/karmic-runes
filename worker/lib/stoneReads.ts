@@ -49,8 +49,6 @@ type StoneSummaryRow = {
   number: number | null;
   name: string | null;
   tagline: string | null;
-  element: string | null;
-  rarity: string | null;
   featured: 0 | 1;
   visibility: StoneVisibility;
   whereabouts_type: WhereaboutsChapter["type"] | null;
@@ -84,7 +82,7 @@ export type ImageRow = {
 export const NO_CURSOR_ID = Number.MAX_SAFE_INTEGER;
 
 const summaryColumns = ({ number }: RowSource) => `s.id, ${number} AS number, s.name, s.tagline,
-  s.element, s.rarity, s.featured, s.visibility,
+  s.featured, s.visibility,
   w.type AS whereabouts_type, w.place AS whereabouts_place`;
 
 /**
@@ -120,8 +118,6 @@ const toStoneSummary = (row: StoneSummaryRow, portraits: PublicImage[]): AdminSt
   number: row.number,
   name: row.name,
   tagline: row.tagline,
-  element: row.element,
-  rarity: row.rarity,
   featured: row.featured === 1,
   visibility: row.visibility,
   whereabouts: toWhereabouts(row),

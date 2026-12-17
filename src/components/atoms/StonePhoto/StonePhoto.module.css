@@ -1,68 +1,8 @@
 .frame {
-  --frame-colour: var(--colour-ink);
   overflow: hidden;
-  border: var(--size-1) solid var(--frame-colour);
+  border: var(--size-1) solid var(--colour-ink);
   border-radius: var(--radius-1);
   background: var(--colour-paper-deep);
-}
-
-.niche {
-  border-radius: 50% 50% var(--radius-1) var(--radius-1) / 28% 28% var(--radius-1) var(--radius-1);
-}
-
-.rarity-uncommon {
-  --frame-colour: var(--colour-moss);
-}
-
-.rarity-rare {
-  --frame-colour: var(--colour-rare);
-}
-
-.rarity-epic {
-  --frame-colour: var(--colour-berry);
-}
-
-.rarity-legendary {
-  --frame-colour: var(--colour-lantern);
-  --foil-light: color-mix(in srgb, var(--colour-lantern) 35%, var(--colour-paper));
-  border-color: transparent;
-  background-image:
-    linear-gradient(var(--colour-paper-deep), var(--colour-paper-deep)),
-    linear-gradient(
-      110deg,
-      var(--colour-lantern) 30%,
-      var(--foil-light) 50%,
-      var(--colour-lantern) 70%
-    );
-  background-origin: padding-box, border-box;
-  background-clip: padding-box, border-box;
-  background-size:
-    100% 100%,
-    250% 100%;
-  background-position:
-    0 0,
-    100% 0;
-  background-repeat: no-repeat;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .rarity-legendary {
-    animation: foil 3.5s ease-in-out infinite alternate;
-  }
-}
-
-@keyframes foil {
-  from {
-    background-position:
-      0 0,
-      100% 0;
-  }
-
-  to {
-    background-position:
-      0 0,
-      0 0;
-  }
 }
 
 .image {

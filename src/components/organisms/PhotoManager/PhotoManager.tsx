@@ -17,28 +17,49 @@ type PhotoManagerProps = {
   images: PublicImage[];
   uploadPath: string;
   maxPhotos?: number;
-  addLabel: string;
 };
 
 /**
- * Lists a rune's or chapter's photographs with their descriptions, order and removal, and adds
- * new ones. Changes are saved as they are made.
+ * Lists a rune's or chapter's photographs with their descriptions, order, replacement and removal,
+ * and adds new ones as soon as they are chosen. Changes are saved as they are made.
  */
 export const PhotoManager = ({
   images,
   uploadPath,
-  maxPhotos = Infinity,
-  addLabel
+  maxPhotos = Infinity
 }: PhotoManagerProps) => {
   const { run, busy, error } = useAdminAction();
   const [removing, setRemoving] = useState<PublicImage | null>(null);
+  const [replacing, setReplacing] = useState<PublicImage | null>(null);
 
-  const upload = async (photo: Blob) => {
+  const upload = (photo: Blob, refresh: boolean) => {
     const form = new FormData();
 
     form.append(PHOTO_FIELD, photo, UPLOAD_FILE_NAME);
 
-    return (await run(uploadPath, { method: "POST", body: form })) !== null;
+    return run(uploadPath, { method: "POST", body: form }, { refresh });
+  };
+
+  const add = async (photo: Blob) => (await upload(photo, true)) !== null;
+
+  const replace = async (image: PublicImage, photo: Blob) => {
+    const uploaded = await upload(photo, false);
+
+    if (!uploaded) return false;
+
+    const { id }: { id: string } = await uploaded.json();
+    const ids = images.map((existing) => (existing.id === image.id ? id : existing.id));
+    const ordered = await run(
+      `${ADMIN_IMAGES_PATH}/order`,
+      { method: "PUT", body: { ids } },
+      { refresh: false }
+    );
+
+    if (!ordered) return false;
+
+    setReplacing(null);
+
+    return (await run(`${ADMIN_IMAGES_PATH}/${image.id}`, { method: "DELETE" })) !== null;
   };
 
   const saveDescription = async (image: PublicImage, alt: string) => {
@@ -93,19 +114,28 @@ export const PhotoManager = ({
                   >
                     Move later
                   </Button>
+                  {images.length < maxPhotos && (
+                    <Button
+                      onClick={() => setReplacing(replacing?.id === image.id ? null : image)}
+                      disabled={busy}
+                    >
+                      {replacing?.id === image.id ? "Cancel replace" : "Replace"}
+                    </Button>
+                  )}
                   <Button onClick={() => setRemoving(image)} disabled={busy}>
                     Remove
                   </Button>
                 </div>
+                {replacing?.id === image.id && (
+                  <PhotoPicker disabled={busy} onUpload={(photo) => replace(image, photo)} />
+                )}
               </div>
             </li>
           ))}
         </ul>
       )}
       {error && <p role="alert">{error}</p>}
-      {images.length < maxPhotos && (
-        <PhotoPicker uploadLabel={addLabel} disabled={busy} onUpload={upload} />
-      )}
+      {images.length < maxPhotos && <PhotoPicker disabled={busy} onUpload={add} />}
       {removing && (
         <ConfirmDialog
           title="Remove this photograph?"

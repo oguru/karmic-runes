@@ -2,9 +2,6 @@ import { type AdminChapterType } from "@/models/events/AdminChapterType";
 import { type PublishRequirement } from "@/models/stones/PublishRequirement";
 import { type StoneVisibility } from "@/models/stones/StoneVisibility";
 
-export const ELEMENTS = ["earth", "water", "fire", "air", "aether"] as const;
-export const RARITIES = ["common", "uncommon", "rare", "epic", "legendary"] as const;
-
 export const STONE_LIMITS = {
   name: 60,
   tagline: 140,

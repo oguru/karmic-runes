@@ -170,7 +170,7 @@ Each becomes a slice when chosen.
 - Journey map: geolocation helper, nullable rounded coordinates, map view
 - Rotate in the photo picker
 - Public "passed on" flow
-- Browse filters and search by element and rarity
+- Browse filters and search by property
 - Admin notifications by email or push
 - Cloudflare Web Analytics
 - Photographs to R2 ([ADR-0003](../adr/0003-photographs-in-workers-kv.md))

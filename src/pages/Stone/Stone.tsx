@@ -1,7 +1,6 @@
 import { Link, useLoaderData } from "react-router";
 
 import { StonePhoto } from "@/components/atoms/StonePhoto/StonePhoto";
-import { TraitBadge } from "@/components/atoms/TraitBadge/TraitBadge";
 import { Ledger, LedgerRow } from "@/components/molecules/Ledger/Ledger";
 import { StoneSection } from "@/components/molecules/StoneSection/StoneSection";
 import { Whereabouts } from "@/components/molecules/Whereabouts/Whereabouts";
@@ -11,7 +10,6 @@ import { PROPERTIES_HEADING } from "@/constants/pageHeadings";
 import { CURSE_LABEL, STONE_PORTRAIT_SIZES } from "@/constants/stones";
 import { formatDate } from "@/utils/view/dates";
 import { getStoneTitle } from "@/utils/view/stones";
-import { capitalise } from "@/utils/view/text";
 
 import { ReportChapter } from "./ReportChapter";
 import { ShareRune } from "./ShareRune";
@@ -21,17 +19,11 @@ import { type StoneLoaderData } from "./stoneLoader";
 export const Stone = () => {
   const { stone, events } = useLoaderData<StoneLoaderData>();
   const [portrait] = stone.portraits;
-  const properties = [
-    ...(stone.element ? [{ label: "Element", value: capitalise(stone.element) }] : []),
-    ...(stone.rarity ? [{ label: "Rarity", value: capitalise(stone.rarity) }] : []),
-    ...stone.traits
-  ];
 
   return (
     <article>
       <StoneHeaderPanel
         number={stone.id}
-        element={stone.element}
         floating
         heading={<h1>{getStoneTitle(stone)}</h1>}
         tagline={stone.tagline}
@@ -40,17 +32,9 @@ export const Stone = () => {
             <StonePhoto
               image={portrait}
               sizes={STONE_PORTRAIT_SIZES}
-              shape="niche"
-              rarity={stone.rarity}
               priority
             />
           )
-        }
-        badges={
-          <>
-            {stone.element && <TraitBadge type="element" value={stone.element} />}
-            {stone.rarity && <TraitBadge type="rarity" value={stone.rarity} />}
-          </>
         }
       >
         {stone.paintedOn && <p>Painted on {formatDate(new Date(stone.paintedOn))}</p>}
@@ -77,10 +61,10 @@ export const Stone = () => {
           ))}
         </StoneSection>
       )}
-      {properties.length > 0 && (
+      {stone.traits.length > 0 && (
         <StoneSection headingId="properties-heading" heading={PROPERTIES_HEADING}>
           <Ledger>
-            {properties.map(({ label, value }, index) => (
+            {stone.traits.map(({ label, value }, index) => (
               <LedgerRow key={index} label={label} curse={label === CURSE_LABEL}>
                 {value}
               </LedgerRow>

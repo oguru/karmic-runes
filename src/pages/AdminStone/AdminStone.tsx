@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { useLoaderData } from "react-router";
 
-import { Select } from "@/components/atoms/Select/Select";
 import { StonePhoto } from "@/components/atoms/StonePhoto/StonePhoto";
 import { Switch } from "@/components/atoms/Switch/Switch";
 import { TextArea } from "@/components/atoms/TextArea/TextArea";
@@ -12,21 +11,14 @@ import { PhotoManager } from "@/components/organisms/PhotoManager/PhotoManager";
 import { StoneHeaderPanel } from "@/components/organisms/StoneHeaderPanel/StoneHeaderPanel";
 import { ADMIN_IMAGES_PATH, ADMIN_STONES_PATH } from "@/constants/admin";
 import { PROPERTIES_HEADING } from "@/constants/pageHeadings";
-import { ELEMENTS, RARITIES, STONE_LIMITS, STONE_PORTRAIT_SIZES } from "@/constants/stones";
+import { STONE_LIMITS, STONE_PORTRAIT_SIZES } from "@/constants/stones";
 import { type AdminStoneFields } from "@/models/stones/AdminStoneFields";
-import { capitalise } from "@/utils/view/text";
 
 import { AdminJourney } from "./AdminJourney";
 import { type AdminStoneLoaderData } from "./adminStoneLoader";
 import { toStoneFields } from "./stoneFields";
 import { StoneToolbar } from "./StoneToolbar";
 import { TraitsEditor } from "./TraitsEditor";
-
-const toOptions = (values: readonly string[]) =>
-  values.map((value) => ({ value, label: capitalise(value) }));
-
-const ELEMENT_OPTIONS = toOptions(ELEMENTS);
-const RARITY_OPTIONS = toOptions(RARITIES);
 
 /**
  * The rune's public page with every field editable in place. Edits are held here until Save;
@@ -60,7 +52,6 @@ export const AdminStone = () => {
       />
       <StoneHeaderPanel
         number={stone.number}
-        element={fields.element || null}
         heading={
           <TextField
             label="Name"
@@ -82,29 +73,9 @@ export const AdminStone = () => {
             <StonePhoto
               image={portrait}
               sizes={STONE_PORTRAIT_SIZES}
-              shape="niche"
-              rarity={fields.rarity || null}
               basePath={ADMIN_IMAGES_PATH}
             />
           )
-        }
-        badges={
-          <>
-            <Select
-              label="Element"
-              emptyLabel="No element"
-              options={ELEMENT_OPTIONS}
-              value={fields.element}
-              onChange={(event) => update({ element: event.target.value })}
-            />
-            <Select
-              label="Rarity"
-              emptyLabel="No rarity"
-              options={RARITY_OPTIONS}
-              value={fields.rarity}
-              onChange={(event) => update({ rarity: event.target.value })}
-            />
-          </>
         }
       >
         <TextField
@@ -119,7 +90,6 @@ export const AdminStone = () => {
         <PhotoManager
           images={stone.portraits}
           uploadPath={`${ADMIN_STONES_PATH}/${stone.id}/images`}
-          addLabel="Add a portrait"
         />
       </StoneSection>
       <StoneSection headingId="story-heading" heading="The story">

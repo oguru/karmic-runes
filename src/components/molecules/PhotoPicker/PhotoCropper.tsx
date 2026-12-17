@@ -21,8 +21,6 @@ import styles from "./PhotoCropper.module.css";
 type PhotoCropperProps = {
   photo: DecodedPhoto;
   busy: boolean;
-  confirmLabel?: string;
-  onConfirm?: (crop: PhotoCrop) => void;
   onCropChange?: (crop: PhotoCrop) => void;
   onCancel: () => void;
 };
@@ -76,17 +74,10 @@ const measureGesture = (pointers: Map<number, Point>): Gesture | null => {
 /**
  * Lets the person choose which part of a photograph is kept: drag to move it, pinch or use the
  * slider to zoom. The sliders do the same without a pointer. Nothing is sent from here. The chosen
- * crop goes to `onCropChange` as it changes, starting with the opening one, and to `onConfirm` when
- * there is a confirm button (`confirmLabel` and `onConfirm` together). Keep `onCropChange` stable.
+ * crop goes to `onCropChange` as it changes, starting with the opening one. Keep `onCropChange`
+ * stable.
  */
-export const PhotoCropper = ({
-  photo,
-  busy,
-  confirmLabel,
-  onConfirm,
-  onCropChange,
-  onCancel
-}: PhotoCropperProps) => {
+export const PhotoCropper = ({ photo, busy, onCropChange, onCancel }: PhotoCropperProps) => {
   const aspect = getFrameAspect(photo);
   const [crop, setCrop] = useState(() => getInitialCrop(photo, aspect));
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -218,11 +209,6 @@ export const PhotoCropper = ({
         />
       )}
       <div className={styles.actions}>
-        {onConfirm && (
-          <Button onClick={() => onConfirm(crop)} disabled={busy}>
-            {confirmLabel}
-          </Button>
-        )}
         <Button onClick={onCancel} disabled={busy}>
           Choose another
         </Button>

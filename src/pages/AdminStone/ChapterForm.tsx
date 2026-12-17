@@ -94,7 +94,6 @@ export const ChapterForm = ({ stoneId, type, chapter, onDone }: ChapterFormProps
           images={chapter.images}
           uploadPath={`${ADMIN_EVENTS_PATH}/${chapter.id}/images`}
           maxPhotos={MAX_PHOTOS_PER_CHAPTER}
-          addLabel="Add a photograph"
         />
       )}
     </div>

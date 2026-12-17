@@ -34,13 +34,6 @@
   color: var(--colour-ink-soft);
 }
 
-.badges {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--size-2);
-  margin: 0;
-}
-
 .footer {
   position: relative;
   z-index: 1;

@@ -15,7 +15,7 @@ The original photograph of a rune, taken by the admin before release.
 _Avoid_: original photo, hero image, cover
 
 **Traits**:
-The flavour attributes of a rune, such as element, rarity, blessing, power or alignment.
+The flavour attributes of a rune, such as type, mood, blessing, power or alignment.
 _Avoid_: stats, attributes, properties
 
 **Retired rune**:

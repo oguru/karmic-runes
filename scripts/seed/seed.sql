@@ -4,13 +4,13 @@ DELETE FROM events;
 DELETE FROM stones;
 DELETE FROM sqlite_sequence WHERE name IN ('stones', 'events');
 
-INSERT INTO stones (id, number, name, tagline, lore, painted_on, element, rarity, traits, visibility, featured, created_at, updated_at) VALUES
+INSERT INTO stones (id, number, name, tagline, lore, painted_on, traits, visibility, featured, created_at, updated_at) VALUES
 (1, 1, 'Moss Whisper', 'Listens to the quiet places', 'Painted on a wet October afternoon with the last of the green.
 
-It prefers benches, bridges and anywhere a person might sit for a minute.', '2026-10-12', 'earth', 'uncommon', '[{"label":"Blessing","value":"Gentle luck on long walks"},{"label":"Alignment","value":"Chaotic Good"}]', 'published', 1, 1793491200, 1793491200),
-(2, 2, 'Tidewalker', 'Always a little damp', 'Still being finished. The glaze needs one more coat before it is ready to travel.', '2026-10-20', 'water', 'rare', '[{"label":"Power","value":"Finds the shortest route to the sea"}]', 'published', 0, 1793491200, 1793491200),
-(3, 3, 'Cinder Lantern', 'Kept the lights on', 'The first rune to find a permanent home. Retired after its finder asked to keep it.', '2026-09-03', 'fire', 'legendary', '[{"label":"Blessing","value":"Warmth on the coldest night"},{"label":"Curse","value":"Cannot stand being left in the dark"}]', 'archived', 0, 1793491200, 1793491200),
-(4, NULL, NULL, NULL, 'A draft that must never be public.', NULL, 'aether', 'epic', '[]', 'draft', 0, 1793491200, 1793491200);
+It prefers benches, bridges and anywhere a person might sit for a minute.', '2026-10-12', '[{"label":"Blessing","value":"Gentle luck on long walks"},{"label":"Alignment","value":"Chaotic Good"}]', 'published', 1, 1793491200, 1793491200),
+(2, 2, 'Tidewalker', 'Always a little damp', 'Still being finished. The glaze needs one more coat before it is ready to travel.', '2026-10-20', '[{"label":"Power","value":"Finds the shortest route to the sea"}]', 'published', 0, 1793491200, 1793491200),
+(3, 3, 'Cinder Lantern', 'Kept the lights on', 'The first rune to find a permanent home. Retired after its finder asked to keep it.', '2026-09-03', '[{"label":"Blessing","value":"Warmth on the coldest night"},{"label":"Curse","value":"Cannot stand being left in the dark"}]', 'archived', 0, 1793491200, 1793491200),
+(4, NULL, NULL, NULL, 'A draft that must never be public.', NULL, '[]', 'draft', 0, 1793491200, 1793491200);
 
 INSERT INTO events (id, stone_id, type, source, status, occurred_at, place, body, created_at, moderated_at) VALUES
 (1, 1, 'released', 'admin', 'approved', 1793491200, 'Bandstand, Greenfield Park', NULL, 1793491200, 1793491200),

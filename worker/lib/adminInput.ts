@@ -5,13 +5,7 @@ import {
   MAX_TRANSFORMATIONS_LIMIT,
   MODERATION_MODES
 } from "@/constants/settings";
-import {
-  CHAPTER_LIMITS,
-  ELEMENTS,
-  IMAGE_ALT_LIMIT,
-  RARITIES,
-  STONE_LIMITS
-} from "@/constants/stones";
+import { CHAPTER_LIMITS, IMAGE_ALT_LIMIT, STONE_LIMITS } from "@/constants/stones";
 import { secondsFromDateOnly } from "@/utils/dates/dateOnly";
 
 import { IMAGE_ID } from "./photos/imageResponse";
@@ -21,16 +15,11 @@ const blankToNull = (value: string) => (value === "" ? null : value);
 
 const optionalText = (max: number) => z.string().trim().max(max).transform(blankToNull);
 
-const optionalChoice = <Choice extends string>(choices: readonly [Choice, ...Choice[]]) =>
-  z.union([z.literal(""), z.enum(choices)]).transform(blankToNull);
-
 export const stoneFieldsSchema = z.object({
   name: optionalText(STONE_LIMITS.name),
   tagline: optionalText(STONE_LIMITS.tagline),
   lore: z.string().trim().max(STONE_LIMITS.lore),
   paintedOn: z.union([z.literal(""), z.iso.date()]).transform(blankToNull),
-  element: optionalChoice(ELEMENTS),
-  rarity: optionalChoice(RARITIES),
   traits: traitsSchema,
   featured: z.boolean()
 });

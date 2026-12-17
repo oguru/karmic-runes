@@ -23,7 +23,7 @@ export const TraitsEditor = ({ traits, onChange }: TraitsEditorProps) => {
               label={
                 <TextField
                   hideLabel
-                  label={`Trait ${index + 1} name`}
+                  label={`Property ${index + 1} type`}
                   value={trait.label}
                   maxLength={STONE_LIMITS.traitLabel}
                   onChange={(event) => update(index, { label: event.target.value })}
@@ -33,13 +33,13 @@ export const TraitsEditor = ({ traits, onChange }: TraitsEditorProps) => {
               <div className={styles.traitValue}>
                 <TextField
                   hideLabel
-                  label={`Trait ${index + 1} value`}
+                  label={`Property ${index + 1} description`}
                   value={trait.value}
                   maxLength={STONE_LIMITS.traitValue}
                   onChange={(event) => update(index, { value: event.target.value })}
                 />
                 <Button onClick={() => onChange(traits.filter((_, i) => i !== index))}>
-                  Remove trait {index + 1}
+                  Remove property {index + 1}
                 </Button>
               </div>
             </LedgerRow>
@@ -50,7 +50,7 @@ export const TraitsEditor = ({ traits, onChange }: TraitsEditorProps) => {
         onClick={() => onChange([...traits, { label: "", value: "" }])}
         disabled={traits.length >= STONE_LIMITS.traits}
       >
-        Add a trait
+        Add a property
       </Button>
     </>
   );

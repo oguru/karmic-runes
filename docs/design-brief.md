@@ -24,12 +24,9 @@ Tuned by eye and contrast-checked in Slice 1.1 (values unchanged); they are toke
 | `--colour-ink-soft` | `#4a4663` | Secondary text |
 | `--colour-night` | `#14122b` | Night panels |
 | `--colour-night-glow` | `#2b2757` | Gradient partner for night panels |
-| `--colour-lantern` | `#e3a53b` | Highlights, focus on dark, legendary foil |
+| `--colour-lantern` | `#e3a53b` | Highlights, focus on dark |
 | `--colour-moss` | `#2f6f62` | Links, success |
 | `--colour-berry` | `#a23b5c` | Primary call to action |
-| `--colour-rare` | `#5a54c8` | Rare rarity frame and badge (blue-violet, borders only) |
-
-Element accents: earth `#7a8f4a`, water `#3f84a8`, fire `#d2603a`, air `#8aa5c9`, aether `#8d5fd3`. Rarity is shown by the frame around a photograph: common (ink line), uncommon (moss), rare (blue-violet), epic (berry), legendary (animated lantern foil).
 
 ### Typography
 
@@ -42,11 +39,11 @@ Element accents: earth `#7a8f4a`, water `#3f84a8`, fire `#d2603a`, air `#8aa5c9`
 ### Shape, space and atmosphere
 
 - Spacing from the `--size-*` scale in `tokens.css`; generous corner radii (12 to 20 px).
-- Portraits sit in an **arched niche** (like a cabinet window); the number sits in a **wax-seal style badge** ("No. 8").
+- Portraits sit in a plain **near-square frame**; the number sits in a **wax-seal style badge** ("No. 8").
 - Paper background with a very subtle grain (one tiling file under 10 KB); no full-bleed photography.
-- **Night panels** for the home hero and the stone header: indigo gradient, sparse star speckle drawn in CSS, a soft glow in the rune's element colour behind the photograph.
+- **Night panels** for the home hero and the stone header: indigo gradient, sparse star speckle drawn in CSS, a soft glow behind the photograph.
 - A small set of hand-drawn SVG glyphs (runes, stars, footprints, compass), each about 1 KB, used for dividers, markers and the timeline path.
-- Motion is progressive enhancement and switched off by `prefers-reduced-motion`: a slow float on the hero photograph, a shimmer on the legendary frame, fade-up reveals using CSS scroll-driven animation where supported, a hover lift on cards, the timeline path drawing in. No animation libraries.
+- Motion is progressive enhancement and switched off by `prefers-reduced-motion`: a slow float on the hero photograph, fade-up reveals using CSS scroll-driven animation where supported, a hover lift on cards, the timeline path drawing in. No animation libraries.
 
 ## Screens
 
@@ -63,10 +60,10 @@ Element accents: earth `#7a8f4a`, water `#3f84a8`, fire `#d2603a`, air `#8aa5c9`
 
 The most important page, designed for a phone after a scan. In order:
 
-1. Night panel: number seal, name (or "Rune No. 8"), tagline, the portrait in its niche (tap to enlarge), rarity and element badges.
+1. Night panel: number seal, name (or "Rune No. 8"), tagline, the portrait (tap to enlarge).
 2. Whereabouts banner (where it is now or last seen, with date) and the primary action "I found this rune", sticky at the bottom on mobile.
 3. The story: lore with a drop cap.
-4. Properties: a ledger of traits, element and rarity first then the custom ones in order; a "Curse" trait gets an emphasised row.
+4. Properties: a ledger of properties (a type and a description each) in the order the admin set; a "Curse" trait gets an emphasised row.
 5. Journey: newest first, each chapter with date, place, comment, photograph (tap to enlarge) and "Report this"; the origin chapter ("Painted on ...", "Released at ...") closes the list; "Earlier chapters" loads more.
 6. Share: copy link and the native share sheet.
 
@@ -137,5 +134,4 @@ Each exists because it has at least two real uses; everything else is page-priva
 
 ## Content notes
 
-- Rarity: Common, Uncommon, Rare, Epic, Legendary. Element: Earth, Water, Fire, Air, Aether. These are flavour, not game mechanics.
 - Example traits: Blessing, Power, Alignment, Curse, Release.
