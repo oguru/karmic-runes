@@ -13,8 +13,8 @@ export const About = () => (
     <section aria-labelledby="taking-part-heading">
       <h2 id="taking-part-heading">Taking part</h2>
       <p>
-        Found one? Scan its code, tell us where you found it and what you did with it. Please place
-        runes only where it is safe and allowed, and never in protected sites.
+        Found one? Visit its web address, tell us where you found it and what you did with it.
+        Please place runes only where it is safe and allowed, and never in protected sites.
       </p>
     </section>
     <section aria-labelledby="privacy-heading">

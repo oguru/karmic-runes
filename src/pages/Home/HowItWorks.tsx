@@ -12,7 +12,10 @@ type Step = { text: string; art: ReactNode };
 
 const STEPS: Step[] = [
   { text: "Find a rune hidden somewhere near you.", art: <FindArt /> },
-  { text: "Scan its code to read its story and share where you found it.", art: <ScanArt /> },
+  {
+    text: "Visit its web address to read its story and share where you found it.",
+    art: <ScanArt />
+  },
   { text: "Leave it for the next person to find.", art: <LeaveArt /> }
 ];
 
