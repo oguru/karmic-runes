@@ -59,33 +59,26 @@
   stroke-linecap: round;
 }
 
-.dotsNear,
-.dotsMid,
-.dotsFar {
-  fill: none;
-  stroke: var(--colour-paper);
-  stroke-linecap: round;
+@property --dot-time {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
 }
 
-.dotsNear {
-  --march: -442;
+.dot {
+  --far-scale: 0.41;
+  --dot-time: var(--dot-phase);
+  --dot-scale: pow(var(--far-scale), var(--dot-time));
 
-  stroke-dasharray: 0.1 22;
-  stroke-width: 7;
+  offset-distance: calc((1 - var(--dot-scale)) / (1 - var(--far-scale)) * 100%);
+  offset-path: path(
+    "M806 943C809 940 815 934 821 928C827 923 834 916 840 910C847 903 855 896 861 889C868 882 876 874 882 867C888 859 895 852 899 844C904 837 909 830 911 823C914 817 916 810 916 804C915 799 913 793 909 788C905 783 898 778 891 773C884 768 875 763 866 758C857 754 846 749 836 745C826 740 811 733 806 731C802 729 789 724 782 720C775 717 768 713 763 709C757 706 753 702 750 698C747 695 745 691 745 687C744 684 746 680 748 676C750 673 753 669 757 665C761 662 765 658 771 655C776 651 782 648 787 644C793 641 800 637 806 634C812 630 819 627 824 624C830 620 836 617 841 613C846 610 853 605 855 603C857 602 861 597 863 595C866 592 867 589 868 586C869 583 869 579 870 576C870 573 870 570 870 566C870 563 869 560 869 557C868 553 867 550 866 547C865 544 864 541 863 538C862 535 860 532 859 529C858 526 857 523 855 520C854 518 853 515 852 513C851 511 850 509 849 507C849 505 848 503 848 502C848 500 848 497 848 494"
+  );
 }
 
-.dotsMid {
-  --march: -453;
-
-  stroke-dasharray: 0.1 15;
-  stroke-width: 5;
-}
-
-.dotsFar {
-  --march: -437;
-
-  stroke-dasharray: 0.1 9;
-  stroke-width: 3;
+.dotBody {
+  fill: var(--colour-paper);
+  scale: var(--dot-scale);
 }
 
 .cairnStone {
@@ -123,10 +116,11 @@
     animation: grow 2.6s var(--ease-out) 0.3s both;
   }
 
-  .dotsNear,
-  .dotsMid,
-  .dotsFar {
-    animation: march 40s linear infinite;
+  .dot {
+    --march-duration: 72s;
+
+    animation: march var(--march-duration) linear infinite;
+    animation-delay: calc(var(--dot-phase) * var(--march-duration) * -1);
   }
 
   .cairnGlow {
@@ -149,8 +143,12 @@
 }
 
 @keyframes march {
+  from {
+    --dot-time: 0;
+  }
+
   to {
-    stroke-dashoffset: var(--march);
+    --dot-time: 1;
   }
 }
 

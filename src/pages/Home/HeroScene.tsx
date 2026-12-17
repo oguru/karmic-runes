@@ -1,3 +1,5 @@
+import { type CSSProperties } from "react";
+
 import styles from "./HeroScene.module.css";
 
 const TRAIL_SEGMENTS = [
@@ -21,20 +23,13 @@ const TRAIL_SEGMENTS = [
   { d: "M853 516L848 502", width: 6 }
 ];
 
-const TRAIL_DOTS = [
-  {
-    d: "M806 943C809 940 815 934 821 928C827 923 834 916 840 910C847 903 855 896 861 889C868 882 876 874 882 867C888 859 895 852 899 844C904 837 909 830 911 823C914 817 916 810 916 804C915 799 913 793 909 788C905 783 898 778 891 773C884 768 875 763 866 758C857 754 846 749 836 745C826 740 811 733 806 731",
-    className: styles.dotsNear
-  },
-  {
-    d: "M806 731C802 729 789 724 782 720C775 717 768 713 763 709C757 706 753 702 750 698C747 695 745 691 745 687C744 684 746 680 748 676C750 673 753 669 757 665C761 662 765 658 771 655C776 651 782 648 787 644C793 641 800 637 806 634C812 630 819 627 824 624C830 620 836 617 841 613C846 610 853 605 855 603",
-    className: styles.dotsMid
-  },
-  {
-    d: "M855 603C857 602 861 597 863 595C866 592 867 589 868 586C869 583 869 579 870 576C870 573 870 570 870 566C870 563 869 560 869 557C868 553 867 550 866 547C865 544 864 541 863 538C862 535 860 532 859 529C858 526 857 523 855 520C854 518 853 515 852 513C851 511 850 509 849 507C849 505 848 503 848 502",
-    className: styles.dotsFar
-  }
-];
+type TrailDotStyle = CSSProperties & { "--dot-phase": number };
+
+const TRAIL_DOT_COUNT = 48;
+
+const TRAIL_DOT_STYLES = Array.from({ length: TRAIL_DOT_COUNT }, (_, index): TrailDotStyle => ({
+  "--dot-phase": index / TRAIL_DOT_COUNT
+}));
 
 const FAR_TREES = [
   [40, 566, 0.9],
@@ -170,8 +165,10 @@ export const HeroScene = () => (
       {TRAIL_SEGMENTS.map(({ d, width }) => (
         <path key={d} className={styles.trailBody} d={d} strokeWidth={width} />
       ))}
-      {TRAIL_DOTS.map(({ d, className }) => (
-        <path key={d} className={className} d={d} />
+      {TRAIL_DOT_STYLES.map((style, index) => (
+        <g key={index} className={styles.dot} style={style}>
+          <circle className={styles.dotBody} r="3.5" />
+        </g>
       ))}
     </g>
     <g className={styles.cairn} transform="translate(850 494) scale(1.35)">
