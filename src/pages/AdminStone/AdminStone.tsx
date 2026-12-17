@@ -13,12 +13,18 @@ import { StoneHeaderPanel } from "@/components/organisms/StoneHeaderPanel/StoneH
 import { ADMIN_IMAGES_PATH, ADMIN_STONES_PATH } from "@/constants/admin";
 import { PROPERTIES_HEADING } from "@/constants/pageHeadings";
 import { PEBBLE_SHAPES } from "@/constants/pebbles";
-import { PORTRAIT_ASPECT, STONE_LIMITS, STONE_PORTRAIT_SIZES } from "@/constants/stones";
+import {
+  KARMIC_POWER_LIMITS,
+  PORTRAIT_ASPECT,
+  STONE_LIMITS,
+  STONE_PORTRAIT_SIZES
+} from "@/constants/stones";
 import { type AdminStoneFields } from "@/models/stones/AdminStoneFields";
 import layout from "@/styles/layout.module.css";
 import pebbles from "@/styles/pebbles.module.css";
 import { classNames } from "@/utils/view/classNames";
 import { getRunePersonality } from "@/utils/view/runePersonality";
+import { formatKarmicPower } from "@/utils/view/stones";
 
 import { AdminJourney } from "./AdminJourney";
 import styles from "./AdminStone.module.css";
@@ -111,6 +117,17 @@ export const AdminStone = () => {
           type="date"
           value={fields.paintedOn}
           onChange={(event) => update({ paintedOn: event.target.value })}
+        />
+        <TextField
+          label="Karmic power"
+          hint={`Starting value. It doubles with every chapter after the release; now ${formatKarmicPower(stone.karmicPower)}.`}
+          type="number"
+          inputMode="numeric"
+          min={KARMIC_POWER_LIMITS.min}
+          max={KARMIC_POWER_LIMITS.max}
+          step={1}
+          value={fields.startingKarmicPower}
+          onChange={(event) => update({ startingKarmicPower: event.target.value })}
         />
       </StoneHeaderPanel>
       <Whereabouts text={stone.whereabouts} />

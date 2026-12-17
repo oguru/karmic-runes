@@ -11,6 +11,8 @@ export const STONE_LIMITS = {
   traitValue: 80
 };
 
+export const KARMIC_POWER_LIMITS = { min: 1, max: 1_000_000 };
+
 export const CURSE_LABEL = "Curse";
 
 export const STONE_PORTRAIT_SIZES = "(min-width: 48rem) 24rem, 80vw";

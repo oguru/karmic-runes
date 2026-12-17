@@ -1,5 +1,5 @@
 .about {
-  max-width: 40rem;
+  width: min(100% - var(--size-5) * 2, 40rem);
   margin-inline: auto;
   padding-block: var(--size-6);
 }

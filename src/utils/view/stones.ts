@@ -1,6 +1,10 @@
 import { type AdminStoneSummary } from "@/models/stones/AdminStoneSummary";
 import { type PublicStoneSummary } from "@/models/stones/PublicStoneSummary";
 
+const powerFormatter = new Intl.NumberFormat("en-GB");
+
+export const formatKarmicPower = (power: number) => powerFormatter.format(power);
+
 export const formatRuneNumber = (runeNumber: number) => `No. ${runeNumber}`;
 
 export const describeRuneNumber = (runeNumber: number) => `Rune ${formatRuneNumber(runeNumber)}`;

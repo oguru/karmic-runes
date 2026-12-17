@@ -12,7 +12,7 @@ import { PROPERTIES_HEADING } from "@/constants/pageHeadings";
 import { CURSE_LABEL, STONE_PORTRAIT_SIZES } from "@/constants/stones";
 import { formatDate } from "@/utils/view/dates";
 import { getRunePersonality } from "@/utils/view/runePersonality";
-import { getStoneTitle } from "@/utils/view/stones";
+import { formatKarmicPower, getStoneTitle } from "@/utils/view/stones";
 
 import { ReportChapter } from "./ReportChapter";
 import { ShareRune } from "./ShareRune";
@@ -42,6 +42,7 @@ export const Stone = () => {
           )
         }
       >
+        <p>Karmic power {formatKarmicPower(stone.karmicPower)}</p>
         {stone.paintedOn && <p>Painted on {formatDate(new Date(stone.paintedOn))}</p>}
       </StoneHeaderPanel>
       <div className={styles.page}>

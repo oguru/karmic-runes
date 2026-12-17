@@ -7,7 +7,12 @@ import {
   MAX_TRANSFORMATIONS_LIMIT,
   MODERATION_MODES
 } from "@/constants/settings";
-import { CHAPTER_LIMITS, IMAGE_ALT_LIMIT, STONE_LIMITS } from "@/constants/stones";
+import {
+  CHAPTER_LIMITS,
+  IMAGE_ALT_LIMIT,
+  KARMIC_POWER_LIMITS,
+  STONE_LIMITS
+} from "@/constants/stones";
 import { secondsFromDateOnly } from "@/utils/dates/dateOnly";
 
 import { IMAGE_ID } from "./photos/imageResponse";
@@ -23,6 +28,12 @@ export const stoneFieldsSchema = z.object({
   lore: z.string().trim().max(STONE_LIMITS.lore),
   paintedOn: z.union([z.literal(""), z.iso.date()]).transform(blankToNull),
   traits: traitsSchema,
+  startingKarmicPower: z
+    .string()
+    .trim()
+    .min(1)
+    .transform(Number)
+    .pipe(z.int().min(KARMIC_POWER_LIMITS.min).max(KARMIC_POWER_LIMITS.max)),
   featured: z.boolean(),
   pebble: z.literal(PEBBLE_SHAPES).nullable()
 });

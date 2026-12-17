@@ -7,6 +7,7 @@ export const toStoneFields = (stone: AdminStone): AdminStoneFields => ({
   lore: stone.lore,
   paintedOn: stone.paintedOn ?? "",
   traits: stone.traits,
+  startingKarmicPower: String(stone.startingKarmicPower),
   featured: stone.featured,
   pebble: stone.pebble
 });

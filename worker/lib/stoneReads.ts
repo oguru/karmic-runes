@@ -6,6 +6,7 @@ import { type PublicStone } from "@/models/stones/PublicStone";
 import { type StoneVisibility } from "@/models/stones/StoneVisibility";
 import { type PebbleShape } from "@/models/ui/PebbleShape";
 
+import { calculateKarmicPower } from "./karmicPower";
 import { type Page, toPage } from "./paging";
 import { parseTraits } from "./traits";
 import { describeWhereabouts, type WhereaboutsChapter } from "./whereabouts";
@@ -62,6 +63,8 @@ type StoneRow<Visibility extends StoneVisibility> = Omit<StoneSummaryRow, "visib
   lore: string;
   painted_on: string | null;
   traits: string;
+  karmic_power: number;
+  chapter_count: number;
 };
 
 export type EventRow = {
@@ -233,7 +236,9 @@ export const getStone = async <Visibility extends StoneVisibility>(
   const [stoneRow, portraitRows] = await Promise.all([
     db
       .prepare(
-        `SELECT ${summaryColumns(source)}, s.lore, s.painted_on, s.traits ${withWhereabouts(source)}
+        `SELECT ${summaryColumns(source)}, s.lore, s.painted_on, s.traits, s.karmic_power,
+           (SELECT COUNT(*) FROM ${source.events} WHERE stone_id = s.id) AS chapter_count
+         ${withWhereabouts(source)}
          WHERE s.id = ?`
       )
       .bind(id)
@@ -248,6 +253,8 @@ export const getStone = async <Visibility extends StoneVisibility>(
     lore: stoneRow.lore,
     paintedOn: stoneRow.painted_on,
     traits: parseTraits(stoneRow.traits),
+    startingKarmicPower: stoneRow.karmic_power,
+    karmicPower: calculateKarmicPower(stoneRow.karmic_power, stoneRow.chapter_count),
     visibility: stoneRow.visibility
   };
 };

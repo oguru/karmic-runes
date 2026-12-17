@@ -1,4 +1,4 @@
-# Data model
+﻿# Data model
 
 D1 (SQLite) is the single authority for what exists and what is public. KV holds photograph bytes only. Terms follow [CONTEXT.md](../../CONTEXT.md); in code a rune is a `stone` and a chapter is an `event`.
 
@@ -41,6 +41,7 @@ CREATE TABLE stones (
   traits TEXT NOT NULL DEFAULT '[]' CHECK (json_valid(traits) AND length(traits) <= 2000),
   visibility TEXT NOT NULL DEFAULT 'draft' CHECK (visibility IN ('draft', 'published', 'archived')),
   featured INTEGER NOT NULL DEFAULT 0 CHECK (featured IN (0, 1)),
+  karmic_power INTEGER NOT NULL DEFAULT 1 CHECK (karmic_power BETWEEN 1 AND 1000000), -- added by migration 0007; the starting value, see Karmic power below
   pebble INTEGER CHECK (pebble IS NULL OR pebble BETWEEN 1 AND 5), -- added by migration 0005; the photograph's frame shape, NULL = chosen automatically from the number
   created_at INTEGER NOT NULL,
   updated_at INTEGER NOT NULL
@@ -136,9 +137,9 @@ CREATE TABLE settings (
   home_order TEXT NOT NULL DEFAULT 'featured' CHECK (home_order IN ('featured', 'newest'))
 );
 
--- as redefined by migration 0003, which keys the views by `stones.number` (0005 adds `pebble`)
+-- as redefined by migration 0003, which keys the views by `stones.number` (0005 adds `pebble`, 0007 adds `karmic_power`)
 CREATE VIEW public_stones AS
-SELECT number AS id, name, tagline, lore, painted_on, traits, visibility, featured, pebble
+SELECT number AS id, name, tagline, lore, painted_on, traits, visibility, featured, pebble, karmic_power
 FROM stones WHERE visibility IN ('published', 'archived');
 
 CREATE VIEW public_events AS
@@ -165,6 +166,7 @@ Foreign keys have no `ON DELETE CASCADE` on purpose: deleting images means delet
 - `visibility`: `draft` (admin only), `published` (listed, accepts finds), `archived` ("retired": page stays readable, unlisted, no new finds).
 - Allowed changes: draft to published, published to draft (unpublish) or archived, archived to published. Only a draft that was never published (no `number`) can be deleted, which removes its chapters and photographs too. Publishing needs a name, an approved portrait and an approved `released` chapter with a place; the API refuses it otherwise and lists what is missing.
 - Everything else flavourful is a trait: `traits` is an ordered JSON array of `{ "label": "Alignment", "value": "Chaotic Good" }` (at most 8, label up to 24 characters, value up to 80, rendered as plain text). Blessing, power and alignment live here.
+- **Karmic power** is read, not stored: `stones.karmic_power` is the admin's starting value (1 to 1,000,000, default 1), and the power shown is that value doubled for every approved chapter after the first (the release), so a rune shows its starting value until it has a second chapter. It is computed once in `worker/lib/karmicPower.ts` and capped at `Number.MAX_SAFE_INTEGER`.
 - **Cursed stones need no schema.** A curse and how to lift it are two traits plus a line of lore. If the idea sticks and needs filtering or a dedicated panel, promote it to columns by migration then.
 - Lore is plain text with paragraph breaks. No HTML or markdown in v1, so there is nothing to sanitise.
 
