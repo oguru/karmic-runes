@@ -155,7 +155,7 @@ The repo already contains ESLint, Prettier and TypeScript configs (`eslint.confi
 - The React Compiler runs through `@rolldown/plugin-babel` with `reactCompilerPreset`, because `@vitejs/plugin-react` 6 has no `babel` option.
 - Formatting is Prettier (width 100, double quotes, no trailing commas) plus ESLint `--fix`, applied on save. ESLint does not run Prettier, so `npm run format` formats and `npm run check` verifies. `.prettierignore` excludes `*.md` and `*.mdc`.
 - `no-console` allows only `warn` and `error`, which is what Worker logging uses. Logs never contain addresses, tokens or photograph data.
-- Scripts: `dev`, `build`, `preview`, `lint`, `lint:fix`, `format`, `format:check`, `tsc` (`tsc -b`), `cf-typegen`, `db:migrate`, `db:migrate:remote`, `db:seed`, `db:seed:photos`, `backup`, `restore:photos` and `check` (lint, Prettier check, type-check, build). `e2e`, `e2e:wip` and `e2e:steps` (Playwright with `playwright-bdd`, see [testing](testing.md#running-the-scenarios)).
+- Scripts: `dev`, `build`, `preview`, `lint`, `lint:fix`, `format`, `format:check`, `tsc` (`tsc -b`), `cf-typegen`, `db:migrate`, `db:migrate:remote`, `db:reset-limits`, `db:seed`, `db:seed:photos`, `backup`, `restore:photos` and `check` (lint, Prettier check, type-check, build). `e2e`, `e2e:wip` and `e2e:steps` (Playwright with `playwright-bdd`, see [testing](testing.md#running-the-scenarios)).
 
 ## Dependencies
 

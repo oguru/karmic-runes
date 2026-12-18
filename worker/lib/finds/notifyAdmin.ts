@@ -5,25 +5,34 @@ import { readEmailErrorCode } from "../readEmailErrorCode";
 import { readInboxes } from "../readInboxes";
 import { SITE_SENDER } from "../siteSender";
 
-const WEBHOOK_TIMEOUT_MS = 5000;
+const TELEGRAM_API_URL = "https://api.telegram.org";
+const PHONE_ALERT_TIMEOUT_MS = 5000;
 
 type AdminNotificationEnv = Pick<
   Env,
-  "NOTIFY_WEBHOOK_URL" | "EMAIL" | "CONTACT_INBOX" | "PUBLIC_ORIGIN"
+  "TELEGRAM_BOT_TOKEN" | "TELEGRAM_CHAT_ID" | "EMAIL" | "CONTACT_INBOX" | "PUBLIC_ORIGIN"
 >;
 
-const pingWebhook = async (webhookUrl: string, runeNumber: number) => {
-  if (!webhookUrl) return;
+const messagePhone = async (
+  { TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID }: AdminNotificationEnv,
+  runeNumber: number
+) => {
+  if (!TELEGRAM_BOT_TOKEN || !TELEGRAM_CHAT_ID) return;
 
   try {
-    await fetch(webhookUrl, {
+    const response = await fetch(`${TELEGRAM_API_URL}/bot${TELEGRAM_BOT_TOKEN}/sendMessage`, {
       method: "POST",
-      headers: { "Content-Type": "text/plain" },
-      body: `A find is waiting on rune ${runeNumber}`,
-      signal: AbortSignal.timeout(WEBHOOK_TIMEOUT_MS)
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        chat_id: TELEGRAM_CHAT_ID,
+        text: `A find is waiting on rune ${runeNumber}`
+      }),
+      signal: AbortSignal.timeout(PHONE_ALERT_TIMEOUT_MS)
     });
+
+    if (!response.ok) console.error(`Phone alert refused: ${response.status}`);
   } catch (error) {
-    console.error("Admin notification failed", error instanceof Error ? error.message : "unknown");
+    console.error("Phone alert failed", error instanceof Error ? error.message : "unknown");
   }
 };
 
@@ -49,10 +58,10 @@ const emailInbox = async (
 
 /**
  * Tells the curator a find is waiting, naming only the rune: by email to the private inboxes, and by
- * a plain-text POST to the webhook address if one is set (to reach a phone, for instance). Each
- * does nothing when its setting is empty, and a failure is logged and otherwise ignored so it
+ * a Telegram message from the site's bot if its token and chat are set (to reach a phone). Each
+ * does nothing when its settings are empty, and a failure is logged and otherwise ignored so it
  * never affects the find.
  */
 export const notifyAdmin = async (env: AdminNotificationEnv, runeNumber: number): Promise<void> => {
-  await Promise.all([pingWebhook(env.NOTIFY_WEBHOOK_URL, runeNumber), emailInbox(env, runeNumber)]);
+  await Promise.all([messagePhone(env, runeNumber), emailInbox(env, runeNumber)]);
 };

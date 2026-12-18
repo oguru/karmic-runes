@@ -25,7 +25,7 @@ Accounts, configuration, deployment, backups, migration and runbooks for a one-p
 | `TURNSTILE_SECRET` | Secret | |
 | `IP_HASH_SECRET` | Secret | Rotating only resets rate-limit counters |
 | `AUTH_COOKIE_SECRET` | Secret | Rotating invalidates in-flight sign-ins |
-| `NOTIFY_WEBHOOK_URL` | Secret, optional | Phone ping when a find is left pending: a plain-text POST naming the rune. A free [ntfy](https://ntfy.sh) topic URL (`https://ntfy.sh/<long random topic>`, with the ntfy app subscribed to it) works as is |
+| `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` | Secrets, optional | Phone ping when a find is left pending: a Telegram message from the site's bot to your chat, naming the rune. Both are needed; [setup](#phone-alerts) |
 | `CONTACT_INBOX` | Secret | The verified personal address, or several separated by commas, that contact notes, "a find is waiting" emails and the Worker's forwarding of `hello@` go to; never in the repo or the page. Unset, `POST /api/contact` answers 503 and no find email is sent |
 | `EMAIL` | Binding (`send_email`) | Sends the contact notes; in `wrangler.jsonc` |
 
@@ -44,9 +44,19 @@ A note sent from `/contact` is emailed to the curator by the Worker and stored n
 5. **Set the secret.** `npx wrangler secret put CONTACT_INBOX`, and enter the verified address, or all of them separated by commas (each must be a verified destination address).
 6. **Deploy, then test.** Send a note from `/contact`. It should arrive from "Karmic Runes website" with the visitor's name in the subject, and Reply must address the visitor, not `hello@`.
 
-Locally, `.dev.vars` needs `CONTACT_INBOX` set to any address. `npm run dev` does not send: it logs the message and writes its text to `.wrangler/tmp/email/`. The Turnstile test token is single use per day, so clear the counters between attempts: `npx wrangler d1 execute karmic-runes --local --command "DELETE FROM rate_limits"`.
+Locally, `.dev.vars` needs `CONTACT_INBOX` set to any address. `npm run dev` does not send: it logs the message and writes its text to `.wrangler/tmp/email/`. The Turnstile test token is single use per day, so clear the counters between attempts with `npm run db:reset-limits`.
 
-If a note is refused with "could not be sent", the Worker log has `contact email not sent: <code>` (the code only, never the address); a find alert that fails logs `Admin email not sent: <code>` and never affects the find. `E_RECIPIENT_PLAN_RESTRICTED` means `CONTACT_INBOX` is not a verified destination address; `E_SENDER_NOT_VERIFIED` means the sending domain is not onboarded.
+If a note is refused with "could not be sent", the Worker log has `contact email not sent: <code>` (the code only, never the address); a find alert that fails logs `Admin email not sent: <code>`, and a phone ping that fails logs `Phone alert refused: <status>` or `Phone alert failed: <reason>`. Neither affects the find. Watch them live with `npx wrangler tail` while a find is sent. `E_RECIPIENT_PLAN_RESTRICTED` means `CONTACT_INBOX` is not a verified destination address; `E_SENDER_NOT_VERIFIED` means the sending domain is not onboarded.
+
+## Phone alerts
+
+Optional, and free. A Telegram bot messages your phone when a find is left pending. ntfy.sh is not used: it blocks many of Cloudflare's shared outgoing addresses (timeouts) and caps each at 250 messages a day across every Worker, so alerts from a Worker often never arrive.
+
+1. In Telegram, message `@BotFather`, send `/newbot`, and pick a name and a username ending in `bot`. It replies with the bot's token.
+2. Open your new bot and press Start (a bot cannot message you until you do).
+3. Find your chat id: open `https://api.telegram.org/bot<token>/getUpdates` in a browser and read `"chat":{"id":<number>`. The token is a password, so share it nowhere.
+4. `npx wrangler secret put TELEGRAM_BOT_TOKEN` and `npx wrangler secret put TELEGRAM_CHAT_ID`, then deploy. Locally, leave both empty in `.dev.vars` and nothing is sent.
+
 ## Deploying
 
 There is one environment, production. `workers_dev` is on only until launch, then off, with preview URLs off.

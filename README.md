@@ -34,6 +34,7 @@ npm run lint:fix     ESLint with fixes (import order and the rest)
 npm run cf-typegen   regenerate worker-configuration.d.ts after editing wrangler.jsonc or .dev.vars.example
 npm run db:migrate   apply migrations/ to the local D1 database
 npm run db:migrate:remote  apply migrations/ to the production D1 database, before deploying code that needs them
+npm run db:reset-limits  clear the local rate limits and used Turnstile tokens (the dummy token is single use per day, so run this between local submissions)
 npm run db:seed      reset the local D1 database to four sample runes (three published, one retired, plus a hidden draft) and write their sample WebPs to local KV
 npm run db:seed:photos  optional: cut your own portraits for the three sample runes from scripts/seed/local/originals/ (then run db:seed)
 npm run backup       export the production D1 database and every photograph to backups/<timestamp>/ (add --local for local state)

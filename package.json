@@ -15,6 +15,7 @@
     "cf-typegen": "wrangler types --env-file .dev.vars.example",
     "db:migrate": "wrangler d1 migrations apply karmic-runes --local",
     "db:migrate:remote": "wrangler d1 migrations apply karmic-runes --remote",
+    "db:reset-limits": "wrangler d1 execute karmic-runes --local --command \"DELETE FROM rate_limits\"",
     "db:seed": "node scripts/seed.mjs",
     "db:seed:photos": "node scripts/buildSeedPhotos.mjs",
     "backup": "node scripts/backup.mjs",

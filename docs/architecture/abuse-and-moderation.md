@@ -115,7 +115,7 @@ An attacker willing to send enough traffic can spend the shared daily Workers, D
 
 ### Recommendation: approve before publishing
 
-`manual` is the default. Photographs are the only user-generated content, volume is tiny, and one inappropriate public image costs far more than a delay. The cost is lag, so the confirmation sets expectations ("The curator checks every find; yours will appear soon") and the finder is never blocked waiting. Each find left pending emails the curator's inbox (`CONTACT_INBOX`) and, if `NOTIFY_WEBHOOK_URL` is set, pings the admin phone, with the stone number only and no personal data. If review becomes a chore, set `auto`: finds publish immediately and reports plus after-the-fact review take over. In both modes any text containing `http://`, `https://` or `www.` is held for review, and links are never rendered as clickable.
+`manual` is the default. Photographs are the only user-generated content, volume is tiny, and one inappropriate public image costs far more than a delay. The cost is lag, so the confirmation sets expectations ("The curator checks every find; yours will appear soon") and the finder is never blocked waiting. Each find left pending emails the curator's inbox (`CONTACT_INBOX`) and, if `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID` are set, messages the admin phone, with the stone number only and no personal data. If review becomes a chore, set `auto`: finds publish immediately and reports plus after-the-fact review take over. In both modes any text containing `http://`, `https://` or `www.` is held for review, and links are never rendered as clickable.
 
 Text is plain: control characters stripped, whitespace collapsed, lengths capped, rendered by React as text.
 
