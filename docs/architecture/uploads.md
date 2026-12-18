@@ -13,7 +13,7 @@ The single source for upload constants (`src/constants/uploads.ts`).
 | Client: largest original accepted | 20 MB | Phone photos are 2 to 12 MB; stops absurd files before decoding |
 | Client: output long edge | 1,600 px, never upscaled | Enough for a 2x hero and a lightbox |
 | Client: output | JPEG, quality 0.85 | `canvas.toBlob` JPEG is universal; typically 250 to 600 KB |
-| Shorter edge, minimum | 480 px (client and server) | Rejects icons and tracking pixels |
+| Shorter edge, minimum | 320 px (client and server) | Rejects icons and tracking pixels |
 | Server: long edge, maximum | 2,400 px | Headroom over the client's 1,600 |
 | Server: pixel count, maximum | 6,000,000 | Bounds decode memory and time |
 | Server: request body, maximum | 3.25 MiB, image part 3 MiB | Enforced while streaming, not only from `Content-Length` |
@@ -31,11 +31,15 @@ Built as `readPhoto` and `cropPhoto` (`src/utils/photos/`) and the `PhotoPicker`
 1. Two buttons: **Take a photo** (`capture="environment"`) and **Choose a photo**. `accept="image/jpeg,image/png,image/webp"`, explicitly restricted and omitting HEIC, which makes iOS convert HEIC to JPEG on selection (to confirm on device in POC-9).
 2. Sniff the first bytes, not `file.type`. A genuine HEIC that arrives anyway gets a friendly message; the server never accepts it.
 3. Decode with `createImageBitmap(file, { imageOrientation: "from-image" })`, falling back to an `<img>` decode. Orientation is applied, so rotated phone photos come out upright.
-4. Reject below 480 px or above 20 MB with a plain-English message and a "choose another" action. Steps 1 to 4 are `readPhoto`, which keeps the decoded photograph open for step 5.
-5. Show the photograph in a crop frame (`PhotoCropper`): drag to reposition, pinch or the Zoom slider to zoom, with sliders for moving without a pointer. The frame takes the photograph's own shape, kept between 4:5 and 5:4, except for a portrait, which is cropped square (`PORTRAIT_ASPECT`) with the rune's frame shape (`stones.pebble`) drawn over it as an outline, the part outside it dimmed. Zoom stops where the kept part would have a shorter side under 480 px, so the result is always accepted. In the find form the frame is the preview and the crop is applied when the find is sent, so there is nothing to confirm; in the admin's `PhotoPicker` the frame has a **Use this photo** button beside **Choose another**, and nothing is uploaded until it is pressed (no original is kept, so a photograph's crop cannot be redone afterwards: replace the photograph instead).
-6. `cropPhoto` (when the find is sent, or the admin confirms) draws only the kept part from the full-resolution decode to a canvas, no longer than 1,600 px, and `toBlob("image/jpeg", 0.85)`. Re-encoding strips EXIF, including GPS, before anything leaves the phone. If the blob exceeds 2.5 MiB, it is re-encoded once at quality 0.7. Rotate is a backlog item.
+4. Reject below 320 px or above 20 MB with a plain-English message and a "choose another" action. Steps 1 to 4 are `readPhoto`, which keeps the decoded photograph open for step 5.
+5. Show the photograph in a crop frame (`PhotoCropper`): drag to reposition, pinch or the Zoom slider to zoom, with sliders for moving without a pointer, and a **Rotate** button that turns the photograph a quarter turn clockwise (the crop starts again, and with no frame the crop's shape follows the turned photograph). The frame takes the photograph's own shape, kept between 4:5 and 5:4, except for a portrait, which is cropped square (`PORTRAIT_ASPECT`) with the rune's frame shape (`stones.pebble`) drawn over it as an outline, the part outside it dimmed. Zoom stops where the kept part would have a shorter side under 320 px, so the result is always accepted. In the find form the frame is the preview and the crop is applied when the find is sent, so there is nothing to confirm; in the admin's `PhotoPicker` the frame has a **Use this photo** button beside **Choose another**, and nothing is uploaded until it is pressed (no original is kept, so the stored photograph cannot be cropped wider afterwards: reframe it, below, or replace it).
+6. `cropPhoto` (when the find is sent, or the admin confirms) draws only the kept part from the full-resolution decode (turned if it was rotated) to a canvas, no longer than 1,600 px, and `toBlob("image/jpeg", 0.85)`. Re-encoding strips EXIF, including GPS, before anything leaves the phone. If the blob exceeds 2.5 MiB, it is re-encoded once at quality 0.7.
 7. Send with `XMLHttpRequest` for upload progress, with an `Idempotency-Key` (a fresh UUID per attempt) and the Turnstile token in headers. On a network failure the same key is retried; after a server error a new key is used.
 8. Plain Canvas is used instead of `browser-image-compression`: that package was last published in March 2023 and loads its worker from a CDN, which our CSP forbids.
+
+### Reframing a stored photograph
+
+**Adjust framing** in `PhotoManager` reopens the same `PhotoCropper` (`PhotoAdjuster`) on the stored large variant, to change rotation, zoom and position without replacing the photograph. Nothing is re-encoded or re-uploaded: a stored photograph is already two lossy passes in (the client JPEG, then the WebP), a third would only cost quality, and zooming in would need pixels that are no longer there. The result is saved as the photograph's framing (`view_*`, see [data-model](data-model.md#schema)) with `PUT /api/admin/images/:id/view`, and the page shows it with CSS. The crop converts to and from that framing in `src/utils/photos/cropGeometry.ts`. The reframe can only show what was stored, so zoom stops where the visible part would be under 320 px, and the crop cannot reach beyond the stored edges.
 
 ## Server pipeline (the security boundary)
 
@@ -74,7 +78,7 @@ A refused upload returns `{ code, message }`; the message is written for the per
 | `unsupported_type` | 415 | Not JPEG, PNG or WebP by magic bytes, or animated |
 | `missing_photo` | 422 | Not multipart, or no `photo` part |
 | `invalid_image` | 422 | The Images binding cannot read it, or disagrees with the magic bytes or size |
-| `image_too_small` | 422 | Shorter edge under 480 px |
+| `image_too_small` | 422 | Shorter edge under 320 px |
 | `image_too_large` | 422 | Longer edge over 2,400 px or over 6,000,000 pixels |
 | `processing_failed` | 500 | The binding failed, or an output failed the sanitiser or verifier |
 

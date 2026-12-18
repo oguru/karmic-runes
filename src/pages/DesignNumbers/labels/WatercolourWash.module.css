@@ -1,0 +1,72 @@
+.wash {
+  --hue: var(--colour-water);
+  --strength: 90%;
+  --pigment: color-mix(in srgb, var(--hue) var(--strength), var(--colour-paper));
+
+  position: absolute;
+  inset: auto -9% -17% auto;
+  display: block;
+  width: calc(10.5em + var(--digits, 1) * 0.8em);
+  aspect-ratio: 4 / 3;
+}
+
+.wash[data-tone="2"] {
+  --hue: var(--colour-lantern);
+  --strength: 78%;
+}
+
+.wash[data-tone="3"] {
+  --hue: var(--colour-moss-soft);
+  --strength: 80%;
+}
+
+.wash[data-tone="4"] {
+  --hue: var(--colour-clay);
+  --strength: 62%;
+}
+
+.wash[data-tone="5"] {
+  --hue: var(--colour-berry);
+  --strength: 48%;
+}
+
+.paint {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.paint path {
+  fill: var(--pigment);
+  fill-opacity: 0.86;
+}
+
+.number {
+  position: absolute;
+  inset: 52% auto auto 58%;
+  color: var(--colour-ink);
+  font-family: var(--font-hand);
+  font-size: 1.9em;
+  line-height: 1;
+  rotate: -5deg;
+  translate: -50% -50%;
+  white-space: nowrap;
+}
+
+:global([data-context="hero"]) .wash {
+  --strength: 58%;
+
+  inset: -20% -34% auto auto;
+  z-index: 1;
+}
+
+:global([data-context="hero"]) .paint path {
+  fill-opacity: 1;
+}
+
+:global([data-context="hero"]) .number {
+  color: var(--colour-night);
+  font-size: 2.5em;
+}

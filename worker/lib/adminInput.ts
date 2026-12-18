@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { PEBBLE_SHAPES } from "@/constants/pebbles";
+import { MAX_PHOTO_ZOOM, QUARTER_TURNS } from "@/constants/photoView";
 import {
   HOME_ORDERS,
   MAX_STORAGE_CAP_BYTES,
@@ -14,6 +15,7 @@ import {
   STONE_LIMITS
 } from "@/constants/stones";
 import { secondsFromDateOnly } from "@/utils/dates/dateOnly";
+import { clampPhotoView } from "@/utils/photos/photoView";
 
 import { IMAGE_ID } from "./photos/imageResponse";
 import { traitsSchema } from "./traits";
@@ -68,6 +70,18 @@ export const chapterFieldsSchema = z.union([releasedSchema, noteSchema]).transfo
 export type ChapterUpdate = z.output<typeof chapterFieldsSchema>;
 
 export const imageAltSchema = z.object({ alt: optionalText(IMAGE_ALT_LIMIT) });
+
+export const imageViewSchema = z
+  .object({
+    turns: z
+      .int()
+      .min(0)
+      .max(QUARTER_TURNS - 1),
+    zoom: z.number().min(1).max(MAX_PHOTO_ZOOM),
+    x: z.number().min(0).max(1),
+    y: z.number().min(0).max(1)
+  })
+  .transform(clampPhotoView);
 
 export const imageOrderSchema = z.object({
   ids: z.array(z.string().regex(IMAGE_ID)).min(1).max(99)

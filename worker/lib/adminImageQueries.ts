@@ -1,4 +1,5 @@
 import { MAX_PHOTOS_PER_CHAPTER } from "@/constants/uploads";
+import { type PhotoView } from "@/models/photos/PhotoView";
 
 import { deletePhoto } from "./photos/photoStorage";
 
@@ -27,6 +28,14 @@ export const hasRoomForChapterPhoto = async (db: D1Database, eventId: number) =>
 
 export const setImageAlt = async (db: D1Database, id: string, alt: string | null) => {
   await db.prepare("UPDATE images SET alt = ? WHERE id = ?").bind(alt, id).run();
+};
+
+/** Saves how a photograph is framed when shown. The stored photograph itself is not touched. */
+export const setImageView = async (db: D1Database, id: string, view: PhotoView) => {
+  await db
+    .prepare("UPDATE images SET view_turns = ?, view_zoom = ?, view_x = ?, view_y = ? WHERE id = ?")
+    .bind(view.turns, view.zoom, view.x, view.y, id)
+    .run();
 };
 
 /**

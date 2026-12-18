@@ -1,55 +1,199 @@
 .seal {
+  --seal-wax: var(--colour-berry);
+  --seal-wax-light: color-mix(in srgb, var(--seal-wax) 58%, var(--colour-paper));
+  --seal-wax-dark: color-mix(in srgb, var(--seal-wax) 72%, var(--colour-ink));
+  --seal-box: var(--seal-size, var(--seal-base));
+  --seal-unit: calc(var(--seal-box) / 100);
+
   position: relative;
+  isolation: isolate;
   display: grid;
   flex: none;
   place-content: center;
   justify-items: center;
-  width: var(--seal-size, 5.5rem);
+  width: var(--seal-box);
   aspect-ratio: 1;
   margin: 0;
-  border-radius: var(--shape-pebble-3);
-  background: radial-gradient(
-    circle at 32% 26%,
-    color-mix(in srgb, var(--colour-berry) 72%, var(--colour-paper)),
-    var(--colour-berry) 42%,
-    color-mix(in srgb, var(--colour-berry) 82%, var(--colour-ink))
-  );
-  box-shadow:
-    inset 0 0 0 0.2rem color-mix(in srgb, var(--colour-berry) 78%, var(--colour-ink)),
-    0 0.35rem 0.6rem -0.2rem color-mix(in srgb, var(--colour-ink) 55%, transparent);
   color: var(--colour-paper);
+  filter: drop-shadow(
+    0 calc(var(--seal-unit) * 5) calc(var(--seal-unit) * 6)
+      color-mix(in srgb, var(--colour-ink) 50%, transparent)
+  );
   font-family: var(--font-display);
-  font-size: var(--text-sm);
   font-weight: 700;
   line-height: 1;
   text-align: center;
+  text-shadow: 0 calc(var(--seal-unit) * 1.2) 0
+    color-mix(in srgb, var(--seal-wax-dark) 85%, transparent);
   transform: rotate(-8deg);
 }
 
-.seal::before {
+.small {
+  --seal-base: 3rem;
+}
+
+.medium {
+  --seal-base: 4rem;
+}
+
+.large {
+  --seal-base: 5rem;
+}
+
+.pinned {
+  position: absolute;
+  inset: calc(var(--seal-box) * -0.15) auto auto calc(var(--seal-box) * -0.15);
+  z-index: 1;
+}
+
+.wax {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(circle at 30% 24%, var(--seal-wax-light), transparent 48%),
+    radial-gradient(circle, var(--seal-wax) 54%, var(--seal-wax-dark));
+  clip-path: polygon(
+    95.4% 52.3%,
+    95.6% 55.6%,
+    95.1% 59%,
+    94.1% 62.2%,
+    92.5% 65.2%,
+    90.6% 68.1%,
+    88.6% 70.7%,
+    86.6% 73.2%,
+    84.7% 75.6%,
+    82.9% 78.1%,
+    81.2% 80.7%,
+    79.4% 83.3%,
+    77.5% 85.8%,
+    75.2% 88.1%,
+    72.7% 89.9%,
+    69.8% 91.4%,
+    66.8% 92.3%,
+    63.7% 92.9%,
+    60.6% 93.3%,
+    57.6% 93.6%,
+    54.6% 93.9%,
+    51.7% 94.2%,
+    48.7% 94.7%,
+    45.8% 95.1%,
+    42.7% 95.5%,
+    39.6% 95.5%,
+    36.5% 95.4%,
+    33.4% 94.9%,
+    30.3% 94.3%,
+    27.2% 93.4%,
+    24% 92.5%,
+    20.9% 91.4%,
+    17.7% 90%,
+    14.7% 88.4%,
+    11.9% 86.4%,
+    9.5% 83.9%,
+    7.7% 81%,
+    6.5% 77.8%,
+    5.8% 74.3%,
+    5.7% 70.8%,
+    5.8% 67.4%,
+    6% 64.1%,
+    6% 61%,
+    5.9% 58.1%,
+    5.6% 55.2%,
+    5.1% 52.3%,
+    4.7% 49.3%,
+    4.4% 46.2%,
+    4.5% 43.2%,
+    5% 40.1%,
+    5.9% 37.2%,
+    7% 34.3%,
+    8.3% 31.5%,
+    9.7% 28.8%,
+    11.2% 26.1%,
+    12.8% 23.4%,
+    14.6% 20.7%,
+    16.6% 18.2%,
+    18.9% 16%,
+    21.5% 14%,
+    24.2% 12.4%,
+    27.2% 11%,
+    30.1% 9.9%,
+    33.1% 8.8%,
+    36.2% 7.8%,
+    39.2% 6.7%,
+    42.4% 5.7%,
+    45.6% 4.9%,
+    48.9% 4.5%,
+    52.3% 4.6%,
+    55.5% 5.3%,
+    58.6% 6.7%,
+    61.4% 8.7%,
+    63.9% 11%,
+    66.2% 13.5%,
+    68.3% 15.8%,
+    70.3% 18%,
+    72.5% 20%,
+    74.7% 21.8%,
+    77% 23.5%,
+    79.4% 25.3%,
+    81.8% 27.2%,
+    84% 29.3%,
+    86% 31.6%,
+    87.9% 34.2%,
+    89.6% 36.9%,
+    91.1% 39.7%,
+    92.5% 42.6%,
+    93.8% 45.7%,
+    94.8% 48.9%
+  );
+}
+
+.wax::before,
+.wax::after {
   content: "";
   position: absolute;
-  inset: 0.45rem;
-  border: 2px dotted color-mix(in srgb, var(--colour-paper) 55%, transparent);
-  border-radius: inherit;
+  border-radius: 50%;
+}
+
+.wax::before {
+  inset: 15%;
+  background: radial-gradient(
+    circle at 66% 72%,
+    color-mix(in srgb, var(--seal-wax-light) 40%, transparent),
+    transparent 62%
+  );
+  box-shadow:
+    inset 0 calc(var(--seal-unit) * 2) calc(var(--seal-unit) * 4)
+      color-mix(in srgb, var(--seal-wax-dark) 85%, transparent),
+    0 calc(var(--seal-unit) * 1.2) 0 color-mix(in srgb, var(--seal-wax-light) 55%, transparent);
+}
+
+.wax::after {
+  inset: 9%;
+  border: max(1.5px, calc(var(--seal-unit) * 2)) dotted
+    color-mix(in srgb, var(--colour-paper) 50%, transparent);
 }
 
 .prefix {
-  font-size: 0.75rem;
+  padding-inline-start: var(--tracking-label);
+  font-size: max(0.5625rem, calc(var(--seal-unit) * 14));
   letter-spacing: var(--tracking-label);
   text-transform: uppercase;
 }
 
 .number {
-  font-size: 1.875rem;
+  font-size: max(0.8rem, calc(var(--seal-unit) * 34));
+}
+
+.seal[data-digits="3"] .number {
+  font-size: max(0.7rem, calc(var(--seal-unit) * 28));
 }
 
 .seal[data-digits="4"] .number {
-  font-size: 1.375rem;
+  font-size: max(0.62rem, calc(var(--seal-unit) * 22));
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .seal {
+  .large {
     animation: stamp var(--duration-slow) var(--ease-spring) both;
   }
 }

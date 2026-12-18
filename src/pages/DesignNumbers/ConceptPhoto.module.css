@@ -1,0 +1,26 @@
+.photo {
+  --label-ink: var(--colour-ink);
+  --label-soft: var(--colour-ink-soft);
+  --label-accent: var(--colour-berry);
+
+  position: relative;
+  container-type: inline-size;
+}
+
+.photo[data-context="header"],
+.photo[data-context="hero"] {
+  --label-ink: var(--colour-paper);
+  --label-soft: color-mix(in srgb, var(--colour-paper) 78%, var(--colour-night));
+  --label-accent: var(--colour-lantern-soft);
+}
+
+.layer {
+  position: absolute;
+  inset: 0;
+  font-size: clamp(0.45rem, 4.4cqw, 1.5rem);
+  pointer-events: none;
+}
+
+.photo[data-context="hero"] .layer {
+  font-size: clamp(0.5rem, 6.8cqw, 1.1rem);
+}

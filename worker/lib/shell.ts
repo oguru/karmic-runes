@@ -55,10 +55,16 @@ const metaTags = (
 };
 
 /** Starts the portrait download while the HTML is parsed, matching the `srcset` and `sizes` of the rendered image. */
-const portraitPreloadTag = ({ status, noindex, portrait }: ShellPage) =>
-  status === 404 || noindex || !portrait
-    ? ""
-    : `<link rel="preload" as="image" fetchpriority="high" href="${escapeHtml(getImageUrl(portrait.id, "large"))}" imagesrcset="${escapeHtml(getImageSrcSet(portrait))}" imagesizes="${escapeHtml(STONE_PORTRAIT_SIZES)}">`;
+const portraitPreloadTag = ({ status, noindex, portrait }: ShellPage) => {
+  if (status === 404 || noindex || !portrait) return "";
+
+  const srcSet = getImageSrcSet(portrait);
+  const responsive = srcSet
+    ? ` imagesrcset="${escapeHtml(srcSet)}" imagesizes="${escapeHtml(STONE_PORTRAIT_SIZES)}"`
+    : "";
+
+  return `<link rel="preload" as="image" fetchpriority="high" href="${escapeHtml(getImageUrl(portrait.id, "large"))}"${responsive}>`;
+};
 
 const siteKeyTag = (siteKey: string | undefined) =>
   siteKey ? metaTag("name", TURNSTILE_SITE_KEY_META, siteKey) : "";

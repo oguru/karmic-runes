@@ -1,0 +1,102 @@
+.moss {
+  --ground: color-mix(in srgb, var(--colour-moss) 55%, var(--colour-night));
+  --ground-light: color-mix(in srgb, var(--colour-moss-soft) 60%, var(--colour-moss));
+  --ground-soft: color-mix(in srgb, var(--colour-moss) 82%, var(--colour-night));
+  --ground-dark: color-mix(in srgb, var(--colour-night) 72%, var(--colour-moss));
+  --stone-light: color-mix(in srgb, var(--colour-lantern-soft) 38%, var(--colour-clay));
+  --stone: var(--colour-clay);
+  --stone-dark: color-mix(in srgb, var(--colour-clay) 55%, var(--colour-night));
+  --paint: var(--colour-paper);
+}
+
+.tide {
+  --ground: color-mix(in srgb, var(--colour-paper-deep) 80%, var(--colour-water));
+  --ground-light: color-mix(in srgb, var(--colour-paper) 75%, var(--colour-water));
+  --ground-soft: color-mix(in srgb, var(--colour-paper-deep) 55%, var(--colour-water));
+  --ground-dark: color-mix(in srgb, var(--colour-ink-soft) 40%, var(--colour-paper-deep));
+  --stone-light: color-mix(in srgb, var(--colour-water) 62%, var(--colour-night-glow));
+  --stone: color-mix(in srgb, var(--colour-water) 34%, var(--colour-night-glow));
+  --stone-dark: color-mix(in srgb, var(--colour-night) 82%, var(--colour-water));
+  --paint: var(--colour-paper);
+}
+
+.frost {
+  --ground: color-mix(in srgb, var(--colour-paper) 68%, var(--colour-water));
+  --ground-light: var(--colour-paper);
+  --ground-soft: color-mix(in srgb, var(--colour-paper) 48%, var(--colour-water));
+  --ground-dark: color-mix(in srgb, var(--colour-water) 62%, var(--colour-paper));
+  --stone-light: color-mix(in srgb, var(--colour-berry) 42%, var(--colour-paper));
+  --stone: color-mix(in srgb, var(--colour-berry) 78%, var(--colour-paper));
+  --stone-dark: color-mix(in srgb, var(--colour-berry) 78%, var(--colour-ink));
+  --paint: var(--colour-paper);
+}
+
+.ground {
+  fill: var(--ground);
+}
+
+.speck {
+  opacity: 0.55;
+}
+
+.toneLight {
+  fill: var(--ground-light);
+}
+
+.toneSoft {
+  fill: var(--ground-soft);
+}
+
+.toneDark {
+  fill: var(--ground-dark);
+}
+
+.groundGrain {
+  mix-blend-mode: multiply;
+  opacity: 0.22;
+}
+
+.castShadow {
+  fill: var(--colour-ink);
+  opacity: 0.4;
+}
+
+.stopLight {
+  stop-color: var(--stone-light);
+}
+
+.stopMid {
+  stop-color: var(--stone);
+}
+
+.stopDark {
+  stop-color: var(--stone-dark);
+}
+
+.stoneGrain {
+  mix-blend-mode: multiply;
+  opacity: 0.3;
+}
+
+.painted {
+  fill: none;
+  stroke: var(--paint);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.paintLine {
+  fill: none;
+  stroke: var(--paint);
+  stroke-width: 8;
+}
+
+.paintFill {
+  fill: var(--paint);
+  stroke: none;
+}
+
+.sheen {
+  fill: var(--colour-paper);
+  opacity: 0.16;
+}

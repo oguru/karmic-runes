@@ -62,7 +62,7 @@ No production code. A throwaway Worker on `workers.dev` is deleted at the end. R
 ### Slice 1.2 Database and seed (no user-visible behaviour)
 
 - [x] `migrations/0001_init.sql` from [data-model](data-model.md#schema), with `settings` seeded from the [defaults](abuse-and-moderation.md#defaults)
-- [x] Dev seed: three sample runes with chapters and sample WebP portraits written to local KV
+- [x] Dev seed: four sample runes with chapters and sample WebP portraits written to local KV
 - [x] Public read queries in `worker/lib/`, with the whereabouts rule written once
 
 ### Slice 1.3 Public read API and pages (delivers **C1**)
@@ -168,7 +168,6 @@ No production code. A throwaway Worker on `workers.dev` is deleted at the end. R
 Each becomes a slice when chosen.
 
 - Journey map: geolocation helper, nullable rounded coordinates, map view
-- Rotate in the photo picker
 - Public "passed on" flow
 - Browse filters and search by property
 - Admin notifications by email or push

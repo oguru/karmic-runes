@@ -1,27 +1,28 @@
-import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 import { photoKey } from "./lib/photoBackup.mjs";
+import { IMAGES_DIR, LOCAL_DIR, PORTRAITS_SQL, SEED_DIR, VARIANT_FILE } from "./lib/seedFiles.mjs";
 import { wrangler } from "./lib/wrangler.mjs";
 
-const SEED_DIR = join(import.meta.dirname, "seed");
-const IMAGES_DIR = join(SEED_DIR, "images");
-const VARIANT_FILE = /^(?<id>[\w-]{22})\.(?<variant>large|thumb)\.webp$/;
+const photoEntries = [IMAGES_DIR, LOCAL_DIR].filter(existsSync).flatMap((directory) =>
+  readdirSync(directory)
+    .filter((fileName) => VARIANT_FILE.test(fileName))
+    .map((fileName) => {
+      const { id, variant } = fileName.match(VARIANT_FILE).groups;
 
-const photoEntries = readdirSync(IMAGES_DIR).map((fileName) => {
-  const { id, variant } = fileName.match(VARIANT_FILE).groups;
+      return {
+        key: photoKey(id, variant),
+        value: readFileSync(join(directory, fileName)).toString("base64"),
+        base64: true
+      };
+    })
+);
 
-  return {
-    key: photoKey(id, variant),
-    value: readFileSync(join(IMAGES_DIR, fileName)).toString("base64"),
-    base64: true
-  };
-});
-
-wrangler(["d1", "execute", "karmic-runes", "--local", "--file", join(SEED_DIR, "seed.sql")], {
-  stdio: "inherit"
-});
+for (const sqlFile of [join(SEED_DIR, "seed.sql"), PORTRAITS_SQL].filter(existsSync)) {
+  wrangler(["d1", "execute", "karmic-runes", "--local", "--file", sqlFile], { stdio: "inherit" });
+}
 
 const workDir = mkdtempSync(join(tmpdir(), "karmic-runes-seed-"));
 const bulkFile = join(workDir, "photos.json");

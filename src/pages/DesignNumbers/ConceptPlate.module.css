@@ -1,0 +1,152 @@
+.plate {
+  margin-block-start: var(--size-9);
+  padding-block-start: var(--size-7);
+  border-block-start: 2px dotted var(--colour-line);
+  scroll-margin-top: var(--size-8);
+}
+
+.header {
+  display: grid;
+  gap: var(--size-4) var(--size-7);
+  margin-block-end: var(--size-7);
+}
+
+.intro,
+.notes {
+  display: grid;
+  align-content: start;
+  gap: var(--size-2);
+}
+
+.intro > *,
+.notes > * {
+  margin: 0;
+}
+
+.index {
+  color: var(--colour-clay);
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  font-weight: 700;
+  letter-spacing: var(--tracking-label);
+}
+
+.name {
+  font-size: var(--text-3xl);
+}
+
+.pick {
+  justify-self: start;
+  padding: 0 var(--size-3);
+  border-radius: var(--radius-pill);
+  background: var(--colour-lantern-soft);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+.summary {
+  color: var(--colour-clay);
+}
+
+.notes {
+  max-width: var(--width-prose);
+  font-size: var(--text-base);
+}
+
+.stageCaption {
+  margin: 0 0 var(--size-6);
+  color: var(--colour-ink-soft);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+.stages {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--size-5);
+  margin-block-start: var(--size-8);
+}
+
+.night,
+.dusk {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  margin: 0;
+  overflow: clip;
+  border-radius: var(--radius-2);
+  color: var(--colour-paper);
+}
+
+.night {
+  --colour-focus: var(--colour-lantern-soft);
+
+  gap: var(--size-6);
+  padding: var(--size-8) 0 var(--size-7);
+  background:
+    var(--texture-stars),
+    radial-gradient(ellipse at 50% 30%, var(--colour-night-glow), var(--colour-night) 75%);
+}
+
+.nightTitle {
+  font-size: var(--text-hero);
+  text-shadow: 0 0.08em 0.4em color-mix(in srgb, var(--colour-night) 70%, transparent);
+}
+
+.dusk {
+  align-content: end;
+  gap: var(--size-6);
+  padding: var(--size-8) var(--size-4) var(--size-5);
+  background: linear-gradient(
+    to bottom,
+    var(--colour-night) 0%,
+    var(--colour-night-glow) 38%,
+    color-mix(in srgb, var(--colour-clay) 38%, var(--colour-night-glow)) 78%,
+    color-mix(in srgb, var(--colour-lantern) 36%, var(--colour-clay)) 100%
+  );
+}
+
+.night .stageCaption,
+.dusk .stageCaption {
+  margin: 0;
+  padding-inline: var(--size-5);
+  color: color-mix(in srgb, var(--colour-paper) 68%, transparent);
+}
+
+.duskStones {
+  --hero-scale: 0.6;
+
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: var(--size-3);
+  margin: 0;
+  padding: 0 0 var(--size-7);
+  list-style: none;
+}
+
+.duskStone {
+  --seal-size: clamp(2rem, calc(var(--hero-size) * var(--hero-scale) * 1px * 0.28), 3.5rem);
+
+  flex: none;
+  width: calc(var(--hero-size) * var(--hero-scale) * 1px);
+}
+
+@media (min-width: 40rem) {
+  .duskStones {
+    --hero-scale: 1;
+
+    gap: var(--size-8);
+  }
+}
+
+@media (min-width: 56rem) {
+  .header {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+    align-items: start;
+  }
+}

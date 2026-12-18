@@ -36,7 +36,7 @@ There is one environment, production. `workers_dev` is on only until launch, the
 
 1. `npm run check` (lint, Prettier check, type-check, build).
 2. `npm run backup` if the release contains a migration.
-3. `wrangler d1 migrations apply karmic-runes --remote`.
+3. `npm run db:migrate:remote` (`npm run db:migrate` only touches the local database, so a migration that was only run locally leaves production without its column and the pages that read it return 500).
 4. `wrangler deploy`.
 5. Smoke check: a stone page, a photograph, admin sign-in.
 

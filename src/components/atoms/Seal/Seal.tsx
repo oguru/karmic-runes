@@ -1,10 +1,25 @@
+import { classNames } from "@/utils/view/classNames";
+
 import styles from "./Seal.module.css";
 
-type SealProps = { number: number | null };
+type SealProps = {
+  number: number | null;
+  size?: "small" | "medium" | "large";
+  pinned?: boolean;
+};
 
-/** A wax seal stamped with a rune's number, or "Draft" for a rune that has no number yet. */
-export const Seal = ({ number }: SealProps) => (
-  <p className={styles.seal} data-digits={number === null ? undefined : String(number).length}>
+/**
+ * A wax seal stamped with a rune's number, or "Draft" for a rune that has no number yet. The one
+ * way a rune's number is shown on its photograph: `size` picks how big, and a parent can set
+ * `--seal-size` to scale it to its surroundings. `pinned` hangs it off the top-left corner of the
+ * nearest positioned ancestor, which is the photograph it belongs to.
+ */
+export const Seal = ({ number, size = "large", pinned = false }: SealProps) => (
+  <p
+    className={classNames(styles.seal, styles[size], pinned && styles.pinned)}
+    data-digits={number === null ? undefined : String(number).length}
+  >
+    <span className={styles.wax} aria-hidden="true" />
     {number === null ? (
       "Draft"
     ) : (

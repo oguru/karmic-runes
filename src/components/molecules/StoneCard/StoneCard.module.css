@@ -26,21 +26,7 @@
 
 .photo {
   position: relative;
-  margin-block-end: var(--size-3);
   rotate: var(--tilt);
-}
-
-.number {
-  position: absolute;
-  inset: auto auto calc(var(--size-3) * -1) calc(var(--size-3) * -1);
-  padding: 0 var(--size-3);
-  border-radius: var(--radius-1);
-  background: var(--colour-paper);
-  box-shadow: var(--shadow-paper);
-  color: var(--colour-berry);
-  font-size: var(--text-lg);
-  line-height: 1.5;
-  rotate: -5deg;
 }
 
 .title {
@@ -75,8 +61,7 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .photo,
-  .number {
+  .photo {
     transition:
       rotate var(--duration-base) var(--ease-spring),
       translate var(--duration-base) var(--ease-spring);
@@ -85,10 +70,6 @@
   .card:hover .photo {
     rotate: calc(var(--tilt) * -1);
     translate: 0 calc(var(--size-2) * -1);
-  }
-
-  .card:hover .number {
-    rotate: 3deg;
   }
 }
 

@@ -4,7 +4,7 @@ import { type PublicImage } from "@/models/stones/PublicImage";
 import { type PebbleShape } from "@/models/ui/PebbleShape";
 import pebbles from "@/styles/pebbles.module.css";
 import { classNames } from "@/utils/view/classNames";
-import { getImageSrcSet, getImageUrl } from "@/utils/view/images";
+import { getImageSrcSet, getImageUrl, getPhotoFraming } from "@/utils/view/images";
 
 import styles from "./StonePhoto.module.css";
 
@@ -22,9 +22,11 @@ type StonePhotoProps = {
 };
 
 /**
- * A photograph of a rune or of a find. A `pebble` frame cuts it to one of five organic outlines, a
- * `snapshot` frame tucks it into a taped paper print and `plain` is a simple inked border. `square`
- * crops it square, and `morph` names it for the view transition between a card and its page.
+ * A photograph of a rune or of a find, shown as the admin framed it: turned, zoomed and moved
+ * about within its frame, which leaves the stored photograph untouched. A `pebble` frame cuts it to
+ * one of five organic outlines, a `snapshot` frame tucks it into a taped paper print and `plain` is
+ * a simple inked border. `square` crops it square, and `morph` names it for the view transition
+ * between a card and its page.
  */
 export const StonePhoto = ({
   image,
@@ -37,6 +39,8 @@ export const StonePhoto = ({
   morph = false
 }: StonePhotoProps) => {
   const { attempt, retry } = useImageRetry();
+  const { sideways, style } = getPhotoFraming(image, square);
+  const srcSet = getImageSrcSet(image, basePath);
 
   return (
     <div
@@ -44,24 +48,27 @@ export const StonePhoto = ({
         styles.frame,
         styles[frame],
         frame === "pebble" && pebbles.pebble,
-        square && styles.square,
         morph && styles.morph
       )}
       data-pebble={frame === "pebble" ? pebble : undefined}
     >
-      <img
-        key={attempt}
-        onError={retry}
-        className={styles.image}
-        src={getImageUrl(image.id, "large", basePath)}
-        srcSet={getImageSrcSet(image, basePath)}
-        sizes={sizes}
-        width={image.width}
-        height={image.height}
-        alt={image.alt ?? ""}
-        loading={priority ? undefined : "lazy"}
-        fetchPriority={priority ? "high" : undefined}
-      />
+      <div className={classNames(styles.window, sideways && styles.sideways)} style={style}>
+        <div className={styles.view}>
+          <img
+            key={attempt}
+            onError={retry}
+            className={styles.image}
+            src={getImageUrl(image.id, "large", basePath)}
+            srcSet={srcSet}
+            sizes={srcSet ? sizes : undefined}
+            width={image.width}
+            height={image.height}
+            alt={image.alt ?? ""}
+            loading={priority ? undefined : "lazy"}
+            fetchPriority={priority ? "high" : undefined}
+          />
+        </div>
+      </div>
     </div>
   );
 };

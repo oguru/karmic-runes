@@ -60,7 +60,9 @@ Admin sign-in only: Worker <----> Google OpenID Connect
 | `/:id` | A rune (digits only; `/008` and `/8/` redirect to `/8`) |
 | `/:id/found` | The find form |
 | `/about` | About, privacy and terms |
+| `/support` | Why the runes are free, and a link out to the Ko-fi page (`KOFI_URL` in `src/constants/site.ts`) |
 | `/admin`, `/admin/:id`, `/admin/queue`, `/admin/settings` | Admin rune list, editor, finds and reports to review, and settings with usage, in their own layout |
+| `/design/numbers` | `npm run dev` only, unlinked and `noindex`: mock-ups of ways to show a rune's number (`src/pages/DesignNumbers`), deleted once a direction is chosen |
 | `/sitemap.xml`, `/robots.txt` | Generated; admin, API and auth paths disallowed |
 
 | Public API | Purpose |
@@ -77,7 +79,7 @@ Admin sign-in only: Worker <----> Google OpenID Connect
 | `session` | Current session and CSRF token |
 | `stones`, `stones/:id`, `stones/:id/visibility` | List, create (a draft), edit, change visibility and delete a draft |
 | `stones/:id/events`, `events/:id`, `stones/:id/images`, `events/:id/images` | Add, edit and remove release and note chapters; upload portraits and chapter photographs |
-| `images/:id`, `images/:id/thumb`, `images/order` | Preview any photograph, describe, reorder and remove them |
+| `images/:id`, `images/:id/thumb`, `images/order`, `images/:id/view` | Preview any photograph, describe, reorder and remove them; set how a photograph is framed (`PUT`, [uploads](uploads.md#reframing-a-stored-photograph)) |
 | `queue`, `events/:id/approve`, `events/:id/reject` | Pending finds oldest first, paged by `before` (the last find already listed), and the decision on one: it and its photographs become approved or rejected together, and a find that is not pending is a 404 |
 | `events/:id/moderation`, `images/:id/reject` | Edit or clear a pending find's place and comment, with an optional `moderation_note` (`PUT`); reject one pending photograph and leave the find as text (`POST`). Anything not pending is a 404 |
 | `reports`, `reports/:id/hide`, `reports/:id/dismiss` | Open reports newest first, paged by `before`, each with its chapter; hide rejects the chapter and its photographs and closes every open report on it, dismiss closes one. A report that is not open is a 404 |
@@ -147,7 +149,7 @@ The repo already contains ESLint, Prettier and TypeScript configs (`eslint.confi
 - The React Compiler runs through `@rolldown/plugin-babel` with `reactCompilerPreset`, because `@vitejs/plugin-react` 6 has no `babel` option.
 - Formatting is Prettier (width 100, double quotes, no trailing commas) plus ESLint `--fix`, applied on save. ESLint does not run Prettier, so `npm run format` formats and `npm run check` verifies. `.prettierignore` excludes `*.md` and `*.mdc`.
 - `no-console` allows only `warn` and `error`, which is what Worker logging uses. Logs never contain addresses, tokens or photograph data.
-- Scripts: `dev`, `build`, `preview`, `lint`, `lint:fix`, `format`, `format:check`, `tsc` (`tsc -b`), `cf-typegen`, `db:migrate`, `db:seed`, `backup`, `restore:photos` and `check` (lint, Prettier check, type-check, build). `e2e`, `e2e:wip` and `e2e:steps` (Playwright with `playwright-bdd`, see [testing](testing.md#running-the-scenarios)).
+- Scripts: `dev`, `build`, `preview`, `lint`, `lint:fix`, `format`, `format:check`, `tsc` (`tsc -b`), `cf-typegen`, `db:migrate`, `db:migrate:remote`, `db:seed`, `db:seed:photos`, `backup`, `restore:photos` and `check` (lint, Prettier check, type-check, build). `e2e`, `e2e:wip` and `e2e:steps` (Playwright with `playwright-bdd`, see [testing](testing.md#running-the-scenarios)).
 
 ## Dependencies
 

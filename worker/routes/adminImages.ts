@@ -9,9 +9,10 @@ import {
   getImageOwner,
   hasRoomForChapterPhoto,
   orderImages,
-  setImageAlt
+  setImageAlt,
+  setImageView
 } from "../lib/adminImageQueries";
-import { imageAltSchema, imageOrderSchema } from "../lib/adminInput";
+import { imageAltSchema, imageOrderSchema, imageViewSchema } from "../lib/adminInput";
 import { stoneExists } from "../lib/adminQueries";
 import { type AdminEnv } from "../lib/adminSession";
 import { INVALID_REQUEST, NOT_FOUND } from "../lib/apiErrors";
@@ -109,6 +110,22 @@ adminImages.put("/images/:id", async (context) => {
   if (!body.success) return context.json(INVALID_REQUEST, 400);
 
   await setImageAlt(context.env.DB, id, body.data.alt);
+
+  return context.body(null, 204);
+});
+
+adminImages.put("/images/:id/view", async (context) => {
+  const id = readImageId(context);
+
+  if (id === null || !(await getImageOwner(context.env.DB, id))) {
+    return context.json(NOT_FOUND, 404);
+  }
+
+  const body = await parseJsonBody(context.req.raw, imageViewSchema);
+
+  if (!body.success) return context.json(INVALID_REQUEST, 400);
+
+  await setImageView(context.env.DB, id, body.data);
 
   return context.body(null, 204);
 });

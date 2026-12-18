@@ -7,8 +7,9 @@ import {
 } from "@/constants/uploads";
 import { type PhotoCrop } from "@/models/photos/PhotoCrop";
 
-import { getFrameAspect, getRegion } from "./cropGeometry";
+import { getCropAspect, getRegion, getTurnedSize } from "./cropGeometry";
 import { type DecodedPhoto } from "./DecodedPhoto";
+import { drawCrop } from "./drawCrop";
 import { PhotoProblemError } from "./PhotoProblemError";
 
 const canvasToJpeg = (canvas: HTMLCanvasElement, quality: number) =>
@@ -21,16 +22,18 @@ const canvasToJpeg = (canvas: HTMLCanvasElement, quality: number) =>
   });
 
 /**
- * Cuts the chosen part out of a decoded photograph, no longer than the client long edge, and
- * encodes it as a JPEG, which also drops its metadata. The crop is of the given `aspect`, or of the
- * photograph's own shape. The server still treats whatever arrives as untrusted.
+ * Cuts the chosen part out of a decoded photograph, turned as the crop says and no longer than the
+ * client long edge, and encodes it as a JPEG, which also drops its metadata. The crop is of the
+ * given `frameAspect`, or of the turned photograph's own shape. The server still treats whatever
+ * arrives as untrusted.
  */
 export const cropPhoto = async (
   photo: DecodedPhoto,
   crop: PhotoCrop,
-  aspect = getFrameAspect(photo)
+  frameAspect?: number
 ): Promise<Blob> => {
-  const region = getRegion(photo, aspect, crop.zoom);
+  const turned = getTurnedSize(photo, crop.turns);
+  const region = getRegion(turned, getCropAspect(turned, frameAspect), crop.zoom);
   const scale = Math.min(1, CLIENT_LONG_EDGE / Math.max(region.width, region.height));
   const canvas = document.createElement("canvas");
   const context = canvas.getContext("2d");
@@ -42,18 +45,7 @@ export const cropPhoto = async (
 
   context.fillStyle = "white";
   context.fillRect(0, 0, canvas.width, canvas.height);
-  context.imageSmoothingQuality = "high";
-  context.drawImage(
-    photo.source,
-    crop.x,
-    crop.y,
-    region.width,
-    region.height,
-    0,
-    0,
-    canvas.width,
-    canvas.height
-  );
+  drawCrop(context, photo, crop, region, canvas);
 
   const blob = await canvasToJpeg(canvas, CLIENT_JPEG_QUALITY);
 

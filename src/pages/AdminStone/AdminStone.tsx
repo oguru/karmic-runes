@@ -120,7 +120,7 @@ export const AdminStone = () => {
         />
         <TextField
           label="Karmic power"
-          hint={`Starting value. It doubles with every chapter after the release; now ${formatKarmicPower(stone.karmicPower)}.`}
+          hint={`Starting value. It is added again for every chapter after the release; now ${formatKarmicPower(stone.karmicPower)}.`}
           type="number"
           inputMode="numeric"
           min={KARMIC_POWER_LIMITS.min}

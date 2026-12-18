@@ -1,6 +1,7 @@
 /**
- * The only place the karmic power rule is written (data-model.md#karmic-power). A rune holds its
- * starting power until its first chapter, the release, and every chapter after that doubles it.
+ * The only place the karmic power rule is written (data-model.md#stones). A rune holds its
+ * starting power from its first chapter, the release, and every chapter after that adds the
+ * starting power again: 10, 20, 30 and so on.
  */
 export const calculateKarmicPower = (startingPower: number, chapterCount: number): number =>
-  Math.min(startingPower * 2 ** Math.max(chapterCount - 1, 0), Number.MAX_SAFE_INTEGER);
+  startingPower * Math.max(chapterCount, 1);

@@ -11,7 +11,7 @@ export const IMAGE_VARIANT_SPECS: Record<ImageVariant, { longEdge: number; quali
 
 export const TRANSFORMATIONS_PER_PHOTO = Object.keys(IMAGE_VARIANT_SPECS).length;
 
-export const MIN_SHORT_EDGE = 480;
+export const MIN_SHORT_EDGE = 320;
 export const MAX_LONG_EDGE = 2400;
 export const MAX_PIXELS = 6_000_000;
 export const MAX_REQUEST_BYTES = 3.25 * MEBIBYTE;

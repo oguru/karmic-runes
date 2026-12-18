@@ -33,7 +33,9 @@ npm run format       Prettier over src, worker, e2e and the configs (lint:fix do
 npm run lint:fix     ESLint with fixes (import order and the rest)
 npm run cf-typegen   regenerate worker-configuration.d.ts after editing wrangler.jsonc or .dev.vars.example
 npm run db:migrate   apply migrations/ to the local D1 database
-npm run db:seed      reset the local D1 database to three sample runes (plus a hidden draft) and write their placeholder WebPs to local KV
+npm run db:migrate:remote  apply migrations/ to the production D1 database, before deploying code that needs them
+npm run db:seed      reset the local D1 database to four sample runes (three published, one retired, plus a hidden draft) and write their sample WebPs to local KV
+npm run db:seed:photos  optional: cut your own portraits for the three sample runes from scripts/seed/local/originals/ (then run db:seed)
 npm run backup       export the production D1 database and every photograph to backups/<timestamp>/ (add --local for local state)
 npm run restore:photos  verify a backup and put its photographs into a KV namespace: -- <backup folder> --namespace-id <id> (or --local)
 npm run e2e          build, serve the production app on port 4173 with fresh local state and run every scenario on the chromium and mobile projects
@@ -46,5 +48,7 @@ The first `e2e` run needs the Playwright browser: `npx playwright install chromi
 A fresh clone, or a changed `database_id` in `wrangler.jsonc` (which points the dev server at a new, empty local database), needs `npm run db:migrate` then `npm run db:seed` before `npm run dev`; otherwise pages fail with `no such table: public_stones`.
 
 `db:seed` only ever touches local state in `.wrangler/state`. The sample photographs in `scripts/seed/images/` are generated placeholders named by image id (`<id>.large.webp`, `<id>.thumb.webp`).
+
+To use real photographs for the sample runes without committing them, put `1.webp`, `2.jpg` and `3.jpg` (any of them) in `scripts/seed/local/originals/` (git-ignored), run `npm run db:seed:photos`, then `npm run db:seed`. Each is cut square around its gem (the crops are in `scripts/buildSeedPhotos.mjs`) and replaces that rune's placeholder; `db:seed` picks up whatever is in `scripts/seed/local/`. The photographs' ids come from their content, so a rebuilt photograph is never hidden behind a copy your browser cached an hour ago.
 
 Copy `.dev.vars.example` to `.dev.vars` for local secrets and the admin allowlist (git-ignored). To sign in locally, also set `PUBLIC_ORIGIN=http://localhost:5174` there and register `http://localhost:5174/auth/google/callback` on the Google client. Tooling choices and version pins are under [Tooling](docs/architecture/README.md#tooling).

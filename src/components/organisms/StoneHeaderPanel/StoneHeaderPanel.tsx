@@ -35,9 +35,7 @@ export const StoneHeaderPanel = ({
       {portrait && (
         <div className={styles.plate}>
           <div className={styles.portrait}>{portrait}</div>
-          <div className={styles.seal}>
-            <Seal number={number} />
-          </div>
+          <Seal number={number} pinned />
         </div>
       )}
       <div className={styles.titles}>

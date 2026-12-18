@@ -13,3 +13,4 @@ poc/*.sql
 poc/*.bin
 poc/out-*.webp
 playwright-report
+scripts/seed/local

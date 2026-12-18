@@ -1,0 +1,47 @@
+.row {
+  display: flex;
+  align-items: baseline;
+  gap: 0.35em;
+}
+
+.name {
+  min-width: 0;
+}
+
+.leader {
+  flex: 1;
+  min-width: 0.8em;
+  border-block-end: 0.14em dotted var(--colour-clay);
+  translate: 0 -0.12em;
+}
+
+.number {
+  color: var(--colour-berry);
+  font-family: var(--font-hand);
+  font-size: 0.95em;
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+.prefix {
+  margin-inline-end: 0.25em;
+  font-size: 0.72em;
+}
+
+.row[data-context="hero"] .number {
+  font-size: 1.1em;
+}
+
+.row[data-context="hero"] .leader {
+  min-width: 0.6em;
+}
+
+.eyebrow {
+  display: block;
+  margin-block-end: 0.1em;
+  color: var(--colour-lantern-soft);
+  font-family: var(--font-hand);
+  font-size: var(--text-xl);
+  font-weight: 400;
+  line-height: 1.2;
+}

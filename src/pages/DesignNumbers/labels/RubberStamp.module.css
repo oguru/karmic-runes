@@ -1,0 +1,40 @@
+.stamp {
+  position: absolute;
+  inset: -5% auto auto -1%;
+  display: flex;
+  align-items: baseline;
+  gap: 0.45em;
+  padding: 0.22em 0.65em 0.12em;
+  border-block: 0.14em solid currentColor;
+  color: color-mix(in srgb, var(--colour-berry) 80%, var(--colour-ink));
+  font-family: var(--font-display);
+  font-weight: 800;
+  line-height: 1;
+  mix-blend-mode: multiply;
+  filter: url("#dn-stamp");
+  opacity: 0.92;
+  rotate: -7deg;
+}
+
+:global([data-context="header"]) .stamp,
+:global([data-context="hero"]) .stamp {
+  color: var(--label-accent);
+  mix-blend-mode: normal;
+}
+
+.prefix {
+  font-size: 0.9em;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+.numeral {
+  font-size: 2.6em;
+  letter-spacing: 0.02em;
+}
+
+:global([data-context="hero"]) .stamp {
+  inset: -17% auto auto -9%;
+  font-size: 1.3em;
+  filter: none;
+}

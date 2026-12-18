@@ -1,6 +1,7 @@
 import { type ReactNode } from "react";
 import { Link } from "react-router";
 
+import { Seal } from "@/components/atoms/Seal/Seal";
 import { StonePhoto } from "@/components/atoms/StonePhoto/StonePhoto";
 import { Whereabouts } from "@/components/molecules/Whereabouts/Whereabouts";
 import { usePortraitMorph } from "@/hooks/usePortraitMorph";
@@ -8,7 +9,7 @@ import { type PublicStoneSummary } from "@/models/stones/PublicStoneSummary";
 import typography from "@/styles/typography.module.css";
 import { classNames } from "@/utils/view/classNames";
 import { getRunePersonality } from "@/utils/view/runePersonality";
-import { formatRuneNumber, getStoneTitle } from "@/utils/view/stones";
+import { getStoneTitle } from "@/utils/view/stones";
 
 import styles from "./StoneCard.module.css";
 
@@ -22,7 +23,7 @@ type StoneCardProps = {
 };
 
 /**
- * A rune in a grid, set down like a specimen with its number written beside it. The whole card
+ * A rune in a grid, set down like a specimen with its number sealed to the corner of its photo. The whole card
  * links to `href` (the rune's public page unless told otherwise); anything in `footer` sits above
  * that link so it can have controls of its own. The title is the rune's name or number unless
  * `title` says otherwise. `runeNumber` is the public number, which a rune that was never published
@@ -52,11 +53,7 @@ export const StoneCard = ({
             morph={morph}
           />
         )}
-        {runeNumber !== null && (
-          <span className={classNames(typography.hand, styles.number)}>
-            {formatRuneNumber(runeNumber)}
-          </span>
-        )}
+        {runeNumber !== null && <Seal number={runeNumber} size="medium" pinned />}
       </div>
       <h3 className={styles.title}>
         <Link className={styles.link} to={href} viewTransition onClick={onClick}>

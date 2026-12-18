@@ -36,13 +36,16 @@ export const PUBLIC_SOURCE: RowSource = {
   listed: "s.visibility = 'published'"
 };
 
+/** The columns of a photograph that are read, as `public_images` offers them. */
+export const IMAGE_COLUMNS =
+  "id, stone_id, event_id, role, sort_order, alt, width, height, view_turns, view_zoom, view_x, view_y";
+
 export const ADMIN_SOURCE: RowSource = {
   stones: "stones",
   number: "s.number",
   events:
     "(SELECT id, stone_id, type, occurred_at, place, body FROM events WHERE status = 'approved')",
-  images:
-    "(SELECT id, stone_id, event_id, role, sort_order, alt, width, height FROM images WHERE status = 'approved')",
+  images: `(SELECT ${IMAGE_COLUMNS} FROM images WHERE status = 'approved')`,
   listed: "1 = 1"
 };
 
@@ -82,6 +85,10 @@ export type ImageRow = {
   alt: string | null;
   width: number;
   height: number;
+  view_turns: number;
+  view_zoom: number;
+  view_x: number;
+  view_y: number;
 };
 
 export const NO_CURSOR_ID = Number.MAX_SAFE_INTEGER;
@@ -103,11 +110,12 @@ const withWhereabouts = ({ stones, events }: RowSource) => `FROM ${stones} s
 
 const placeholders = (count: number) => Array(count).fill("?").join(", ");
 
-const toPublicImage = ({ id, alt, width, height }: ImageRow): PublicImage => ({
-  id,
-  alt,
-  width,
-  height
+const toPublicImage = (row: ImageRow): PublicImage => ({
+  id: row.id,
+  alt: row.alt,
+  width: row.width,
+  height: row.height,
+  view: { turns: row.view_turns, zoom: row.view_zoom, x: row.view_x, y: row.view_y }
 });
 
 const toWhereabouts = (row: StoneSummaryRow) =>
@@ -142,7 +150,8 @@ export const listImages = async (
 
   const { results } = await db
     .prepare(
-      `SELECT id, stone_id, event_id, alt, width, height FROM ${images}
+      `SELECT id, stone_id, event_id, alt, width, height, view_turns, view_zoom, view_x, view_y
+       FROM ${images}
        WHERE role = ? AND ${IMAGE_OWNER_COLUMNS[role]} IN (${placeholders(ids.length)})
        ORDER BY sort_order, id`
     )

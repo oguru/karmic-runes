@@ -9,15 +9,18 @@ import layout from "@/styles/layout.module.css";
 import pebbles from "@/styles/pebbles.module.css";
 import {
   clampCrop,
-  getFrameAspect,
+  getCropAspect,
   getInitialCrop,
   getMaxZoom,
   getPosition,
   getRegion,
+  getTurnedSize,
   panCrop,
+  turnCrop,
   zoomCrop
 } from "@/utils/photos/cropGeometry";
 import { type DecodedPhoto } from "@/utils/photos/DecodedPhoto";
+import { drawCrop } from "@/utils/photos/drawCrop";
 import { classNames } from "@/utils/view/classNames";
 
 import styles from "./PhotoCropper.module.css";
@@ -26,6 +29,8 @@ type PhotoCropperProps = {
   photo: DecodedPhoto;
   busy: boolean;
   frame?: PhotoFrame;
+  initialCrop?: PhotoCrop;
+  cancelLabel?: string;
   onCropChange?: (crop: PhotoCrop) => void;
   onCancel: () => void;
   children?: ReactNode;
@@ -79,29 +84,35 @@ const measureGesture = (pointers: Map<number, Point>): Gesture | null => {
 
 /**
  * Lets the person choose which part of a photograph is kept: drag to move it, pinch or use the
- * slider to zoom. The sliders do the same without a pointer. Nothing is sent from here. The chosen
- * crop goes to `onCropChange` as it changes, starting with the opening one. Keep `onCropChange`
- * stable. With a `frame` the crop takes the frame's proportions and its outline is drawn over the
- * photograph, so what falls outside it is plainly the part that will be cut off. `children` are
- * extra buttons shown beside "Choose another".
+ * slider to zoom, and rotate it a quarter turn at a time. The sliders do the same without a
+ * pointer. Nothing is sent from here. The chosen crop, turns included, goes to `onCropChange` as it
+ * changes, starting with the opening one. Keep `onCropChange` stable. With a `frame` the crop takes
+ * the frame's proportions and its outline is drawn over the photograph, so what falls outside it is
+ * plainly the part that will be cut off. It opens on `initialCrop`, or on the whole frame. The
+ * cancel button says `cancelLabel` and `children` are extra buttons shown beside it.
  */
 export const PhotoCropper = ({
   photo,
   busy,
   frame,
+  initialCrop,
+  cancelLabel = "Choose another",
   onCropChange,
   onCancel,
   children
 }: PhotoCropperProps) => {
-  const aspect = frame?.aspect ?? getFrameAspect(photo);
-  const [crop, setCrop] = useState(() => getInitialCrop(photo, aspect));
+  const [crop, setCrop] = useState(
+    () => initialCrop ?? getInitialCrop(photo, getCropAspect(photo, frame?.aspect))
+  );
+  const turned = getTurnedSize(photo, crop.turns);
+  const aspect = getCropAspect(turned, frame?.aspect);
   const canvas = useRef<HTMLCanvasElement>(null);
   const pointers = useRef(new Map<number, Point>());
   const gesture = useRef<Gesture | null>(null);
-  const region = getRegion(photo, aspect, crop.zoom);
-  const maxZoom = getMaxZoom(photo, aspect);
-  const positionX = getPosition(crop.x, photo.width, region.width);
-  const positionY = getPosition(crop.y, photo.height, region.height);
+  const region = getRegion(turned, aspect, crop.zoom);
+  const maxZoom = getMaxZoom(turned, aspect);
+  const positionX = getPosition(crop.x, turned.width, region.width);
+  const positionY = getPosition(crop.y, turned.height, region.height);
   const previewWidth = Math.round(CROP_PREVIEW_LONG_EDGE * Math.min(1, aspect));
   const previewHeight = Math.round(CROP_PREVIEW_LONG_EDGE / Math.max(1, aspect));
 
@@ -114,19 +125,8 @@ export const PhotoCropper = ({
 
     if (!context) return;
 
-    context.imageSmoothingQuality = "high";
-    context.drawImage(
-      photo.source,
-      crop.x,
-      crop.y,
-      region.width,
-      region.height,
-      0,
-      0,
-      previewWidth,
-      previewHeight
-    );
-  }, [photo, crop.x, crop.y, region.width, region.height, previewWidth, previewHeight]);
+    drawCrop(context, photo, crop, region, { width: previewWidth, height: previewHeight });
+  }, [photo, crop, region, previewWidth, previewHeight]);
 
   const trackPointer = (event: PointerEvent<HTMLCanvasElement>) =>
     pointers.current.set(event.pointerId, { x: event.clientX, y: event.clientY });
@@ -154,11 +154,11 @@ export const PhotoCropper = ({
     const zoomRatio = next.distance && previous.distance ? next.distance / previous.distance : 1;
 
     setCrop((current) => {
-      const zoomed = zoomCrop(photo, aspect, current, current.zoom * zoomRatio);
-      const photoPixelsPerScreenPixel = getRegion(photo, aspect, zoomed.zoom).width / frameWidth;
+      const zoomed = zoomCrop(turned, aspect, current, current.zoom * zoomRatio);
+      const photoPixelsPerScreenPixel = getRegion(turned, aspect, zoomed.zoom).width / frameWidth;
 
       return panCrop(
-        photo,
+        turned,
         aspect,
         zoomed,
         (previous.x - next.x) * photoPixelsPerScreenPixel,
@@ -173,15 +173,16 @@ export const PhotoCropper = ({
   };
 
   const moveTo = (axis: "x" | "y", position: number) => {
-    const slack = axis === "x" ? photo.width - region.width : photo.height - region.height;
+    const slack = axis === "x" ? turned.width - region.width : turned.height - region.height;
 
-    setCrop(clampCrop(photo, aspect, { ...crop, [axis]: position * slack }));
+    setCrop(clampCrop(turned, aspect, { ...crop, [axis]: position * slack }));
   };
 
   return (
     <div className={layout.stack}>
       <p className={styles.hint}>
-        Drag the photograph to move it. Pinch or use the slider to zoom.
+        Drag the photograph to move it. Pinch or use the slider to zoom. Rotate it if it is
+        sideways.
         {frame && " Anything outside the outline is cut off."}
       </p>
       <div className={styles.frame}>
@@ -211,7 +212,7 @@ export const PhotoCropper = ({
         min={1}
         max={Math.max(maxZoom, 1.01)}
         disabled={busy || maxZoom <= 1}
-        onChange={(zoom) => setCrop(zoomCrop(photo, aspect, crop, zoom))}
+        onChange={(zoom) => setCrop(zoomCrop(turned, aspect, crop, zoom))}
       />
       {positionX !== null && (
         <CropSlider
@@ -235,8 +236,11 @@ export const PhotoCropper = ({
       )}
       <div className={layout.actions}>
         {children}
+        <Button onClick={() => setCrop(turnCrop(photo, frame?.aspect, crop))} disabled={busy}>
+          Rotate
+        </Button>
         <Button onClick={onCancel} disabled={busy}>
-          Choose another
+          {cancelLabel}
         </Button>
       </div>
     </div>

@@ -34,7 +34,8 @@ export const TraitsEditor = ({ traits, onChange }: TraitsEditorProps) => {
               <div className={styles.traitValue}>
                 <TextField
                   hideLabel
-                  label={`Property ${index + 1} description`}
+                  label={`Property ${index + 1} description (optional)`}
+                  placeholder="Optional description"
                   value={trait.value}
                   maxLength={STONE_LIMITS.traitValue}
                   onChange={(event) => update(index, { value: event.target.value })}

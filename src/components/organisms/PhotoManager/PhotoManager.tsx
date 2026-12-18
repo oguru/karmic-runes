@@ -4,14 +4,17 @@ import { Button } from "@/components/atoms/Button/Button";
 import { StonePhoto } from "@/components/atoms/StonePhoto/StonePhoto";
 import { TextField } from "@/components/atoms/TextField/TextField";
 import { ConfirmDialog } from "@/components/molecules/ConfirmDialog/ConfirmDialog";
+import { PhotoAdjuster } from "@/components/molecules/PhotoPicker/PhotoAdjuster";
 import { PhotoPicker } from "@/components/molecules/PhotoPicker/PhotoPicker";
 import { ADMIN_IMAGES_PATH } from "@/constants/admin";
 import { IMAGE_ALT_LIMIT } from "@/constants/stones";
 import { PHOTO_FIELD, UPLOAD_FILE_NAME } from "@/constants/uploads";
 import { useAdminAction } from "@/hooks/useAdminAction";
 import { type PhotoFrame } from "@/models/photos/PhotoFrame";
+import { type PhotoView } from "@/models/photos/PhotoView";
 import { type PublicImage } from "@/models/stones/PublicImage";
 import layout from "@/styles/layout.module.css";
+import { getImageUrl } from "@/utils/view/images";
 
 import styles from "./PhotoManager.module.css";
 
@@ -23,12 +26,14 @@ type PhotoManagerProps = {
   frame?: PhotoFrame;
 };
 
+type PhotoEdit = { id: string; type: "replace" | "adjust" };
+
 /**
- * Lists a rune's or chapter's photographs with their descriptions, order, replacement and removal,
- * and adds new ones once they are framed and confirmed. Changes are saved as they are made. With
- * `single` the owner has one photograph: there is no ordering and it can always be replaced. A
- * `frame` is the shape the photographs are shown in: new ones are cropped to it and listed in its
- * outline.
+ * Lists a rune's or chapter's photographs with their descriptions, order, framing, replacement and
+ * removal, and adds new ones once they are framed and confirmed. Changes are saved as they are
+ * made. With `single` the owner has one photograph: there is no ordering and it can always be
+ * replaced. A `frame` is the shape the photographs are shown in: new ones are cropped to it and
+ * listed in its outline.
  */
 export const PhotoManager = ({
   images,
@@ -41,7 +46,13 @@ export const PhotoManager = ({
   const canAdd = images.length < (single ? 1 : maxPhotos);
   const canReplace = single || canAdd;
   const [removing, setRemoving] = useState<PublicImage | null>(null);
-  const [replacing, setReplacing] = useState<PublicImage | null>(null);
+  const [editing, setEditing] = useState<PhotoEdit | null>(null);
+
+  const isEditing = (image: PublicImage, type: PhotoEdit["type"]) =>
+    editing?.id === image.id && editing.type === type;
+
+  const toggleEditing = (image: PublicImage, type: PhotoEdit["type"]) =>
+    setEditing(isEditing(image, type) ? null : { id: image.id, type });
 
   const upload = (photo: Blob, refresh: boolean) => {
     const form = new FormData();
@@ -68,9 +79,19 @@ export const PhotoManager = ({
 
     if (!ordered) return false;
 
-    setReplacing(null);
+    setEditing(null);
 
     return (await run(`${ADMIN_IMAGES_PATH}/${image.id}`, { method: "DELETE" })) !== null;
+  };
+
+  const saveView = async (image: PublicImage, view: PhotoView) => {
+    const saved = await run(`${ADMIN_IMAGES_PATH}/${image.id}/view`, { method: "PUT", body: view });
+
+    if (!saved) return false;
+
+    setEditing(null);
+
+    return true;
   };
 
   const saveDescription = async (image: PublicImage, alt: string) => {
@@ -132,19 +153,29 @@ export const PhotoManager = ({
                       </Button>
                     </>
                   )}
+                  <Button onClick={() => toggleEditing(image, "adjust")} disabled={busy}>
+                    {isEditing(image, "adjust") ? "Cancel adjust" : "Adjust framing"}
+                  </Button>
                   {canReplace && (
-                    <Button
-                      onClick={() => setReplacing(replacing?.id === image.id ? null : image)}
-                      disabled={busy}
-                    >
-                      {replacing?.id === image.id ? "Cancel replace" : "Replace"}
+                    <Button onClick={() => toggleEditing(image, "replace")} disabled={busy}>
+                      {isEditing(image, "replace") ? "Cancel replace" : "Replace"}
                     </Button>
                   )}
                   <Button onClick={() => setRemoving(image)} disabled={busy}>
                     Remove
                   </Button>
                 </div>
-                {replacing?.id === image.id && (
+                {isEditing(image, "adjust") && (
+                  <PhotoAdjuster
+                    photoUrl={getImageUrl(image.id, "large", ADMIN_IMAGES_PATH)}
+                    view={image.view}
+                    disabled={busy}
+                    frame={frame}
+                    onSave={(view) => saveView(image, view)}
+                    onCancel={() => setEditing(null)}
+                  />
+                )}
+                {isEditing(image, "replace") && (
                   <PhotoPicker
                     disabled={busy}
                     frame={frame}

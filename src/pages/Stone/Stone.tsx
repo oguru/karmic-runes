@@ -5,6 +5,7 @@ import { Glyph } from "@/components/atoms/Glyph/Glyph";
 import { StonePhoto } from "@/components/atoms/StonePhoto/StonePhoto";
 import { Ledger, LedgerRow } from "@/components/molecules/Ledger/Ledger";
 import { StoneSection } from "@/components/molecules/StoneSection/StoneSection";
+import { TapedNote } from "@/components/molecules/TapedNote/TapedNote";
 import { Whereabouts } from "@/components/molecules/Whereabouts/Whereabouts";
 import { StoneHeaderPanel } from "@/components/organisms/StoneHeaderPanel/StoneHeaderPanel";
 import { StoneJourney } from "@/components/organisms/StoneJourney/StoneJourney";
@@ -74,15 +75,15 @@ export const Stone = () => {
           )}
           {stone.traits.length > 0 && (
             <StoneSection headingId="properties-heading" heading={PROPERTIES_HEADING}>
-              <div className={styles.notes}>
-                <Ledger>
+              <TapedNote>
+                <Ledger readOnly>
                   {stone.traits.map(({ label, value }, index) => (
                     <LedgerRow key={index} label={label} curse={label === CURSE_LABEL}>
                       {value}
                     </LedgerRow>
                   ))}
                 </Ledger>
-              </div>
+              </TapedNote>
             </StoneSection>
           )}
         </div>

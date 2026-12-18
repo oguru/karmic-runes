@@ -1,0 +1,39 @@
+.support {
+  width: min(100% - var(--size-5) * 2, 40rem);
+  margin-inline: auto;
+  padding-block: var(--size-6);
+}
+
+.hello {
+  margin: 0 0 var(--size-1);
+  color: var(--colour-berry);
+}
+
+.lead {
+  margin: var(--size-3) 0 0;
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  line-height: 1.5;
+}
+
+.beforeNote {
+  margin-block-end: var(--size-6);
+}
+
+.donate {
+  display: grid;
+  justify-items: center;
+  gap: var(--size-4);
+  text-align: center;
+}
+
+.ask {
+  margin: 0;
+  font-size: var(--text-xl);
+}
+
+.small {
+  margin: 0;
+  color: var(--colour-ink-soft);
+  font-size: var(--text-sm);
+}

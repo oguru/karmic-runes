@@ -8,6 +8,7 @@
 
 .wayStone {
   --tilt: 0deg;
+  --seal-size: clamp(2.5rem, calc(var(--size) * var(--au) * 0.28), 3.5rem);
 
   position: absolute;
   inset: calc(var(--y) * var(--au)) auto auto calc(50% + var(--x) * var(--au));
@@ -71,10 +72,8 @@
 .label {
   position: absolute;
   inset: 100% auto auto 50%;
-  display: grid;
-  justify-items: center;
   width: max-content;
-  max-width: 9.5rem;
+  max-width: 10rem;
   margin-block-start: var(--size-3);
   padding: var(--size-1) var(--size-3);
   border-radius: var(--radius-1);
@@ -84,21 +83,17 @@
   line-height: 1.15;
   text-align: center;
   translate: -50% 0;
-  white-space: nowrap;
-}
-
-.number {
-  color: var(--colour-berry);
-  font-size: var(--text-sm);
 }
 
 .name {
+  display: -webkit-box;
   overflow: hidden;
-  max-width: 100%;
   font-family: var(--font-display);
   font-size: var(--text-sm);
   font-weight: 700;
-  text-overflow: ellipsis;
+  text-wrap: balance;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
 }
 
 @media (prefers-reduced-motion: no-preference) {

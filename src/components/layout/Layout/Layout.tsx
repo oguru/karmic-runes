@@ -1,7 +1,7 @@
 import { Link, NavLink, Outlet, ScrollRestoration } from "react-router";
 
 import { RuneMark } from "@/components/atoms/RuneMark/RuneMark";
-import { RUNES_SECTION_ID, SITE_NAME } from "@/constants/site";
+import { RUNES_SECTION_ID, SITE_NAME, SUPPORT_PATH } from "@/constants/site";
 import { useHeaderTone } from "@/hooks/useHeaderTone";
 import targets from "@/styles/targets.module.css";
 import { classNames } from "@/utils/view/classNames";
@@ -18,7 +18,12 @@ export const Layout = () => {
         Skip to content
       </a>
       <header className={styles.header} data-tone={tone}>
-        <Link className={classNames(styles.brand, targets.tapTarget)} to="/" viewTransition>
+        <Link
+          className={classNames(styles.brand, targets.tapTarget)}
+          to="/"
+          viewTransition
+          aria-label={SITE_NAME}
+        >
           <RuneMark />
           <span className={styles.wordmark}>{SITE_NAME}</span>
         </Link>
@@ -37,6 +42,15 @@ export const Layout = () => {
             viewTransition
           >
             About
+          </NavLink>
+          <NavLink
+            className={({ isActive }) =>
+              classNames(styles.navLink, targets.tapTarget, isActive && styles.current)
+            }
+            to={`/${SUPPORT_PATH}`}
+            viewTransition
+          >
+            Support us
           </NavLink>
         </nav>
       </header>

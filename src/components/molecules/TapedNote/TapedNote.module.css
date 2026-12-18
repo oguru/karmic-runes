@@ -1,0 +1,22 @@
+.note {
+  position: relative;
+  padding: var(--size-5);
+  border-radius: var(--radius-1);
+  background: var(--colour-paper-deep);
+  box-shadow: var(--shadow-paper);
+  outline: 2px dashed color-mix(in srgb, var(--colour-ink-soft) 40%, transparent);
+  outline-offset: calc(var(--size-2) * -1);
+  rotate: 0.5deg;
+}
+
+.note::before {
+  content: "";
+  position: absolute;
+  inset: calc(var(--size-3) * -1) auto auto 50%;
+  width: 5rem;
+  height: 1.5rem;
+  background: color-mix(in srgb, var(--colour-lantern-soft) 72%, transparent);
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--colour-ink) 18%, transparent);
+  translate: -50% 0;
+  rotate: -3deg;
+}

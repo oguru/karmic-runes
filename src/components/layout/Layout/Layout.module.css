@@ -27,6 +27,7 @@
 }
 
 .wordmark {
+  display: none;
   font-family: var(--font-display);
   font-size: clamp(1.0625rem, 0.75rem + 1.6vw, 1.5rem);
   font-weight: 700;
@@ -40,8 +41,10 @@
 }
 
 .navLink {
+  --nav-padding: var(--size-1);
+
   position: relative;
-  padding-inline: var(--size-2);
+  padding-inline: var(--nav-padding);
   color: inherit;
   font-size: var(--text-sm);
   font-weight: 600;
@@ -52,7 +55,7 @@
 .navLink::after {
   content: "";
   position: absolute;
-  inset: auto var(--size-2) calc(var(--size-2) - var(--size-1) / 2);
+  inset: auto var(--nav-padding) calc(var(--size-2) - var(--size-1) / 2);
   height: var(--scribble-height);
   background: currentColor;
   mask: var(--mask-scribble) center / 100% 100% no-repeat;
@@ -89,14 +92,21 @@
   inset-block-start: var(--size-3);
 }
 
-@media (min-width: 40rem) {
-  .navLink {
-    padding-inline: var(--size-3);
-    font-size: var(--text-base);
+@media (min-width: 34rem) {
+  .wordmark {
+    display: inline;
   }
 
-  .navLink::after {
-    inset-inline: var(--size-3);
+  .navLink {
+    --nav-padding: var(--size-2);
+  }
+}
+
+@media (min-width: 40rem) {
+  .navLink {
+    --nav-padding: var(--size-3);
+
+    font-size: var(--text-base);
   }
 }
 

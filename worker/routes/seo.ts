@@ -1,5 +1,7 @@
 import { Hono } from "hono";
 
+import { SUPPORT_PATH } from "@/constants/site";
+
 import { MAX_PAGE_SIZE } from "../lib/paging";
 import { listPublishedStones } from "../lib/publicQueries";
 
@@ -36,6 +38,7 @@ seo.get("/sitemap.xml", async (context) => {
   const paths = [
     "/",
     "/about",
+    `/${SUPPORT_PATH}`,
     ...(await listPublishedRuneNumbers(context.env.DB)).map((id) => `/${id}`)
   ];
   const entries = paths.map((path) => `<url><loc>${origin}${path === "/" ? "" : path}</loc></url>`);

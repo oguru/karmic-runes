@@ -50,7 +50,7 @@ const decode = async (file: Blob): Promise<DecodedPhoto> => {
   }
 };
 
-const checkFile = async (file: File) => {
+const checkFile = async (file: Blob) => {
   if (file.size > CLIENT_MAX_ORIGINAL_BYTES) {
     throw new PhotoProblemError(
       `That photograph is larger than ${CLIENT_MAX_ORIGINAL_BYTES / MEBIBYTE} MB. Choose a smaller one.`
@@ -74,7 +74,7 @@ const checkFile = async (file: File) => {
  * Checks and decodes a chosen photograph, upright, ready to be cropped with `cropPhoto`. The
  * caller closes it when done.
  */
-export const readPhoto = async (file: File): Promise<DecodedPhoto> => {
+export const readPhoto = async (file: Blob): Promise<DecodedPhoto> => {
   await checkFile(file);
 
   const photo = await decode(file);

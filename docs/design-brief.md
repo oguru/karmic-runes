@@ -39,7 +39,7 @@ Tuned by eye and contrast-checked in Slice 1.1 (values unchanged); they are toke
 ### Shape, space and atmosphere
 
 - Spacing from the `--size-*` scale in `tokens.css`; generous corner radii (12 to 20 px). Rows of buttons and stacked forms use `src/styles/layout.module.css` (`actions`, `stack`), which zero their children's margins so the gap is the only spacing.
-- Portraits are cropped square and cut to one of five **pebble outlines** (`--shape-pebble-N`), worked out from the rune's number unless the admin chooses one in the editor; the number sits in a **wax-seal style badge** ("No. 8").
+- Portraits are cropped square and cut to one of five **pebble outlines** (`--shape-pebble-N`), worked out from the rune's number unless the admin chooses one in the editor; the number sits in a **wax seal** ("No. 8", `Seal`) hung off the photograph's top-left corner. It is the same seal everywhere a rune's number is shown on a photograph (rune page, grid, home hero), in small, medium and large sizes; a featured rune's name goes on its paper tag alone, free to wrap to two lines. The seal is under review: alternatives, with the earlier paper tag for comparison, are mocked up at `/design/numbers` (dev server only), and this paragraph changes once one is chosen.
 - Paper background with a very subtle grain (one tiling file under 10 KB); no full-bleed photography.
 - **Night panels** for the home hero and the stone header: indigo gradient, a soft glow behind the photograph, and stars. The hero's stars are a seeded random scatter (`Starfield`, SVG) of varied size and warmth, about half of them twinkling out of step; the stone header keeps a sparse speckle drawn in CSS.
 - A small set of hand-drawn SVG glyphs (runes, stars, footprints, compass), each about 1 KB, used for dividers, markers and the timeline path.
@@ -87,6 +87,10 @@ Copy reminds finders that photographs are public and should not show faces, numb
 
 What this is; how to take part and etiquette (place stones where it is safe and allowed, not in protected sites); privacy (what is stored: photograph, text, a network hash for 30 days; no accounts and no tracking cookies); short terms; a named contact; how to report something.
 
+### Support `/support`
+
+The third link in the header ("Support us"). Warm and unpushy: the runes are made for the joy of spreading a little positivity and stay free to find, follow and share; anyone who would like to help pay for supplies and running costs can leave a tip on Ko-fi, and there is no obligation. The Ko-fi page is a plain link out in a new tab (`KOFI_URL` in `src/constants/site.ts`), inside a taped note, rather than an embedded widget: the Content-Security-Policy allows no third-party frames except Turnstile, and an embed would load Ko-fi's code and cookies for every visitor to the page. The header is three links wide on a phone, so its wordmark hides below 34rem and the rune mark stands alone.
+
 ### Admin `/admin`
 
 Utilitarian, same tokens and none of the flourish, in its own layout (no public header or footer). Sections: Queue (pending finds and open reports), Stones (list, edit, chapters, portrait), Settings and usage. Moderation must be comfortable on a phone.
@@ -106,6 +110,7 @@ Each exists because it has at least two real uses; everything else is page-priva
 | `StoneCard` and `StoneGrid` | Home grid, admin stone list |
 | `StoneHeaderPanel`, `StoneSection`, `Ledger`, `StoneJourney` | Stone page, admin editor |
 | `StonePhoto` | Stone hero, journey chapters, cards, admin previews, lightbox |
+| `TapedNote` | Stone properties, support page |
 | `TraitBadge` | Card, stone header |
 | `Whereabouts` | Stone banner, card (compact) |
 | `JourneyTimeline` and `JourneyChapter` | Stone page, admin moderation preview |

@@ -1,0 +1,96 @@
+.tag {
+  position: absolute;
+  inset: auto auto calc(var(--size-3) * -1) calc(var(--size-3) * -1);
+  padding: 0 var(--size-3);
+  border-radius: var(--radius-1);
+  background: var(--colour-paper);
+  box-shadow: var(--shadow-paper);
+  color: var(--colour-berry);
+  font-size: var(--text-lg);
+  line-height: 1.5;
+  rotate: -5deg;
+}
+
+.seal {
+  position: absolute;
+  inset: calc(var(--size-3) * -1) auto auto calc(var(--size-3) * -1);
+  z-index: 1;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  width: 5rem;
+  aspect-ratio: 1;
+  margin: 0;
+  border-radius: var(--shape-pebble-3);
+  background: radial-gradient(
+    circle at 32% 26%,
+    color-mix(in srgb, var(--colour-berry) 72%, var(--colour-paper)),
+    var(--colour-berry) 42%,
+    color-mix(in srgb, var(--colour-berry) 82%, var(--colour-ink))
+  );
+  box-shadow:
+    inset 0 0 0 0.2rem color-mix(in srgb, var(--colour-berry) 78%, var(--colour-ink)),
+    0 0.35rem 0.6rem -0.2rem color-mix(in srgb, var(--colour-ink) 55%, transparent);
+  color: var(--colour-paper);
+  font-family: var(--font-display);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  line-height: 1;
+  text-align: center;
+  transform: rotate(-8deg);
+}
+
+.seal::before {
+  content: "";
+  position: absolute;
+  inset: 0.45rem;
+  border: 2px dotted color-mix(in srgb, var(--colour-paper) 55%, transparent);
+  border-radius: inherit;
+}
+
+.prefix {
+  font-size: 0.75rem;
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+.number {
+  font-size: 1.875rem;
+}
+
+.seal[data-digits="4"] .number {
+  font-size: 1.375rem;
+}
+
+.heroTag {
+  position: absolute;
+  inset: 100% auto auto 50%;
+  display: grid;
+  justify-items: center;
+  width: max-content;
+  max-width: 9.5rem;
+  margin-block-start: var(--size-3);
+  padding: var(--size-1) var(--size-3);
+  border-radius: var(--radius-1);
+  background: var(--colour-paper);
+  box-shadow: var(--shadow-paper);
+  color: var(--colour-ink);
+  line-height: 1.15;
+  text-align: center;
+  translate: -50% 0;
+  white-space: nowrap;
+}
+
+.heroNumber {
+  color: var(--colour-berry);
+  font-size: var(--text-sm);
+}
+
+.heroName {
+  overflow: hidden;
+  max-width: 100%;
+  font-family: var(--font-display);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  text-overflow: ellipsis;
+}

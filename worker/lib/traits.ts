@@ -7,7 +7,7 @@ export const traitsSchema: z.ZodType<Trait[]> = z
   .array(
     z.object({
       label: z.string().trim().min(1).max(STONE_LIMITS.traitLabel),
-      value: z.string().trim().min(1).max(STONE_LIMITS.traitValue)
+      value: z.string().trim().max(STONE_LIMITS.traitValue)
     })
   )
   .max(STONE_LIMITS.traits);

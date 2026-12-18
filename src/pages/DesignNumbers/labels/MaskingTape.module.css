@@ -1,0 +1,62 @@
+.tape {
+  position: absolute;
+  inset: 11% auto auto 14%;
+  display: grid;
+  place-items: center;
+  width: calc(6.2em + var(--digits, 1) * 1.1em);
+  height: 2.7em;
+  filter: drop-shadow(0 0.05em 0.05em color-mix(in srgb, var(--colour-ink) 34%, transparent));
+  rotate: -41deg;
+  translate: -50% -50%;
+}
+
+.strip {
+  position: absolute;
+  inset: 0;
+  background:
+    repeating-linear-gradient(
+      to right,
+      color-mix(in srgb, var(--colour-ink) 5%, transparent) 0 1px,
+      transparent 1px 0.3em
+    ),
+    linear-gradient(
+      to bottom,
+      color-mix(in srgb, var(--colour-paper) 38%, transparent),
+      transparent 42%,
+      color-mix(in srgb, var(--colour-clay) 10%, transparent)
+    ),
+    var(--texture-grain),
+    color-mix(
+      in srgb,
+      color-mix(in srgb, var(--colour-lantern-soft) 72%, var(--colour-paper)) 90%,
+      transparent
+    );
+  clip-path: polygon(
+    0% 0%,
+    2.2% 14.3%,
+    0% 28.6%,
+    2.2% 42.9%,
+    0% 57.1%,
+    2.2% 71.4%,
+    0% 85.7%,
+    2.2% 100%,
+    97.8% 100%,
+    100% 85.7%,
+    97.8% 71.4%,
+    100% 57.1%,
+    97.8% 42.9%,
+    100% 28.6%,
+    97.8% 14.3%,
+    100% 0%
+  );
+}
+
+.number {
+  position: relative;
+  color: var(--colour-ink);
+  font-family: var(--font-hand);
+  font-size: 1.55em;
+  line-height: 1;
+  rotate: 0.6deg;
+  white-space: nowrap;
+}

@@ -1,13 +1,12 @@
 import { Link } from "react-router";
 
 import { Glyph } from "@/components/atoms/Glyph/Glyph";
+import { Seal } from "@/components/atoms/Seal/Seal";
 import { StonePhoto } from "@/components/atoms/StonePhoto/StonePhoto";
 import { usePortraitMorph } from "@/hooks/usePortraitMorph";
 import { type PublicStoneSummary } from "@/models/stones/PublicStoneSummary";
-import typography from "@/styles/typography.module.css";
-import { classNames } from "@/utils/view/classNames";
 import { getRunePersonality } from "@/utils/view/runePersonality";
-import { formatRuneNumber, getStoneTitle } from "@/utils/view/stones";
+import { getStoneTitle } from "@/utils/view/stones";
 
 import styles from "./WayStones.module.css";
 
@@ -37,10 +36,8 @@ const WayStone = ({ stone }: WayStoneProps) => {
             <Glyph name="stone" />
           </span>
         )}
+        <Seal number={stone.id} size="small" pinned />
         <span className={styles.label}>
-          <span className={classNames(typography.hand, styles.number)}>
-            {formatRuneNumber(stone.id)}
-          </span>
           <span className={styles.name}>{getStoneTitle(stone)}</span>
         </span>
       </Link>

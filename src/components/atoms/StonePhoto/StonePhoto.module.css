@@ -4,14 +4,37 @@
   background: var(--colour-paper-deep);
 }
 
-.image {
-  width: 100%;
-  object-fit: cover;
+.window {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: var(--photo-aspect);
 }
 
-.square .image {
-  aspect-ratio: 1;
-  height: auto;
+.view {
+  position: absolute;
+  inset: 0;
+  transform: translate(
+      calc((0.5 - var(--photo-zoom) * var(--photo-x)) * 100%),
+      calc((0.5 - var(--photo-zoom) * var(--photo-y)) * 100%)
+    )
+    scale(var(--photo-zoom));
+  transform-origin: 0 0;
+}
+
+.image {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  object-fit: cover;
+  rotate: calc(var(--photo-turns) * 90deg);
+  translate: -50% -50%;
+}
+
+.sideways .image {
+  width: calc(100% / var(--photo-aspect));
+  height: calc(100% * var(--photo-aspect));
 }
 
 .plain {

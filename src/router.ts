@@ -2,6 +2,8 @@ import { createBrowserRouter } from "react-router";
 
 import { Layout } from "@/components/layout/Layout/Layout";
 import { ADMIN_PAGE_PATH, ADMIN_ROUTE_ID } from "@/constants/admin";
+import { DESIGN_NUMBERS_PATH } from "@/constants/design";
+import { SUPPORT_PATH } from "@/constants/site";
 import { type RouteHandle } from "@/models/routes/RouteHandle";
 import { About } from "@/pages/About/About";
 import { Home } from "@/pages/Home/Home";
@@ -10,6 +12,7 @@ import { NotFound } from "@/pages/NotFound/NotFound";
 import { RouteError } from "@/pages/RouteError/RouteError";
 import { Stone } from "@/pages/Stone/Stone";
 import { stoneLoader } from "@/pages/Stone/stoneLoader";
+import { Support } from "@/pages/Support/Support";
 
 export const router = createBrowserRouter([
   {
@@ -84,6 +87,17 @@ export const router = createBrowserRouter([
             handle: { headerTone: "night" } satisfies RouteHandle
           },
           { path: "about", Component: About },
+          { path: SUPPORT_PATH, Component: Support },
+          ...(import.meta.env.DEV
+            ? [
+                {
+                  path: DESIGN_NUMBERS_PATH,
+                  lazy: async () => ({
+                    Component: (await import("@/pages/DesignNumbers/DesignNumbers")).DesignNumbers
+                  })
+                }
+              ]
+            : []),
           {
             path: ":id",
             Component: Stone,

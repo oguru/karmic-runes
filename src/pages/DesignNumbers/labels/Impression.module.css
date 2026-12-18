@@ -1,0 +1,29 @@
+.number {
+  --floor: color-mix(in srgb, var(--colour-ink) 10%, var(--colour-paper-deep));
+  --lip: var(--colour-paper);
+  --cut: color-mix(in srgb, var(--colour-ink-soft) 42%, transparent);
+
+  position: absolute;
+  inset: auto auto -10% 2%;
+  color: var(--floor);
+  font-family: var(--font-display);
+  font-size: calc(4.1em - var(--digits, 1) * 0.55em);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  rotate: -5deg;
+  text-shadow:
+    0 0.045em 0 var(--lip),
+    0 -0.04em 0 var(--cut);
+}
+
+:global([data-context="header"]) .number,
+:global([data-context="hero"]) .number {
+  --floor: color-mix(in srgb, var(--colour-paper) 13%, transparent);
+  --lip: color-mix(in srgb, var(--colour-lantern-soft) 55%, transparent);
+  --cut: color-mix(in srgb, var(--colour-night) 85%, transparent);
+}
+
+:global([data-context="hero"]) .number {
+  inset: auto auto 6% -32%;
+}

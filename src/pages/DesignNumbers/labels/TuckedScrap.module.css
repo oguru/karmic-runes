@@ -1,0 +1,55 @@
+.scrap {
+  position: absolute;
+  inset: auto auto -8% -7%;
+  display: block;
+  width: calc(6.5em + var(--digits, 1) * 1.2em);
+  height: 5.9em;
+  filter: drop-shadow(0 0.05em 0.04em color-mix(in srgb, var(--colour-ink) 38%, transparent))
+    drop-shadow(0 0.35em 0.4em color-mix(in srgb, var(--colour-ink) 14%, transparent));
+  rotate: 12deg;
+  transform-origin: 20% 80%;
+}
+
+.fibre,
+.sheet {
+  position: absolute;
+  inset: 0;
+}
+
+.fibre {
+  background: var(--colour-paper);
+  clip-path: url("#dn-scrap-fibre");
+}
+
+.sheet {
+  background:
+    linear-gradient(
+      to right,
+      transparent 1.05em,
+      color-mix(in srgb, var(--colour-berry) 34%, transparent) 1.05em calc(1.05em + 1px),
+      transparent calc(1.05em + 1px)
+    ),
+    repeating-linear-gradient(
+      to top,
+      transparent 0 calc(1.2em - 1px),
+      color-mix(in srgb, var(--colour-water) 70%, transparent) calc(1.2em - 1px) 1.2em
+    ),
+    var(--texture-grain), color-mix(in srgb, var(--colour-lantern-soft) 30%, var(--colour-paper));
+  clip-path: url("#dn-scrap-sheet");
+}
+
+.number {
+  position: absolute;
+  inset: auto auto 0.95em 1.4em;
+  color: color-mix(in srgb, var(--colour-berry) 80%, var(--colour-ink));
+  font-family: var(--font-hand);
+  font-size: 1.85em;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+:global([data-context="hero"]) .scrap {
+  inset: auto auto 14% -48%;
+  font-size: 0.85em;
+  rotate: -6deg;
+}

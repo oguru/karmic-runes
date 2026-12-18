@@ -1,6 +1,7 @@
 import { type Context, Hono } from "hono";
 
-import { SITE_NAME } from "@/constants/site";
+import { DESIGN_NUMBERS_PATH } from "@/constants/design";
+import { SITE_NAME, SUPPORT_PATH } from "@/constants/site";
 import { parseRuneNumber } from "@/utils/runes/parseRuneNumber";
 
 import { encodeEventCursor } from "../lib/eventCursor";
@@ -14,6 +15,8 @@ type PageContext = Context<{ Bindings: Env }>;
 const HOME_DESCRIPTION =
   "Hand-painted stones released into the world. Find one, share its story, leave it for the next person.";
 const ABOUT_DESCRIPTION = "What Karmic Runes is, how to take part and what we keep.";
+const SUPPORT_DESCRIPTION =
+  "Karmic Runes is made for the joy of it. If you would like to help pay for supplies, you can.";
 const FIND_DESCRIPTION = "Tell us where you found this rune and share a photograph.";
 const ADMIN_DESCRIPTION = "Admin area for the curator of Karmic Runes.";
 
@@ -98,6 +101,16 @@ pages.get("/about", (context) =>
   })
 );
 
+pages.get(`/${SUPPORT_PATH}`, (context) =>
+  renderShell(context, {
+    status: 200,
+    path: `/${SUPPORT_PATH}`,
+    title: `Support us | ${SITE_NAME}`,
+    description: SUPPORT_DESCRIPTION,
+    data: null
+  })
+);
+
 pages.get("/admin/*", (context) =>
   renderShell(context, {
     status: 200,
@@ -108,6 +121,19 @@ pages.get("/admin/*", (context) =>
     noindex: true
   })
 );
+
+if (import.meta.env.DEV) {
+  pages.get(`/${DESIGN_NUMBERS_PATH}`, (context) =>
+    renderShell(context, {
+      status: 200,
+      path: `/${DESIGN_NUMBERS_PATH}`,
+      title: `Number labels | ${SITE_NAME}`,
+      description: "Explorations of how a rune's number is shown.",
+      data: null,
+      noindex: true
+    })
+  );
+}
 
 pages.get("/:id{[0-9]+}", runePage("", renderStone));
 pages.get("/:id{[0-9]+}/found", runePage("/found", renderFind));

@@ -1,0 +1,131 @@
+.page {
+  width: min(100% - var(--size-5) * 2, var(--width-content));
+  margin-inline: auto;
+  padding-block: var(--size-8) var(--size-10);
+}
+
+.intro {
+  display: grid;
+  gap: var(--size-3);
+  max-width: var(--width-prose);
+}
+
+.intro > * {
+  margin: 0;
+}
+
+.title {
+  font-size: var(--text-hero);
+}
+
+.lede {
+  color: var(--colour-clay);
+  font-size: var(--text-xl);
+}
+
+.note {
+  color: var(--colour-ink-soft);
+}
+
+.brief {
+  display: grid;
+  gap: var(--size-7) var(--size-8);
+  margin-block-start: var(--size-8);
+}
+
+.briefSection > * {
+  margin: 0;
+}
+
+.briefTitle {
+  margin-block-end: var(--size-4);
+  font-size: var(--text-lg);
+}
+
+.briefList {
+  display: grid;
+  gap: var(--size-3);
+  padding: 0;
+  list-style: none;
+}
+
+.briefList li {
+  padding-block-start: var(--size-3);
+  border-block-start: 2px dotted var(--colour-line);
+}
+
+.briefList strong {
+  font-family: var(--font-display);
+  font-weight: 650;
+}
+
+.picks {
+  margin-block-start: var(--size-9);
+}
+
+.picksTitle {
+  font-size: var(--text-2xl);
+}
+
+.pickList {
+  display: grid;
+  gap: var(--size-8) var(--size-6);
+  margin: var(--size-7) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pickItem {
+  display: grid;
+  grid-row: span 4;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: subgrid;
+  row-gap: 0;
+}
+
+.pickItem > * {
+  margin-block: 0 var(--size-3);
+}
+
+.rank {
+  color: var(--colour-clay);
+}
+
+.pickName {
+  margin-block-start: var(--size-4);
+  font-size: var(--text-xl);
+}
+
+.contents {
+  margin-block-start: var(--size-9);
+}
+
+.contentsList {
+  columns: 2 14rem;
+  gap: var(--size-6);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.contentsList li {
+  break-inside: avoid;
+  padding-block: var(--size-1);
+}
+
+.contentsIndex {
+  margin-inline-end: var(--size-2);
+  color: var(--colour-clay);
+  font-family: var(--font-display);
+  font-weight: 700;
+}
+
+@media (min-width: 56rem) {
+  .brief {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .pickList {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

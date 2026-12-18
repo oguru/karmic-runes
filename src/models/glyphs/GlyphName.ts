@@ -9,4 +9,5 @@ export type GlyphName =
   | "link"
   | "check"
   | "feather"
-  | "star";
+  | "star"
+  | "heart";

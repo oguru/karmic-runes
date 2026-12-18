@@ -3,7 +3,7 @@ import { type QueuedFind } from "@/models/events/QueuedFind";
 import { type FindEdit } from "./finds/findInput";
 import { nowInSeconds } from "./nowInSeconds";
 import { type Page, toPage } from "./paging";
-import { type EventRow, groupImages, listImages, toPublicEvent } from "./stoneReads";
+import { type EventRow, groupImages, IMAGE_COLUMNS, listImages, toPublicEvent } from "./stoneReads";
 
 export type FindDecision = "approved" | "rejected";
 
@@ -13,8 +13,7 @@ type QueuedFindRow = EventRow & {
   stone_name: string | null;
 };
 
-const PENDING_IMAGES =
-  "(SELECT id, stone_id, event_id, role, sort_order, alt, width, height FROM images WHERE status = 'pending')";
+const PENDING_IMAGES = `(SELECT ${IMAGE_COLUMNS} FROM images WHERE status = 'pending')`;
 
 /**
  * Finds waiting for the admin, oldest first, with their pending photographs. `before` is the

@@ -32,6 +32,8 @@
     "src/utils/dates",
     "src/utils/events",
     "src/utils/images",
+    "src/utils/math",
+    "src/utils/photos/photoView.ts",
     "src/utils/runes",
     "src/utils/view/images.ts"
   ]
