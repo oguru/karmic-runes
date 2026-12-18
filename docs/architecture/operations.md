@@ -16,7 +16,7 @@ Accounts, configuration, deployment, backups, migration and runbooks for a one-p
 | Name | Type | Notes |
 |----|----|----|
 | `PUBLIC_ORIGIN` | Variable | `https://karmic-runes.co.uk`; used in the CSRF origin check, sign-in redirect, Open Graph tags and sitemap |
-| `TURNSTILE_SITE_KEY` | Variable | Public by design; the Worker puts it in every HTML shell as a `turnstile-site-key` meta tag for the widget |
+| `TURNSTILE_SITE_KEY` | Variable | Public by design; the Worker puts it in every HTML shell as a `turnstile-site-key` meta tag for the widget. It must be the key of the widget that issued `TURNSTILE_SECRET`, and that widget's hostnames must list `karmic-runes.co.uk` and `www.karmic-runes.co.uk`, or the widget reports "Invalid sitekey" |
 | `GOOGLE_CLIENT_ID` | Variable | Public by design |
 | `ADMIN_GOOGLE_SUB` | Variable, set in the dashboard | Comma-separated allowlist; not committed |
 | `SUBMISSIONS_DISABLED` | Variable, dashboard | Emergency switch; any value except empty or `0` disables finds |

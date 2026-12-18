@@ -22,7 +22,7 @@
   "triggers": { "crons": ["17 3 * * *"] },
   "vars": {
     "PUBLIC_ORIGIN": "https://karmic-runes.co.uk",
-    "TURNSTILE_SITE_KEY": "0x4AAAAAAGxqUpW6Msx6q1ww",
+    "TURNSTILE_SITE_KEY": "0x4AAAAAAGxnRzaPC3qWBD_A",
     "GOOGLE_CLIENT_ID": "430503385741-n6odf6aus2hhjdd62dntkehhbm77ucd1.apps.googleusercontent.com",
     "ADMIN_GOOGLE_SUB": "103908605328869571894"
   }
