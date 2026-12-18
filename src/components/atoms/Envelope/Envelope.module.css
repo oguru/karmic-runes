@@ -1,0 +1,90 @@
+.envelope {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  container-type: inline-size;
+  filter: drop-shadow(0 0.6rem 0.5rem color-mix(in srgb, var(--colour-ink) 30%, transparent));
+}
+
+.face {
+  position: absolute;
+  inset: 0;
+  padding: 2.4cqw;
+  background:
+    var(--texture-grain),
+    color-mix(in srgb, var(--colour-paper-deep) 55%, var(--colour-lantern-soft));
+  clip-path: polygon(
+    0.4% 0.8%,
+    18% 0.2%,
+    47% 0.7%,
+    78% 0.1%,
+    99.6% 0.6%,
+    99.2% 34%,
+    99.8% 66%,
+    99.4% 99.4%,
+    71% 99.8%,
+    38% 99.2%,
+    9% 99.7%,
+    0.2% 99.3%,
+    0.7% 62%,
+    0.1% 30%
+  );
+}
+
+.face::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  padding: 2.4cqw;
+  background: repeating-linear-gradient(
+    135deg,
+    var(--colour-berry) 0 2.6cqw,
+    transparent 2.6cqw 4.4cqw,
+    var(--colour-water) 4.4cqw 7cqw,
+    transparent 7cqw 8.8cqw
+  );
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  opacity: 0.85;
+}
+
+.address {
+  position: absolute;
+  inset: 44% auto auto 25%;
+  display: grid;
+  gap: 3.4cqw;
+  width: 46%;
+}
+
+.address span {
+  display: block;
+  height: 4.2cqw;
+  background: var(--colour-ink-soft);
+  mask: var(--mask-scribble) center / 100% 100% no-repeat;
+  opacity: 0.55;
+}
+
+.address span:nth-child(2) {
+  width: 82%;
+}
+
+.address span:nth-child(3) {
+  width: 62%;
+}
+
+.stamp {
+  position: absolute;
+  inset: 7cqw 7cqw auto auto;
+  width: 15cqw;
+  rotate: 3deg;
+  filter: drop-shadow(0 1px 1px color-mix(in srgb, var(--colour-ink) 40%, transparent));
+}
+
+.postmark {
+  position: absolute;
+  inset: 4.5cqw 9cqw auto auto;
+  width: 36cqw;
+  rotate: -9deg;
+}

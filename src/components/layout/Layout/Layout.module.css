@@ -92,6 +92,20 @@
   inset-block-start: var(--size-3);
 }
 
+@media (max-width: 24rem) {
+  .navLink {
+    --nav-padding: 2px;
+
+    font-size: var(--text-xs);
+  }
+}
+
+@media (max-width: 22rem) {
+  .runesLink {
+    display: none;
+  }
+}
+
 @media (min-width: 34rem) {
   .wordmark {
     display: inline;

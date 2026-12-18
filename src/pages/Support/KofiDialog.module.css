@@ -1,0 +1,15 @@
+.actions {
+  display: grid;
+  flex: 1;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--size-3);
+}
+
+.frame {
+  display: block;
+  width: 100%;
+  height: min(60vh, 36rem);
+  border: 0;
+  border-radius: var(--radius-2);
+  background: var(--colour-paper-bright);
+}

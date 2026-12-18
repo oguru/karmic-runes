@@ -1,0 +1,24 @@
+.heading {
+  display: grid;
+  gap: var(--size-3);
+}
+
+.heading > * {
+  margin: 0;
+}
+
+.heading h1::after {
+  content: "";
+  display: block;
+  width: min(100%, 15rem);
+  height: 0.5rem;
+  margin-block-start: var(--size-1);
+  background: var(--scribble-colour, var(--colour-berry));
+  mask: var(--mask-scribble) left / 100% 100% no-repeat;
+}
+
+.lead {
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  line-height: 1.5;
+}

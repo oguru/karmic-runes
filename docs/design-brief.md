@@ -89,8 +89,15 @@ What this is; how to take part and etiquette (place stones where it is safe and 
 
 ### Support `/support`
 
-The third link in the header ("Support us"). Warm and unpushy: the runes are made for the joy of spreading a little positivity and stay free to find, follow and share; anyone who would like to help pay for supplies and running costs can leave a tip on Ko-fi, and there is no obligation. The Ko-fi page is a plain link out in a new tab (`KOFI_URL` in `src/constants/site.ts`), inside a taped note, rather than an embedded widget: the Content-Security-Policy allows no third-party frames except Turnstile, and an embed would load Ko-fi's code and cookies for every visitor to the page. The header is three links wide on a phone, so its wordmark hides below 34rem and the rune mark stands alone.
+The third link in the header ("Support us"). Warm and unpushy: the runes are made for the joy of spreading a little positivity and stay free to find, follow and share; anyone who would like to help pay for supplies and running costs can leave a tip on Ko-fi, and there is no obligation. The one "Support us on Ko-fi" button sits in a taped note and opens the shared `Dialog` holding Ko-fi's own donation form in a frame (handle in `KOFI_HANDLE`, `src/constants/site.ts`), so visitors stay on the site; the dialog's two equal-width buttons are "Go to Ko-fi" (a new tab) and "Close". Ko-fi's floating-button widget was rejected: it needs Ko-fi's script and inline styles allowed by the Content-Security-Policy, a separate button, and its button cannot be used by keyboard. Nothing is requested from Ko-fi until the dialog opens, and the About page's privacy text says so. The header is four links wide on a phone (The runes, About, Contact, Support us), so its wordmark hides below 34rem and the rune mark stands alone, the links shrink below 24rem and "The runes" hides below 22rem.
 
+### Contact `/contact`
+
+"Send me a little note": a private message to the curator, written as a letter. Linked from the header and from the footer's envelope (the "Send me a little note" link), and from every rune page ("Something to tell me about this rune?", which fills the optional rune number from `?rune=N`). Fields: your name, your email address, your message and an optional rune number the visitor can remove; a privacy line says notes are private and never appear on a rune's journey; the button is "Send message"; success is "Your little note is on its way!". Entered text stays on a failure, and the error is announced and takes focus.
+
+The page is a sheet of ruled writing paper (`Field` with `surface="ruled"`, so each line of the message sits on a rule) with a wobbly edge, taped to the desk, a hand-drawn underline under the heading and the envelope it will go in peeking out from behind. Sending folds the letter away into that `Envelope`, which comes forward to be stamped (`Stamp`) and postmarked with the date (`Postmark`); the base CSS shows the finished state and the motion is only added under `prefers-reduced-motion: no-preference`, so reduced motion shows the posted envelope at once. The Turnstile widget and any error sit just above the privacy line and the button, and a "Prefer email?" line gives the plain address.
+
+Three arrangements were built as working examples at `/design/contact` (`npm run dev` only): the **letter** (wired to `/contact`), a **postcard** that flips to a picture of the rune's journey, and a **woodland postbox** the note is posted into under the night sky. Whichever is not chosen is deleted with that page.
 ### Admin `/admin`
 
 Utilitarian, same tokens and none of the flourish, in its own layout (no public header or footer). Sections: Queue (pending finds and open reports), Stones (list, edit, chapters, portrait), Settings and usage. Moderation must be comfortable on a phone.
@@ -110,7 +117,10 @@ Each exists because it has at least two real uses; everything else is page-priva
 | `StoneCard` and `StoneGrid` | Home grid, admin stone list |
 | `StoneHeaderPanel`, `StoneSection`, `Ledger`, `StoneJourney` | Stone page, admin editor |
 | `StonePhoto` | Stone hero, journey chapters, cards, admin previews, lightbox |
-| `TapedNote` | Stone properties, support page |
+| `TapedNote` | Stone properties, support page, contact page |
+| `ContactHeading` | The contact page and each of its three example arrangements |
+| `Envelope`, `Stamp`, `Postmark` | Contact success state, footer link, contact examples |
+| `ContactForm` | Contact page and the three examples (each arranges the fields itself) |
 | `TraitBadge` | Card, stone header |
 | `Whereabouts` | Stone banner, card (compact) |
 | `JourneyTimeline` and `JourneyChapter` | Stone page, admin moderation preview |
@@ -120,7 +130,7 @@ Each exists because it has at least two real uses; everything else is page-priva
 | `Dialog` | Lightbox, report dialog |
 | `ConfirmDialog` | Admin confirmations: delete a rune, chapter or photograph |
 | `PhotoManager` | Admin portrait and chapter photographs |
-| `Button`, `TextField`, `TextArea`, `Select`, `RadioGroup`, `Switch`, `Field` | Every form |
+| `Button`, `TextField`, `TextArea`, `Select`, `RadioGroup`, `Switch`, `Field` | Every form (fields have a `boxed` or a `ruled` surface) |
 | `Layout` (header, footer, backdrop) | Every page |
 
 ## Accessibility

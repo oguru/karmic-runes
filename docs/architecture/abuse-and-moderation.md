@@ -72,12 +72,26 @@ No returned row means the limit is reached. `?4` is the limit and `?5` the cost 
 
 ## Turnstile
 
-- The widget appears only on the find form and report dialog, mode Managed, `refresh-expired` automatic so a slow form never submits an expired token.
-- The Worker verifies server-side with the secret, the token and the visitor IP, and checks `success`, the expected `action` (`find` or `report`) and `hostname`. Client-side verification is never trusted.
+- The widget appears only on the find form, report dialog and contact page, mode Managed, `refresh-expired` automatic so a slow form never submits an expired token.
+- The Worker verifies server-side with the secret, the token and the visitor IP, and checks `success`, the expected `action` (`find`, `report` or `contact`) and `hostname`. Client-side verification is never trusted.
 - Single use is enforced twice: Turnstile's own check and our D1 replay guard, because Turnstile's duplicate detection is eventually consistent.
 - Verification service down: refuse with 503 and a friendly retry message; never skip it.
 - Tests and local development use Cloudflare's documented dummy keys. Their answer carries no `action` and a fixed hostname but says it came from a testing key, so the `action` and `hostname` checks are skipped for that answer only.
 
+## Contact notes
+
+`POST /api/contact` is the third anonymous write path and stores nothing: the note is emailed to `CONTACT_INBOX` and the only rows written are rate-limit counters, which expire with their window. The gates run in the same order as for finds, and the body is not read until Turnstile has passed:
+
+| # | Gate | Refusal |
+|----|----|----|
+| 1 | `CONTACT_INBOX` configured | 503 `contact_unavailable` |
+| 2 | `Content-Length` at most 12 KiB, `X-Turnstile-Token` header present | 422 `invalid_contact` / 403 |
+| 3 | Turnstile `siteverify` with action `contact`, then the single-use replay guard in D1 | 403 / 503 |
+| 4 | Limiter: 3 per network per hour, 6 per network per day, 40 per day overall (constants in `worker/lib/contact/acceptContact.ts`) | 429 `contact_limit_reached` |
+| 5 | Validate (Zod): name up to 80 characters, a valid email up to 254, message up to 2,000, optional rune number; control characters become spaces and runs of blank lines collapse | 422 `invalid_contact` |
+| 6 | Send through the `EMAIL` binding | 503 `contact_unavailable` |
+
+The email is sent **from** the site's own address with the visitor as `Reply-To`, never the other way round, so a visitor cannot make the site send as someone else. The display name is stripped of `<`, `>`, `"`, `\` and `@`. The failure log line names only the error code. `SUBMISSIONS_DISABLED` does not affect contact: it is a way to write to the curator when finds are paused.
 ## Kill switches
 
 - **Settings** (`submissions_enabled`), toggled in admin.
@@ -101,7 +115,7 @@ An attacker willing to send enough traffic can spend the shared daily Workers, D
 
 ### Recommendation: approve before publishing
 
-`manual` is the default. Photographs are the only user-generated content, volume is tiny, and one inappropriate public image costs far more than a delay. The cost is lag, so the confirmation sets expectations ("The curator checks every find; yours will appear soon") and the finder is never blocked waiting. An optional webhook (`NOTIFY_WEBHOOK_URL`) pings the admin phone with the stone number only, no personal data. If review becomes a chore, set `auto`: finds publish immediately and reports plus after-the-fact review take over. In both modes any text containing `http://`, `https://` or `www.` is held for review, and links are never rendered as clickable.
+`manual` is the default. Photographs are the only user-generated content, volume is tiny, and one inappropriate public image costs far more than a delay. The cost is lag, so the confirmation sets expectations ("The curator checks every find; yours will appear soon") and the finder is never blocked waiting. Each find left pending emails the curator's inbox (`CONTACT_INBOX`) and, if `NOTIFY_WEBHOOK_URL` is set, pings the admin phone, with the stone number only and no personal data. If review becomes a chore, set `auto`: finds publish immediately and reports plus after-the-fact review take over. In both modes any text containing `http://`, `https://` or `www.` is held for review, and links are never rendered as clickable.
 
 Text is plain: control characters stripped, whitespace collapsed, lengths capped, rendered by React as text.
 
@@ -136,6 +150,7 @@ Every public chapter with a photograph has "Report this" (reason, optional note,
 | `ip_hash` on events and reports | 30 days | Set to null |
 | `processing` rows | 15 minutes | Deleted with any KV keys |
 | Rate-limit rows | Expiry plus 1 day | Deleted |
+| Contact notes | Never stored by the site; the email sits in the curator's own inbox | Deleted by the curator on request |
 | Admin sessions | Until expiry | Deleted |
 | Pending finds | Until reviewed | Never auto-deleted |
 | Approved content | Indefinitely | Removed on request or takedown |

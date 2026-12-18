@@ -1,3 +1,4 @@
+import { CONTACT_EMAIL } from "@/constants/site";
 import { SECONDS_PER_HOUR, SECONDS_PER_MINUTE } from "@/constants/time";
 
 const FIND_REFUSALS = {
@@ -48,6 +49,15 @@ const FIND_REFUSALS = {
   chapter_not_found: {
     status: 404,
     message: "That chapter could not be found. Please reload the page."
+  },
+  invalid_contact: {
+    status: 422,
+    message: "Please check your name, email address and message, then try again."
+  },
+  contact_limit_reached: { status: 429, message: "Too many notes have been sent for now." },
+  contact_unavailable: {
+    status: 503,
+    message: `Your note could not be sent just now. Please try again in a little while, or write to ${CONTACT_EMAIL}.`
   }
 } as const;
 

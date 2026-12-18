@@ -1,0 +1,252 @@
+.desk {
+  width: min(100% - var(--size-2) * 2, 42rem);
+  margin-inline: auto;
+  padding-block: var(--size-9) var(--size-6);
+}
+
+.scene {
+  --rest-top: -5.25rem;
+  --rest-end: -0.75rem;
+  --rest-width: min(21rem, 70%);
+  --rest-turn: 6deg;
+  --sent-top: 2.25rem;
+  --sent-width: min(26rem, 94%);
+  --sent-height: 28rem;
+  --bleed: 3rem;
+
+  position: relative;
+  display: grid;
+  grid-template-rows: 1fr;
+  isolation: isolate;
+}
+
+.stage {
+  display: grid;
+  min-height: 0;
+  margin: calc(var(--bleed) * -1) calc(var(--size-4) * -1);
+  padding: var(--bleed) var(--size-4);
+  overflow: clip;
+}
+
+.parcel {
+  position: absolute;
+  z-index: 0;
+  inset-block-start: var(--rest-top);
+  inset-inline-end: var(--rest-end);
+  width: var(--rest-width);
+  rotate: var(--rest-turn);
+}
+
+.paper {
+  --tape-left: 24%;
+  --tape-rotate: -4deg;
+  --tape-width: 6.5rem;
+
+  z-index: 1;
+  rotate: -0.5deg;
+  transform-origin: 50% 5rem;
+}
+
+.sheet {
+  position: relative;
+  display: grid;
+  gap: var(--size-5);
+  padding: var(--size-6) var(--size-4) var(--size-5);
+}
+
+.sheet::before {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: var(--size-3);
+  width: 0.2rem;
+  border-inline: 1px solid color-mix(in srgb, var(--colour-berry) 30%, transparent);
+  opacity: 0.7;
+}
+
+.sheet::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(
+      transparent calc(33.33% - 2px),
+      color-mix(in srgb, var(--colour-ink) 18%, transparent) calc(33.33% - 2px) 33.33%,
+      color-mix(in srgb, var(--colour-paper-bright) 90%, transparent) 33.33% calc(33.33% + 2px),
+      transparent calc(33.33% + 2px)
+    ),
+    linear-gradient(
+      transparent calc(66.66% - 2px),
+      color-mix(in srgb, var(--colour-ink) 18%, transparent) calc(66.66% - 2px) 66.66%,
+      color-mix(in srgb, var(--colour-paper-bright) 90%, transparent) 66.66% calc(66.66% + 2px),
+      transparent calc(66.66% + 2px)
+    );
+  opacity: 0;
+  pointer-events: none;
+}
+
+.header {
+  padding-inline-start: var(--size-3);
+}
+
+.writing {
+  display: grid;
+  gap: var(--size-5);
+  padding-inline-start: var(--size-3);
+}
+
+.who {
+  display: grid;
+  gap: var(--size-5);
+}
+
+.aside {
+  max-width: 20rem;
+}
+
+.foot {
+  display: grid;
+  gap: var(--size-4);
+  align-items: end;
+}
+
+.privacy {
+  max-width: 21rem;
+  color: var(--colour-ink-soft);
+}
+
+.send {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.sent {
+  --rise-delay: 2.1s;
+
+  position: absolute;
+  inset: calc(100% + var(--size-5)) 0 auto;
+  rotate: 2deg;
+}
+
+.thump {
+  --thump-delay: 1.7s;
+
+  width: 100%;
+}
+
+.scene[data-status="sent"] {
+  grid-template-rows: 0fr;
+  min-height: var(--sent-height);
+}
+
+.scene[data-status="sent"] .parcel {
+  z-index: 2;
+  inset-block-start: var(--sent-top);
+  inset-inline-end: 50%;
+  width: var(--sent-width);
+  translate: 50% 0;
+  rotate: -2deg;
+}
+
+.scene[data-status="sent"] .paper {
+  scale: 0.4 0.07;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.scene[data-status="sent"] .sheet::after {
+  opacity: 1;
+}
+
+@media (min-width: 40rem) {
+  .desk {
+    width: min(100% - var(--size-6) * 2, 42rem);
+  }
+
+  .scene {
+    --rest-top: -5.75rem;
+    --rest-end: -2rem;
+    --rest-width: 22rem;
+    --sent-width: 28rem;
+    --sent-height: 33rem;
+  }
+
+  .sheet {
+    gap: var(--size-6);
+    padding: var(--size-7) var(--size-7) var(--size-6) var(--size-6);
+  }
+
+  .sheet::before {
+    inset-inline-start: var(--size-5);
+  }
+
+  .header,
+  .writing {
+    padding-inline-start: var(--size-4);
+  }
+
+  .who {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--size-6);
+  }
+
+  .foot {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--size-6);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .scene {
+    transition: grid-template-rows 0.7s var(--ease-out) 1.25s;
+  }
+
+  .scene[data-status="sent"] .paper {
+    animation: fold 1.15s var(--ease-out) both;
+  }
+
+  .scene[data-status="sent"] .sheet::after {
+    animation: crease 0.5s var(--ease-out) both;
+  }
+
+  .scene[data-status="sent"] .parcel {
+    animation: arrive 1.1s var(--ease-out) 0.55s both;
+  }
+}
+
+@keyframes fold {
+  from {
+    scale: 1 1;
+    opacity: 1;
+  }
+
+  40% {
+    scale: 0.4 0.07;
+    opacity: 1;
+  }
+
+  75% {
+    opacity: 1;
+  }
+}
+
+@keyframes crease {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes arrive {
+  from {
+    z-index: 0;
+    inset-block-start: var(--rest-top);
+    inset-inline-end: var(--rest-end);
+    width: var(--rest-width);
+    translate: 0 0;
+    rotate: var(--rest-turn);
+  }
+
+  8% {
+    z-index: 2;
+  }
+}

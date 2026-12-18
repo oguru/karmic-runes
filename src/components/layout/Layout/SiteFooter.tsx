@@ -1,8 +1,11 @@
 import { Link } from "react-router";
 
+import { Envelope } from "@/components/atoms/Envelope/Envelope";
 import { Fireflies } from "@/components/atoms/Fireflies/Fireflies";
 import { Horizon } from "@/components/atoms/Horizon/Horizon";
 import { RuneMark } from "@/components/atoms/RuneMark/RuneMark";
+import { Stamp } from "@/components/atoms/Stamp/Stamp";
+import { CONTACT_PATH } from "@/constants/site";
 import targets from "@/styles/targets.module.css";
 import typography from "@/styles/typography.module.css";
 import { classNames } from "@/utils/view/classNames";
@@ -18,6 +21,14 @@ export const SiteFooter = () => (
         <p className={classNames(styles.tagline, typography.hand)}>
           Painted by hand. Left for you to find.
         </p>
+        <Link className={styles.mail} to={`/${CONTACT_PATH}`} viewTransition>
+          <div className={styles.mailArt}>
+            <Envelope stamp={<Stamp />} />
+          </div>
+          <span className={classNames(styles.mailText, typography.hand)}>
+            Send me a little note
+          </span>
+        </Link>
         <p className={styles.links}>
           <Link className={targets.tapTarget} to="/about" viewTransition>
             About and privacy

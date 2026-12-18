@@ -1,4 +1,4 @@
-import { useLoaderData } from "react-router";
+import { Link, useLoaderData } from "react-router";
 
 import { ButtonLink } from "@/components/atoms/Button/ButtonLink";
 import { Glyph } from "@/components/atoms/Glyph/Glyph";
@@ -9,8 +9,12 @@ import { TapedNote } from "@/components/molecules/TapedNote/TapedNote";
 import { Whereabouts } from "@/components/molecules/Whereabouts/Whereabouts";
 import { StoneHeaderPanel } from "@/components/organisms/StoneHeaderPanel/StoneHeaderPanel";
 import { StoneJourney } from "@/components/organisms/StoneJourney/StoneJourney";
+import { CONTACT_RUNE_PARAM } from "@/constants/contact";
 import { PROPERTIES_HEADING } from "@/constants/pageHeadings";
+import { CONTACT_PATH } from "@/constants/site";
 import { CURSE_LABEL, STONE_PORTRAIT_SIZES } from "@/constants/stones";
+import typography from "@/styles/typography.module.css";
+import { classNames } from "@/utils/view/classNames";
 import { formatDate } from "@/utils/view/dates";
 import { getRunePersonality } from "@/utils/view/runePersonality";
 import { formatKarmicPower, getStoneTitle } from "@/utils/view/stones";
@@ -95,6 +99,15 @@ export const Stone = () => {
           }
         />
         <ShareRune title={getStoneTitle(stone)} />
+        <p className={classNames(styles.contact, typography.hand)}>
+          Something to tell me about this rune?{" "}
+          <Link
+            to={{ pathname: `/${CONTACT_PATH}`, search: `?${CONTACT_RUNE_PARAM}=${stone.id}` }}
+            viewTransition
+          >
+            Send me a little note
+          </Link>
+        </p>
       </div>
     </article>
   );

@@ -6,11 +6,34 @@
       animation-range: entry 0% entry min(35%, 10rem);
     }
   }
+
+  .thump {
+    animation: thump 0.45s var(--ease-spring) var(--thump-delay, 0s) both;
+  }
+
+  .rise {
+    animation: rise 0.6s var(--ease-out) var(--rise-delay, 0s) both;
+  }
 }
 
 @keyframes reveal {
   from {
     opacity: 0;
     transform: translateY(var(--size-5));
+  }
+}
+
+@keyframes thump {
+  from {
+    opacity: 0;
+    scale: 1.8;
+    rotate: -14deg;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    translate: 0 0.75rem;
   }
 }

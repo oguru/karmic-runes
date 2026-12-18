@@ -2,8 +2,8 @@ import { createBrowserRouter } from "react-router";
 
 import { Layout } from "@/components/layout/Layout/Layout";
 import { ADMIN_PAGE_PATH, ADMIN_ROUTE_ID } from "@/constants/admin";
-import { DESIGN_NUMBERS_PATH } from "@/constants/design";
-import { SUPPORT_PATH } from "@/constants/site";
+import { DESIGN_CONTACT_PATH, DESIGN_NUMBERS_PATH } from "@/constants/design";
+import { CONTACT_PATH, SUPPORT_PATH } from "@/constants/site";
 import { type RouteHandle } from "@/models/routes/RouteHandle";
 import { About } from "@/pages/About/About";
 import { Home } from "@/pages/Home/Home";
@@ -88,12 +88,22 @@ export const router = createBrowserRouter([
           },
           { path: "about", Component: About },
           { path: SUPPORT_PATH, Component: Support },
+          {
+            path: CONTACT_PATH,
+            lazy: async () => ({ Component: (await import("@/pages/Contact/Contact")).Contact })
+          },
           ...(import.meta.env.DEV
             ? [
                 {
                   path: DESIGN_NUMBERS_PATH,
                   lazy: async () => ({
                     Component: (await import("@/pages/DesignNumbers/DesignNumbers")).DesignNumbers
+                  })
+                },
+                {
+                  path: DESIGN_CONTACT_PATH,
+                  lazy: async () => ({
+                    Component: (await import("@/pages/DesignContact/DesignContact")).DesignContact
                   })
                 }
               ]

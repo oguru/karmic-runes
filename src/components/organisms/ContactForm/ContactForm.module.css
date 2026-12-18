@@ -1,0 +1,49 @@
+.rune {
+  display: flex;
+  align-items: end;
+  gap: var(--size-2);
+}
+
+.rune > :first-child {
+  flex: 1;
+  min-width: 0;
+}
+
+.privacy {
+  margin: 0;
+  font-family: var(--font-hand);
+  font-size: var(--text-sm);
+  line-height: var(--leading-hand);
+}
+
+.failure {
+  margin: 0;
+  padding: var(--size-3) var(--size-4);
+  border-inline-start: 0.4rem solid var(--colour-berry);
+  border-radius: var(--radius-1);
+  background: var(--colour-paper-deep);
+}
+
+.sent {
+  display: grid;
+  gap: var(--size-2);
+  text-align: center;
+}
+
+.sent:focus-visible {
+  outline: none;
+}
+
+.sent > * {
+  margin: 0;
+}
+
+.sentTitle {
+  font-family: var(--font-hand);
+  font-size: var(--text-xl);
+  line-height: var(--leading-hand);
+}
+
+.sentDetail {
+  font-size: var(--text-sm);
+}

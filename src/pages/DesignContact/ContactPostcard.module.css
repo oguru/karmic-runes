@@ -1,0 +1,188 @@
+.desk {
+  width: min(100% - var(--size-2) * 2, 56rem);
+  margin-inline: auto;
+  padding-block: var(--size-9) var(--size-6);
+}
+
+.scene {
+  display: grid;
+  gap: var(--size-6);
+}
+
+.heading {
+  padding-inline: var(--size-3);
+}
+
+.flip {
+  perspective: 90rem;
+}
+
+.card {
+  --picture-height: 26rem;
+
+  display: grid;
+  grid-template-rows: 1fr;
+  transform-style: preserve-3d;
+  rotate: -0.6deg;
+}
+
+.face {
+  grid-area: 1 / 1;
+  min-height: 0;
+  backface-visibility: hidden;
+}
+
+.front {
+  align-self: start;
+  height: var(--picture-height);
+  transform: rotateY(180deg);
+}
+
+.paper {
+  position: relative;
+  display: grid;
+  gap: var(--size-5);
+  padding: var(--size-6) var(--size-4) var(--size-5);
+}
+
+.front .paper {
+  height: 100%;
+  padding: 0;
+}
+
+.stampArea {
+  position: absolute;
+  inset-block-start: var(--size-3);
+  inset-inline-end: var(--size-3);
+  width: 4.5rem;
+}
+
+.stamp {
+  rotate: 3deg;
+}
+
+.postmark {
+  --thump-delay: 0.1s;
+
+  position: absolute;
+  inset-block-start: 0.25rem;
+  inset-inline-end: 2.75rem;
+  width: 8.5rem;
+  rotate: -9deg;
+}
+
+.address {
+  display: grid;
+  gap: var(--size-5);
+  padding-inline-end: 5.5rem;
+}
+
+.message {
+  display: grid;
+  align-content: start;
+}
+
+.foot {
+  display: grid;
+  gap: var(--size-4);
+}
+
+.privacy {
+  color: var(--colour-ink-soft);
+}
+
+.send {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.sent {
+  --rise-delay: 2.3s;
+
+  position: absolute;
+  inset: 28% var(--size-5) auto;
+  z-index: 1;
+  color: var(--colour-paper);
+}
+
+.sent > :first-child {
+  color: var(--colour-lantern-soft);
+}
+
+.scene[data-status="sent"] .card {
+  min-height: var(--picture-height);
+  grid-template-rows: 0fr;
+  transform: rotateY(180deg);
+}
+
+.scene[data-status="sent"] .back {
+  pointer-events: none;
+}
+
+@media (min-width: 44rem) {
+  .card {
+    --picture-height: 28rem;
+  }
+
+  .paper {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    grid-template-areas:
+      "message address"
+      "message foot";
+    grid-template-rows: auto 1fr;
+    column-gap: var(--size-6);
+    row-gap: 0;
+    padding: var(--size-7) var(--size-6);
+  }
+
+  .stampArea {
+    inset-block-start: var(--size-4);
+    inset-inline-end: var(--size-5);
+    width: 5rem;
+  }
+
+  .postmark {
+    inset-inline-end: 3.5rem;
+    width: 9.5rem;
+  }
+
+  .address {
+    grid-area: address;
+    padding-block: var(--size-8) var(--size-5);
+    padding-inline: var(--size-6) 0;
+    border-inline-start: 2px solid color-mix(in srgb, var(--colour-ink) 28%, transparent);
+  }
+
+  .message {
+    grid-area: message;
+  }
+
+  .message textarea {
+    min-height: calc(var(--rule-height) * 10);
+  }
+
+  .foot {
+    grid-area: foot;
+    align-content: end;
+    padding-inline-start: var(--size-6);
+    border-inline-start: 2px solid color-mix(in srgb, var(--colour-ink) 28%, transparent);
+  }
+
+  .front .paper {
+    padding: 0;
+  }
+
+  .sent {
+    inset: 18% auto auto var(--size-7);
+    max-width: 22rem;
+    text-align: start;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .card {
+    transition:
+      transform 1.2s var(--ease-out) 0.9s,
+      grid-template-rows 0.7s var(--ease-out) 1.5s;
+  }
+}

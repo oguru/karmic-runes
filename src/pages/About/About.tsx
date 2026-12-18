@@ -24,6 +24,16 @@ export const About = () => (
         photograph and your words, plus a scrambled network fingerprint for 30 days to stop abuse.
         Photographs are public, so please avoid faces, number plates and house numbers.
       </p>
+      <p>
+        A note sent from the Contact page is emailed to me and is not kept on this site. Only a
+        scrambled network fingerprint is counted, for up to a day, to stop abuse. Your name and
+        address are used only to write back.
+      </p>
+      <p>
+        If you choose to support us, the Ko-fi form opens inside the Support page. Nothing is sent
+        to Ko-fi until you do, and then Ko-fi&rsquo;s own privacy policy applies, including any
+        cookies it sets.
+      </p>
     </section>
   </article>
 );

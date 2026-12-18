@@ -1,7 +1,7 @@
 import { type Context, Hono } from "hono";
 
-import { DESIGN_NUMBERS_PATH } from "@/constants/design";
-import { SITE_NAME, SUPPORT_PATH } from "@/constants/site";
+import { DESIGN_CONTACT_PATH, DESIGN_NUMBERS_PATH } from "@/constants/design";
+import { CONTACT_PATH, SITE_NAME, SUPPORT_PATH } from "@/constants/site";
 import { parseRuneNumber } from "@/utils/runes/parseRuneNumber";
 
 import { encodeEventCursor } from "../lib/eventCursor";
@@ -17,6 +17,8 @@ const HOME_DESCRIPTION =
 const ABOUT_DESCRIPTION = "What Karmic Runes is, how to take part and what we keep.";
 const SUPPORT_DESCRIPTION =
   "Karmic Runes is made for the joy of it. If you would like to help pay for supplies, you can.";
+const CONTACT_DESCRIPTION =
+  "A question, a story about a stone, or just hello. Write to the person who paints and hides the runes.";
 const FIND_DESCRIPTION = "Tell us where you found this rune and share a photograph.";
 const ADMIN_DESCRIPTION = "Admin area for the curator of Karmic Runes.";
 
@@ -111,6 +113,16 @@ pages.get(`/${SUPPORT_PATH}`, (context) =>
   })
 );
 
+pages.get(`/${CONTACT_PATH}`, (context) =>
+  renderShell(context, {
+    status: 200,
+    path: `/${CONTACT_PATH}`,
+    title: `Send me a little note | ${SITE_NAME}`,
+    description: CONTACT_DESCRIPTION,
+    data: null
+  })
+);
+
 pages.get("/admin/*", (context) =>
   renderShell(context, {
     status: 200,
@@ -129,6 +141,16 @@ if (import.meta.env.DEV) {
       path: `/${DESIGN_NUMBERS_PATH}`,
       title: `Number labels | ${SITE_NAME}`,
       description: "Explorations of how a rune's number is shown.",
+      data: null,
+      noindex: true
+    })
+  );
+  pages.get(`/${DESIGN_CONTACT_PATH}`, (context) =>
+    renderShell(context, {
+      status: 200,
+      path: `/${DESIGN_CONTACT_PATH}`,
+      title: `Contact page concepts | ${SITE_NAME}`,
+      description: "Explorations of the contact page.",
       data: null,
       noindex: true
     })

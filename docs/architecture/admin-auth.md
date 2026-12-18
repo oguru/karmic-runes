@@ -16,7 +16,7 @@ One admin, Google sign-in, as little code as possible. No authentication-as-a-se
 
 - Create a Google Cloud project with **no billing account**; sign-in does not need one. Never enable a paid Google service.
 - Prefer **Personal mode** on the consent configuration: only the creating account can sign in, no verification, no seven-day token expiry. It cannot be changed afterwards. The fallback is External in Testing with one test user and only `openid email profile`, which has no seven-day expiry either. POC-8 decides.
-- Web application client with redirect URIs `https://karmicrunes.co.uk/auth/google/callback` and `http://localhost:5174/auth/google/callback`.
+- Web application client with redirect URIs `https://karmic-runes.co.uk/auth/google/callback` and `http://localhost:5174/auth/google/callback`.
 - **Unused OAuth clients are deleted after six months**, restorable for about 30 days. Signing in to admin at least monthly keeps it in use; there are no keep-alive requests. If it is deleted, restore it or create a new client and update `GOOGLE_CLIENT_ID` and the secret ([operations](operations.md#runbooks)).
 
 ## Flow

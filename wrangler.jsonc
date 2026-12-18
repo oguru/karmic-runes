@@ -18,9 +18,10 @@
   ],
   "kv_namespaces": [{ "binding": "PHOTOS", "id": "173954e273034a96a97498523b4c2b91" }],
   "images": { "binding": "IMAGES" },
+  "send_email": [{ "name": "EMAIL" }],
   "triggers": { "crons": ["17 3 * * *"] },
   "vars": {
-    "PUBLIC_ORIGIN": "https://karmicrunes.co.uk",
+    "PUBLIC_ORIGIN": "https://karmic-runes.co.uk",
     "TURNSTILE_SITE_KEY": "0x4AAAAAAGxqUpW6Msx6q1ww",
     "GOOGLE_CLIENT_ID": "430503385741-n6odf6aus2hhjdd62dntkehhbm77ucd1.apps.googleusercontent.com",
     "ADMIN_GOOGLE_SUB": "103908605328869571894"

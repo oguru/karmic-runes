@@ -1,0 +1,44 @@
+.postmark {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  color: var(--colour-ink-soft);
+  mix-blend-mode: multiply;
+  opacity: 0.8;
+}
+
+.ring,
+.thin,
+.wave {
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+}
+
+.ring {
+  stroke-width: 2.4;
+}
+
+.thin {
+  stroke-width: 1;
+}
+
+.wave {
+  stroke-width: 2.2;
+}
+
+.lettering,
+.date {
+  fill: currentColor;
+  font-family: var(--font-display);
+  font-weight: 700;
+}
+
+.lettering {
+  font-size: 7px;
+}
+
+.date {
+  font-size: 10px;
+}

@@ -1,0 +1,16 @@
+.taped {
+  position: relative;
+}
+
+.taped::before {
+  content: "";
+  position: absolute;
+  inset: calc(var(--size-3) * -1) auto auto var(--tape-left, 50%);
+  z-index: 1;
+  width: var(--tape-width, 5rem);
+  height: 1.5rem;
+  background: color-mix(in srgb, var(--colour-lantern-soft) 72%, transparent);
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--colour-ink) 18%, transparent);
+  translate: -50% 0;
+  rotate: var(--tape-rotate, -3deg);
+}

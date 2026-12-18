@@ -102,3 +102,9 @@
     grid-column: 1 / -1;
   }
 }
+
+.contact {
+  margin-block: var(--size-6) 0;
+  font-size: var(--text-lg);
+  text-align: center;
+}

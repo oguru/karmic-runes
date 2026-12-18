@@ -1,0 +1,182 @@
+.postbox {
+  --berry-deep: color-mix(in srgb, var(--colour-berry) 62%, var(--colour-night));
+  --clay-deep: color-mix(in srgb, var(--colour-clay) 55%, var(--colour-night));
+
+  position: relative;
+  isolation: isolate;
+}
+
+.postbox svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.glow {
+  position: absolute;
+  z-index: -1;
+  inset-block-start: 67%;
+  inset-inline-start: 25.5%;
+  width: 70%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--colour-lantern) 50%, transparent),
+    transparent 65%
+  );
+  opacity: 0.8;
+}
+
+.ground {
+  fill: var(--colour-hill-near);
+}
+
+.tuft {
+  fill: var(--colour-moss-soft);
+  opacity: 0.7;
+}
+
+.post {
+  fill: var(--clay-deep);
+}
+
+.postLight {
+  fill: var(--colour-clay);
+  opacity: 0.45;
+}
+
+.bracket {
+  fill: none;
+  stroke: var(--clay-deep);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.lantern {
+  fill: var(--colour-lantern-soft);
+}
+
+.lanternCap {
+  fill: var(--clay-deep);
+}
+
+.body {
+  fill: var(--colour-berry);
+}
+
+.bodyShade {
+  fill: var(--berry-deep);
+}
+
+.bodyLight {
+  fill: var(--colour-paper);
+  opacity: 0.22;
+}
+
+.rim {
+  fill: var(--berry-deep);
+}
+
+.moss {
+  fill: var(--colour-moss);
+}
+
+.sprig {
+  fill: var(--colour-moss-soft);
+}
+
+.slot {
+  fill: var(--colour-night);
+}
+
+.slotLight {
+  fill: var(--colour-lantern-soft);
+  opacity: 0;
+}
+
+.lip {
+  fill: var(--colour-lantern);
+  opacity: 0.75;
+}
+
+.panel {
+  fill: none;
+  stroke: var(--colour-paper);
+  stroke-width: 1.5;
+  opacity: 0.35;
+}
+
+.rune {
+  fill: none;
+  stroke: var(--colour-lantern-soft);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.flag {
+  transform-box: view-box;
+  transform-origin: 146px 104px;
+  rotate: 90deg;
+}
+
+.pole {
+  fill: none;
+  stroke: var(--colour-lantern);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.pennant {
+  fill: var(--colour-lantern);
+}
+
+.postbox[data-posted] .flag {
+  rotate: 0deg;
+}
+
+.postbox[data-posted] .slotLight {
+  opacity: 0.9;
+}
+
+.postbox[data-posted] .glow {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .glow {
+    animation: breathe 5s ease-in-out infinite alternate;
+  }
+
+  .flag {
+    transition: rotate 0.7s var(--ease-spring) 1.8s;
+  }
+
+  .slotLight {
+    transition: opacity 0.5s var(--ease-out) 1.5s;
+  }
+
+  .postbox[data-posted] .slotLight {
+    animation: flash 1.4s ease-out 1.5s both;
+  }
+}
+
+@keyframes breathe {
+  to {
+    opacity: 0.55;
+    scale: 1.06;
+  }
+}
+
+@keyframes flash {
+  from {
+    opacity: 0;
+  }
+
+  25% {
+    opacity: 1;
+  }
+}

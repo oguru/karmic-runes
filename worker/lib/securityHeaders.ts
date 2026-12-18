@@ -1,11 +1,12 @@
 import { createMiddleware } from "hono/factory";
 
 const TURNSTILE_ORIGIN = "https://challenges.cloudflare.com";
+const KOFI_ORIGIN = "https://ko-fi.com";
 
 const CONTENT_SECURITY_POLICY = [
   "default-src 'self'",
   `script-src 'self' ${TURNSTILE_ORIGIN}`,
-  `frame-src ${TURNSTILE_ORIGIN}`,
+  `frame-src ${TURNSTILE_ORIGIN} ${KOFI_ORIGIN}`,
   `connect-src 'self' ${TURNSTILE_ORIGIN}`,
   "img-src 'self' data: blob:",
   "style-src 'self'",

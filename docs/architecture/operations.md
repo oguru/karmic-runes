@@ -5,16 +5,17 @@ Accounts, configuration, deployment, backups, migration and runbooks for a one-p
 ## Accounts and setup (Phase 0)
 
 1. Cloudflare account on the Free plan. Confirm no payment method is requested and none is added (POC-1).
-2. List the existing DNS records of `karmicrunes.co.uk` (email records especially), add the zone, copy the records, change nameservers at the registrar and wait for Active. Keep domain auto-renew on and the registrar login protected with two-factor: every address written on a stone depends on this domain.
+2. List the existing DNS records of `karmic-runes.co.uk` (email records especially), add the zone, copy the records, change nameservers at the registrar and wait for Active. Keep domain auto-renew on and the registrar login protected with two-factor: every address written on a stone depends on this domain.
 3. Create the D1 database `karmic-runes` (location hint `weur`), the KV namespace `karmic-runes` (bound as `PHOTOS`), and a Turnstile widget for the production hostname. The Images binding needs only Wrangler config.
 4. Create the Google Cloud project and OAuth client ([admin-auth](admin-auth.md#google-client-lifecycle)).
 5. Install Node LTS, run `wrangler login` (browser OAuth). Never put an API token in the repo; the only token ever needed is a read-only KV token for the backup script, kept on the local machine.
+6. Set up contact email ([below](#contact-email)).
 
 ## Configuration
 
 | Name | Type | Notes |
 |----|----|----|
-| `PUBLIC_ORIGIN` | Variable | `https://karmicrunes.co.uk`; used in the CSRF origin check, sign-in redirect, Open Graph tags and sitemap |
+| `PUBLIC_ORIGIN` | Variable | `https://karmic-runes.co.uk`; used in the CSRF origin check, sign-in redirect, Open Graph tags and sitemap |
 | `TURNSTILE_SITE_KEY` | Variable | Public by design; the Worker puts it in every HTML shell as a `turnstile-site-key` meta tag for the widget |
 | `GOOGLE_CLIENT_ID` | Variable | Public by design |
 | `ADMIN_GOOGLE_SUB` | Variable, set in the dashboard | Comma-separated allowlist; not committed |
@@ -24,12 +25,28 @@ Accounts, configuration, deployment, backups, migration and runbooks for a one-p
 | `TURNSTILE_SECRET` | Secret | |
 | `IP_HASH_SECRET` | Secret | Rotating only resets rate-limit counters |
 | `AUTH_COOKIE_SECRET` | Secret | Rotating invalidates in-flight sign-ins |
-| `NOTIFY_WEBHOOK_URL` | Secret, optional | Moderation ping: a plain-text POST naming the rune, sent when a find is left pending |
+| `NOTIFY_WEBHOOK_URL` | Secret, optional | Phone ping when a find is left pending: a plain-text POST naming the rune. A free [ntfy](https://ntfy.sh) topic URL (`https://ntfy.sh/<long random topic>`, with the ntfy app subscribed to it) works as is |
+| `CONTACT_INBOX` | Secret | The verified personal address, or several separated by commas, that contact notes, "a find is waiting" emails and the Worker's forwarding of `hello@` go to; never in the repo or the page. Unset, `POST /api/contact` answers 503 and no find email is sent |
+| `EMAIL` | Binding (`send_email`) | Sends the contact notes; in `wrangler.jsonc` |
 
 `GOOGLE_CLIENT_ID` is in `wrangler.jsonc`. Locally, `.dev.vars` must override `PUBLIC_ORIGIN` with the dev server's address (`http://localhost:5174`), which must also be a redirect URI on the Google client; otherwise Google sends the browser back to production. Variables marked "dashboard" are set in the Cloudflare dashboard under the Worker's Settings, Variables and Secrets. `"keep_vars": true` in `wrangler.jsonc` stops `wrangler deploy` from deleting them; without it every deploy removes anything not in the file.
 
 Local values live in a git-ignored `.dev.vars`, using Cloudflare's dummy Turnstile keys. Nothing secret reaches the browser, logs or the bundle; the browser never touches D1, KV or any token.
 
+## Contact email
+
+A note sent from `/contact` is emailed to the curator by the Worker and stored nowhere. The same inbox gets a short email ("a find is waiting on rune No. 8", with a link to the admin queue and nothing else) whenever a find is left pending, so no extra setup is needed for find alerts. The address in `CONTACT_EMAIL` (`src/constants/site.ts`, `hello@` on the site's domain) is the sender of every note and the "Prefer email?" fallback on the page, so it must also work as an inbox. Both halves are free on the Workers Free plan, with no card: Email Routing forwards `hello@` to a personal address, and Email Sending (beta) may send only to addresses verified in the account, which is all the Worker ever does. Set it up once by hand, in this order:
+
+1. **Verify the personal address.** In the dashboard, Compute, Email Service, Email Routing, add it as a destination address and click the link Cloudflare emails to it.
+2. **Enable Email Routing** on the zone (Onboard Domain). Cloudflare adds three `MX` records and an SPF and a DKIM `TXT` record on the root, and locks them. If the zone already has `MX` records from another provider, onboarding fails until they are moved, so list them first. Create the rule in the same sitting: once the `MX` records point at Cloudflare, mail to an address with no rule is rejected.
+3. **Add the rule.** Routing Rules, custom address `hello`, action Send to an email, the verified address. A rule has one destination, so to reach several inboxes use action Send to a Worker, `karmic-runes`, once that version is deployed: its email handler (`worker/lib/forwardToInboxes.ts`) forwards each message to every address in `CONTACT_INBOX`. Switch the rule only after deploying, or mail to `hello@` bounces.
+4. **Onboard the domain for sending.** Email Service, Email Sending, Onboard Domain. Cloudflare adds `MX` and SPF `TXT` records on `cf-bounce.<domain>`, a DKIM `TXT` on `cf-bounce._domainkey.<domain>` and, only if the zone has none, `_dmarc` as `v=DMARC1; p=reject;`. Wait for it to show as verified (usually 5 to 15 minutes).
+5. **Set the secret.** `npx wrangler secret put CONTACT_INBOX`, and enter the verified address, or all of them separated by commas (each must be a verified destination address).
+6. **Deploy, then test.** Send a note from `/contact`. It should arrive from "Karmic Runes website" with the visitor's name in the subject, and Reply must address the visitor, not `hello@`.
+
+Locally, `.dev.vars` needs `CONTACT_INBOX` set to any address. `npm run dev` does not send: it logs the message and writes its text to `.wrangler/tmp/email/`. The Turnstile test token is single use per day, so clear the counters between attempts: `npx wrangler d1 execute karmic-runes --local --command "DELETE FROM rate_limits"`.
+
+If a note is refused with "could not be sent", the Worker log has `contact email not sent: <code>` (the code only, never the address); a find alert that fails logs `Admin email not sent: <code>` and never affects the find. `E_RECIPIENT_PLAN_RESTRICTED` means `CONTACT_INBOX` is not a verified destination address; `E_SENDER_NOT_VERIFIED` means the sending domain is not onboarded.
 ## Deploying
 
 There is one environment, production. `workers_dev` is on only until launch, then off, with preview URLs off.
@@ -72,6 +89,8 @@ It applies to the next request; browsers may keep a copy for up to an hour.
 
 **Submissions under attack:** set `SUBMISSIONS_DISABLED=1` in the dashboard, watch usage, do not raise limits, wait for the 00:00 UTC reset.
 
+**Contact notes stop arriving:** check the sender (Email Service, Email Sending, Activity log) and Email Routing (the `hello@` rule and the verified address, which Cloudflare can ask to be verified again). Visitors are shown the `hello@` address when a send fails, so fix routing first.
+
 **Quota exhausted:** nothing to do until the reset; see the levers in [free-tier](free-tier.md#first-limit-reached).
 
 **Locked out or OAuth client deleted:** restore the client in the Google console within about 30 days, or create a new one and update `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`; update `ADMIN_GOOGLE_SUB` if the Google account changed. Meanwhile use `wrangler d1 execute` for anything urgent.
@@ -83,5 +102,5 @@ It applies to the next request; browsers may keep a copy for up to an hour.
 | When | Check |
 |----|----|
 | Monthly | Sign in to admin (keeps the Google client in use); clear pending finds and reports; read Cloudflare usage (Workers peak, KV storage, D1 size, Images transformations); run the backup; run the orphan check (KV keys without an `images` row) |
-| Quarterly | Re-verify the limits in [free-tier](free-tier.md); confirm no payment method has been added anywhere |
+| Quarterly | Re-verify the limits in [free-tier](free-tier.md), Email Sending (still in beta) included; confirm no payment method has been added anywhere |
 | Yearly | Restore drill; review the Online Safety Act risk assessment; renew domain if not automatic |

@@ -40,7 +40,7 @@ Admin sign-in only: Worker <----> Google OpenID Connect
 
 | Area | Decision |
 |----|----|
-| Hosting | One Worker with Static Assets on `karmicrunes.co.uk`; free plans only |
+| Hosting | One Worker with Static Assets on `karmic-runes.co.uk`; free plans only |
 | Front end | React, Vite and TypeScript single-page app, React Router data router, CSS Modules and design tokens; no UI kit, state library or CSS framework |
 | First paint | The Worker inlines the page's data and Open Graph tags into the HTML, and a stone page also gets a preload hint for its portrait, so a first visit needs no extra fetch and the photograph downloads while the script loads |
 | API | Hono, Zod validation at every boundary, raw parameterised SQL |
@@ -48,6 +48,7 @@ Admin sign-in only: Worker <----> Google OpenID Connect
 | Identifiers | Public rune numbers are given on first publishing, one after another with no gaps (drafts have none) ([ADR-0001](../adr/0001-sequential-public-ids.md)) |
 | Photographs | Re-encoded to WebP on upload, no originals kept ([ADR-0002](../adr/0002-no-originals-retained.md)) |
 | Moderation | Approve before publishing by default, switchable |
+| Contact | Notes from `/contact` are emailed to the curator through Cloudflare Email Sending (the `EMAIL` binding) and are not stored |
 | Admin | Google sign-in, one `sub` allowlist, sessions in D1 |
 | Tests | Critical-path end-to-end scenarios only |
 | Naming | "Rune" and "chapter" in copy, `stone` and `event` in code; `type`, never `kind`; UK English |
@@ -61,8 +62,10 @@ Admin sign-in only: Worker <----> Google OpenID Connect
 | `/:id/found` | The find form |
 | `/about` | About, privacy and terms |
 | `/support` | Why the runes are free, and a link out to the Ko-fi page (`KOFI_URL` in `src/constants/site.ts`) |
+| `/contact` | A note to the curator, sent by email (`?rune=N` fills the optional rune number); nothing is stored. Linked from the header, the footer and every rune page |
 | `/admin`, `/admin/:id`, `/admin/queue`, `/admin/settings` | Admin rune list, editor, finds and reports to review, and settings with usage, in their own layout |
 | `/design/numbers` | `npm run dev` only, unlinked and `noindex`: mock-ups of ways to show a rune's number (`src/pages/DesignNumbers`), deleted once a direction is chosen |
+| `/design/contact` | `npm run dev` only, unlinked and `noindex`: three working arrangements of the contact page with a pretend send (`src/pages/DesignContact`; the letter, wired to `/contact`, is in `src/pages/Contact`), deleted once one is chosen |
 | `/sitemap.xml`, `/robots.txt` | Generated; admin, API and auth paths disallowed |
 
 | Public API | Purpose |
@@ -72,6 +75,7 @@ Admin sign-in only: Worker <----> Google OpenID Connect
 | `GET /api/stones/:id/events` | Approved chapters, paged by `before` |
 | `POST /api/stones/:id/finds` | Submit a find (multipart, with Turnstile and idempotency headers) |
 | `POST /api/reports` | Report a chapter (JSON `eventId`, `reason`, optional `note`, with the Turnstile header): 201, or 200 when this network already reported it |
+| `POST /api/contact` | Email a note to the curator (JSON `name`, `email`, `message`, optional `runeNumber`, with the Turnstile header): 201, with the visitor's address as `Reply-To`; see [abuse](abuse-and-moderation.md#contact-notes) |
 | `GET /images/:id`, `/images/:id/thumb` | Approved photographs |
 
 | Admin API (`/api/admin`, session and CSRF) | Purpose |
@@ -104,13 +108,15 @@ Target shape of `wrangler.jsonc`. The file exists from Slice 1.1 without the rou
   "d1_databases": [{ "binding": "DB", "database_name": "karmic-runes", "database_id": "<id>", "migrations_dir": "migrations" }],
   "kv_namespaces": [{ "binding": "PHOTOS", "id": "<id>" }],
   "images": { "binding": "IMAGES" },
+  "send_email": [{ "name": "EMAIL" }],
   "triggers": { "crons": ["17 3 * * *"] },
-  "routes": [{ "pattern": "karmicrunes.co.uk", "custom_domain": true }],
-  "vars": { "PUBLIC_ORIGIN": "https://karmicrunes.co.uk" }
+  "routes": [{ "pattern": "karmic-runes.co.uk", "custom_domain": true }],
+  "vars": { "PUBLIC_ORIGIN": "https://karmic-runes.co.uk" }
 }
 ```
 
 - Vite emits hashed scripts, styles and fonts (bundled from Fontsource) to `/assets/`; the paper grain, favicon, touch icon and default share image (used as `og:image` for any page without a portrait) live in `public/static/`, cached for a day. Both are excluded from `run_worker_first` so they never count as Worker requests. Everything else passes through the Worker, which serves the HTML shell for known routes and a real 404 otherwise. Under `npm run dev` only, `vite.config.ts` also excludes `/@*`, `/src/*` and `/node_modules/*` so Vite serves its client and source modules instead of the Worker answering 404.
+- The `send_email` binding sends contact notes ([operations](operations.md#contact-email)). It has no restriction attribute, because the Worker only ever sends to `CONTACT_INBOX`; on the Free plan Cloudflare itself refuses any recipient that is not a verified destination address. Locally, `npm run dev` does not send: it logs the message and writes its text to `.wrangler/tmp/email/`.
 - Workers Cache stays off ([free-tier](free-tier.md#platform-behaviours-that-shape-the-design)).
 - The cron is cleanup, not a keep-alive; nothing breaks if it never runs.
 
@@ -118,7 +124,7 @@ Target shape of `wrangler.jsonc`. The file exists from Slice 1.1 without the rou
 
 Set by `worker/lib/securityHeaders.ts` on every response (a header a route already set is kept, as for photographs), with `public/_headers` covering hashed assets (long cache, `nosniff`). The Content-Security-Policy is skipped under `npm run dev`, whose hot reloading needs inline scripts and styles; `npm run preview` and the scenarios run with it:
 
-- `Content-Security-Policy`: `default-src 'self'; script-src 'self' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; connect-src 'self' https://challenges.cloudflare.com; img-src 'self' data: blob:; style-src 'self'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'`. Inline styles are avoided. The policy was audited in Slice 5.3 against a production build: no violations on the public pages, the find form or the admin screens.
+- `Content-Security-Policy`: `default-src 'self'; script-src 'self' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com https://ko-fi.com; connect-src 'self' https://challenges.cloudflare.com; img-src 'self' data: blob:; style-src 'self'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'`. Inline styles are avoided. The policy was audited in Slice 5.3 against a production build: no violations on the public pages, the find form or the admin screens. `https://ko-fi.com` is allowed as a frame only, for the Support page's donation dialog; none of Ko-fi's script or styles run on the site.
 - `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy: geolocation=(self), camera=(), microphone=()`, and HSTS once launch checks pass.
 - The inlined page data escapes `<` so it can never close its script element.
 

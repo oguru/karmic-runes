@@ -1,1 +1,1 @@
-export type TurnstileAction = "find" | "report";
+export type TurnstileAction = "find" | "report" | "contact";

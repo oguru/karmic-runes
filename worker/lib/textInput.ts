@@ -6,7 +6,22 @@ const WHITESPACE_RUNS = /\s+/g;
 const cleanText = (value: string) =>
   value.replace(CONTROL_CHARACTERS, " ").replace(WHITESPACE_RUNS, " ").trim();
 
+const CONTROL_CHARACTERS_EXCEPT_NEWLINE = /(?!\n)\p{Cc}/gu;
+const LINE_BREAKS = /\r\n?/g;
+const SPACES_AND_TABS = /[^\S\n]+/g;
+const SPACES_AROUND_NEWLINES = / ?\n ?/g;
+const BLANK_LINE_RUNS = /\n{3,}/g;
+
 const blankToNull = (value: string) => (value === "" ? null : value);
+
+const cleanParagraphs = (value: string) =>
+  value
+    .replace(LINE_BREAKS, "\n")
+    .replace(CONTROL_CHARACTERS_EXCEPT_NEWLINE, " ")
+    .replace(SPACES_AND_TABS, " ")
+    .replace(SPACES_AROUND_NEWLINES, "\n")
+    .replace(BLANK_LINE_RUNS, "\n\n")
+    .trim();
 
 /**
  * Plain single-line text from a visitor: control characters become spaces and whitespace runs
@@ -16,7 +31,15 @@ export const requiredText = (max: number) =>
   z.string().transform(cleanText).pipe(z.string().min(1).max(max));
 
 /**
- * The same cleaning for text that may be missing or blank, which becomes null.
+ * Plain text that may run over several lines: line breaks are kept (as `\n`, with no more than one
+ * blank line in a row) while other control characters and runs of spaces are cleaned as in
+ * `requiredText`. It must not be blank once cleaned and stay within `max`.
+ */
+export const multilineText = (max: number) =>
+  z.string().transform(cleanParagraphs).pipe(z.string().min(1).max(max));
+
+/**
+ * The same cleaning as `requiredText` for text that may be missing or blank, which becomes null.
  */
 export const optionalText = (max: number) =>
   z

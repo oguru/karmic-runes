@@ -23,7 +23,7 @@ No production code. A throwaway Worker on `workers.dev` is deleted at the end. R
 
 ### Slice 0.1 Accounts, domain and services
 
-- [x] **POC-1** Cloudflare account on Free with no payment method requested; copy existing DNS records, add the `karmicrunes.co.uk` zone, change nameservers, wait for Active
+- [x] **POC-1** Cloudflare account on Free with no payment method requested; copy existing DNS records, add the `karmic-runes.co.uk` zone, change nameservers, wait for Active
 - [x] Create D1 (`weur` hint), the KV namespace and a Turnstile widget; confirm the Images binding deploys on Free without a card
 - [x] Create the Google Cloud project with no billing, consent configuration (Personal mode if offered) and the web client with its redirect URIs
 - [x] Confirm the billing pages show no payment method and no paid plan anywhere
@@ -75,7 +75,7 @@ No production code. A throwaway Worker on `workers.dev` is deleted at the end. R
 ### Slice 1.4 First deploy (no user-visible behaviour)
 
 - [x] Security headers and CSP in Worker middleware; `public/_headers` for hashed assets
-- [x] Deploy to `workers.dev`, then attach `karmicrunes.co.uk`
+- [x] Deploy to `workers.dev`, then attach `karmic-runes.co.uk`
 - [ ] Confirm hashed assets never invoke the Worker and Workers Cache is off
 - [x] Production shows the empty state ("The first runes are being painted")
 

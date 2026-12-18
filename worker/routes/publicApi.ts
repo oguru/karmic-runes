@@ -13,6 +13,7 @@ import {
   listPublishedStones,
   publicStoneExists
 } from "../lib/publicQueries";
+import { contact } from "./contact";
 import { finds } from "./finds";
 import { reports } from "./reports";
 
@@ -25,6 +26,7 @@ publicApi.use("*", async (context, next) => {
 
 publicApi.route("/", finds);
 publicApi.route("/", reports);
+publicApi.route("/", contact);
 
 publicApi.get("/home", async (context) => context.json(await getHomeData(context.env.DB)));
 

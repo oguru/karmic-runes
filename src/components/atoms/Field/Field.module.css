@@ -57,3 +57,56 @@ textarea.control {
   min-height: var(--size-9);
   resize: vertical;
 }
+
+.ruled {
+  --rule-height: 2rem;
+  --rule-colour: color-mix(in srgb, var(--colour-ink-soft) 40%, transparent);
+}
+
+.ruled .label {
+  color: var(--colour-clay);
+  font-family: var(--font-hand);
+  font-size: var(--text-base);
+  font-weight: 400;
+  line-height: var(--leading-hand);
+}
+
+.ruled .control {
+  max-width: none;
+  padding: var(--size-1);
+  border: 0;
+  border-bottom: 2px solid var(--rule-colour);
+  border-radius: 0;
+  background-color: transparent;
+  box-shadow: none;
+  font-family: var(--font-display);
+  font-size: var(--text-base);
+  transition: background-color var(--duration-fast) var(--ease-out);
+}
+
+.ruled .control:focus {
+  border-bottom-color: var(--colour-berry);
+  background-color: color-mix(in srgb, var(--colour-lantern-soft) 28%, transparent);
+}
+
+.ruled .control::placeholder {
+  color: color-mix(in srgb, var(--colour-ink-soft) 55%, transparent);
+}
+
+.ruled textarea.control {
+  min-height: calc(var(--rule-height) * 6);
+  padding-block: 0;
+  border-bottom: 0;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0 calc(var(--rule-height) - 2px),
+    var(--rule-colour) calc(var(--rule-height) - 2px) var(--rule-height)
+  );
+  background-attachment: local;
+  line-height: var(--rule-height);
+}
+
+.ruled .hint {
+  font-size: var(--text-sm);
+  text-align: end;
+}

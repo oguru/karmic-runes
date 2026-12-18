@@ -1,6 +1,7 @@
 :root {
   --colour-paper: #f7f0df;
   --colour-paper-deep: #eadfc6;
+  --colour-paper-bright: #fffaec;
   --colour-line: #d9c9a6;
   --colour-ink: #2a2018;
   --colour-ink-soft: #5a4a3a;
@@ -37,6 +38,7 @@
   --font-ui: "Figtree Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-hand: "Nothing You Could Do", "Segoe Print", "Bradley Hand", "Comic Sans MS", cursive;
 
+  --text-xs: 0.875rem;
   --text-sm: 0.9375rem;
   --text-base: clamp(1.0625rem, 1.02rem + 0.2vw, 1.1875rem);
   --text-lg: clamp(1.25rem, 1.15rem + 0.5vw, 1.5rem);

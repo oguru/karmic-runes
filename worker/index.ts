@@ -1,6 +1,7 @@
 import { Hono } from "hono";
 
 import { runCleanup } from "./cron/runCleanup";
+import { forwardToInboxes } from "./lib/forwardToInboxes";
 import { securityHeaders } from "./lib/securityHeaders";
 import { adminApi } from "./routes/adminApi";
 import { auth } from "./routes/auth";
@@ -23,5 +24,6 @@ app.notFound(renderNotFound);
 
 export default {
   fetch: app.fetch,
-  scheduled: (_controller, env) => runCleanup(env)
+  scheduled: (_controller, env) => runCleanup(env),
+  email: forwardToInboxes
 } satisfies ExportedHandler<Env>;

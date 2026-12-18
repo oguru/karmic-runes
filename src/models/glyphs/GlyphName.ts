@@ -10,4 +10,5 @@ export type GlyphName =
   | "check"
   | "feather"
   | "star"
-  | "heart";
+  | "heart"
+  | "envelope";

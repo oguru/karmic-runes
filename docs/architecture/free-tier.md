@@ -11,6 +11,8 @@ Everything runs on free plans with no payment method on file. Limits were checke
 | Workers KV (Free) | Free, limits enforced | None | No pause documented | Operations error; no overage billing on Free |
 | Images binding (Free) | Free, limits enforced | None expected **(PoC)** | None | Past 5,000 unique transformations a month, new ones fail with error `9422`; no charge |
 | Turnstile (Free) | Free, limits enforced | None | None | 20 widgets; verifications unlimited |
+| Email Routing (Free) | Free, unlimited inbound | None | None | Not applicable |
+| Email Sending (Workers Free, beta) | Free to verified destination addresses only | None | None | A send to any other recipient is refused with `E_RECIPIENT_PLAN_RESTRICTED`; no overage |
 | Cloudflare DNS and proxy (Free zone) | Free, limits enforced | None | None | Not applicable |
 | Google sign-in (basic scopes only) | Free | No billing account | **OAuth client deleted after 6 months unused**, restorable for about 30 days | See [admin-auth](admin-auth.md#google-client-lifecycle) |
 | *Rejected:* R2 | Free allowance, **card required** | Payment method needed to enable | n/a | Automatic overage billing |
@@ -46,6 +48,8 @@ None of the chosen services is in the overage, card-required, pausing or manual-
 | | Billing unit | One unique source and parameter set is counted once a month; `format` and `quality` are ignored, so two widths are two transformations |
 | Turnstile | Widgets | 20; verifications unlimited |
 | | Token | Valid 300 s, single use; replay detection is eventually consistent |
+| Email Sending | Recipients | Workers Free: only verified destination addresses in the account (free, uncounted); any recipient needs Workers Paid |
+| Email Routing | Rules, inbound size | 200 rules a domain, 200 destination addresses an account, 25 MiB a message |
 | WAF rate limiting (Free) | Rules | 1 rule, IP characteristic only, 10 s period |
 | Google | OAuth clients | Unused for 6 months are deleted |
 
@@ -57,6 +61,7 @@ None of the chosen services is in the overage, card-required, pausing or manual-
 - **KV is not the authority on visibility.** D1 decides what is public on every image request ([abuse-and-moderation](abuse-and-moderation.md#consistency-and-takedown)).
 - **KV writes (1,000 a day) allow about 500 photos a day** at two variants each, far above the submission caps.
 - **Turnstile replay detection is eventually consistent**, so we add our own single-use guard in D1.
+- **Email Sending is in beta and sends only to verified addresses on Free.** Contact notes go to one verified personal address, which is within the rule; the Worker never sends to a visitor, so no paid plan is needed ([operations](operations.md#contact-email)). Email Service also needs the zone on Cloudflare DNS and adds its own records, so it is set up after the zone is moved.
 - **Google deletes unused OAuth clients after 6 months.** Signing in to admin at least monthly keeps it in use; no keep-alive requests are made.
 - **Cloudflare may terminate free services at its discretion** and owes no content retention, so backups are independent ([operations](operations.md#backups-and-restore)).
 - **A custom domain needs the zone on Cloudflare**, meaning nameservers move. Existing DNS records (email especially) must be copied first.
@@ -81,7 +86,7 @@ D1 stays under 5 MB in every scenario (about 1 KB a stone, 0.6 KB an event). Two
 |----|----|----|
 | Content growth | **KV storage** (1 GB, application cap 800 MB) | 2,200 to 2,700 photos |
 | Traffic | **Worker requests** (100,000 a day), with **KV reads** (100,000 a day) a close second | A stone page costs about 12 requests (HTML, hero, up to 10 thumbnails), so about 8,000 views a day; the home page with 24 thumbnails costs 25, so about 4,000 |
-| Not binding | D1 reads and writes, KV writes, Images transformations at the default caps, cron, Turnstile | |
+| Not binding | D1 reads and writes, KV writes, Images transformations at the default caps, cron, Turnstile, Email Routing and Sending (at most 40 notes a day) | |
 
 Levers if traffic ever nears the ceiling: lazy-load thumbnails, show 12 stones per home page, raise the image `max-age` from 1 hour to 1 day, answer `If-None-Match` with 304 without reading KV, microcache public JSON for 60 s.
 

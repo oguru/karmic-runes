@@ -1,0 +1,8 @@
+.direct {
+  width: min(100% - var(--size-5) * 2, 42rem);
+  margin: 0 auto;
+  padding-block-end: var(--size-5);
+  font-family: var(--font-hand);
+  font-size: var(--text-base);
+  text-align: center;
+}

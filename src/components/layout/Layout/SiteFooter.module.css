@@ -36,3 +36,42 @@
 .links a {
   color: var(--colour-lantern-soft);
 }
+
+.mail {
+  display: grid;
+  justify-items: center;
+  gap: var(--size-3);
+  padding-block: var(--size-2);
+  color: var(--colour-lantern-soft);
+  text-decoration: none;
+}
+
+.mailArt {
+  display: block;
+  width: 8.5rem;
+  rotate: -4deg;
+}
+
+.mailText {
+  text-decoration: underline;
+  text-decoration-thickness: 0.06em;
+  text-underline-offset: 0.25em;
+}
+
+.mail:hover .mailText {
+  text-decoration-thickness: 0.12em;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .mailArt {
+    transition:
+      rotate var(--duration-base) var(--ease-spring),
+      translate var(--duration-base) var(--ease-spring);
+  }
+
+  .mail:hover .mailArt,
+  .mail:focus-visible .mailArt {
+    rotate: 1deg;
+    translate: 0 -0.25rem;
+  }
+}

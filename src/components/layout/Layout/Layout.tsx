@@ -1,7 +1,7 @@
 import { Link, NavLink, Outlet, ScrollRestoration } from "react-router";
 
 import { RuneMark } from "@/components/atoms/RuneMark/RuneMark";
-import { RUNES_SECTION_ID, SITE_NAME, SUPPORT_PATH } from "@/constants/site";
+import { CONTACT_PATH, RUNES_SECTION_ID, SITE_NAME, SUPPORT_PATH } from "@/constants/site";
 import { useHeaderTone } from "@/hooks/useHeaderTone";
 import targets from "@/styles/targets.module.css";
 import { classNames } from "@/utils/view/classNames";
@@ -29,7 +29,7 @@ export const Layout = () => {
         </Link>
         <nav className={styles.nav} aria-label="Main">
           <Link
-            className={classNames(styles.navLink, targets.tapTarget)}
+            className={classNames(styles.navLink, styles.runesLink, targets.tapTarget)}
             to={`/#${RUNES_SECTION_ID}`}
           >
             The runes
@@ -42,6 +42,15 @@ export const Layout = () => {
             viewTransition
           >
             About
+          </NavLink>
+          <NavLink
+            className={({ isActive }) =>
+              classNames(styles.navLink, targets.tapTarget, isActive && styles.current)
+            }
+            to={`/${CONTACT_PATH}`}
+            viewTransition
+          >
+            Contact
           </NavLink>
           <NavLink
             className={({ isActive }) =>
