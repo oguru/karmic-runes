@@ -27,6 +27,8 @@ import { type StoneLoaderData } from "./stoneLoader";
 export const Stone = () => {
   const { stone, events } = useLoaderData<StoneLoaderData>();
   const [portrait] = stone.portraits;
+  const describedTraits = stone.traits.filter(({ value }) => value);
+  const labelOnlyTraits = stone.traits.filter(({ value }) => !value);
 
   return (
     <article>
@@ -80,13 +82,30 @@ export const Stone = () => {
           {stone.traits.length > 0 && (
             <StoneSection headingId="properties-heading" heading={PROPERTIES_HEADING}>
               <TapedNote>
-                <Ledger readOnly>
-                  {stone.traits.map(({ label, value }, index) => (
-                    <LedgerRow key={index} label={label} curse={label === CURSE_LABEL}>
-                      {value}
-                    </LedgerRow>
-                  ))}
-                </Ledger>
+                {describedTraits.length > 0 && (
+                  <Ledger readOnly>
+                    {describedTraits.map(({ label, value }, index) => (
+                      <LedgerRow key={index} label={label} curse={label === CURSE_LABEL}>
+                        {value}
+                      </LedgerRow>
+                    ))}
+                  </Ledger>
+                )}
+                {labelOnlyTraits.length > 0 && (
+                  <ul
+                    className={classNames(
+                      styles.labelOnly,
+                      describedTraits.length > 0 && styles.ruled
+                    )}
+                  >
+                    {labelOnlyTraits.map(({ label }, index) => (
+                      <li key={index} className={label === CURSE_LABEL ? styles.curse : undefined}>
+                        <Glyph name="star" />
+                        {label}
+                      </li>
+                    ))}
+                  </ul>
+                )}
               </TapedNote>
             </StoneSection>
           )}

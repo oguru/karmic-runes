@@ -63,7 +63,7 @@ The most important page, designed for a phone after a scan. In order:
 1. Night panel: number seal, name (or "Rune No. 8"), tagline, the portrait (tap to enlarge).
 2. Whereabouts banner (where it is now or last seen, with date) and the primary action "I found this rune", sticky at the bottom on mobile.
 3. The story: lore with a drop cap.
-4. Properties: a ledger of properties (a type and a description each) in the order the admin set; a "Curse" trait gets an emphasised row.
+4. Properties: a ledger of properties (a type and a description each) in the order the admin set; a "Curse" trait gets an emphasised row. Properties with no description gather below the ledger as starred tags, so the rows never mix two layouts.
 5. Journey: newest first, each chapter with date, place, comment, photograph (tap to enlarge) and "Report this"; the origin chapter ("Painted on ...", "Released at ...") closes the list; "Earlier chapters" loads more.
 6. Share: copy link and the native share sheet.
 
@@ -100,9 +100,11 @@ The page is a sheet of ruled writing paper (`Field` with `surface="ruled"`, so e
 Three arrangements were built as working examples at `/design/contact` (`npm run dev` only): the **letter** (wired to `/contact`), a **postcard** that flips to a picture of the rune's journey, and a **woodland postbox** the note is posted into under the night sky. Whichever is not chosen is deleted with that page.
 ### Admin `/admin`
 
-Utilitarian, same tokens and none of the flourish, in its own layout (no public header or footer). Sections: Queue (pending finds and open reports), Stones (list, edit, chapters, portrait), Settings and usage. Moderation must be comfortable on a phone.
+Utilitarian, same tokens and none of the flourish, in its own layout (no public header or footer). Sections: Queue (pending finds and open reports), Stones (list, edit, chapters, portrait), Mailbox, Settings and usage. Moderation must be comfortable on a phone.
 
 The stone list is the public grid of cards (portrait, name, tagline) with the state and a link to the public page. The editor is the public rune page with each field editable in place, plus a toolbar (Save, publish, unpublish, archive, reinstate, delete a draft). Deleting a rune, chapter or photograph asks first; archiving and unpublishing do not. A rune has a single portrait, and a chapter up to six photographs. Every photograph is framed before it is uploaded: choose or take it, then drag, pinch or use the sliders to zoom and move it, then **Use this photo**. A portrait is changed with **Replace**, which goes through the same steps. The portrait's crop is square, with its frame shape drawn over the photograph (the part outside it is dimmed and will be cut off); the shape is chosen under **Frame shape** (Automatic or one of five) and saved with the rune.
+
+The mailbox (`/admin/mail`) is a plain list of messages, newest first, each a card showing who it is from or to, its subject, its date and a **New** mark until its conversation is opened. A message opens as a conversation with that person: the reply form first (the address fixed, the subject filled in with `Re:`), then every message to or from them as plain text, with a **Delete** button on each (which asks first). **Write an email** opens the same form with an address field. Mail is plain text only, never links or images, and is kept for 60 days.
 
 ### Not found and error states
 
@@ -127,7 +129,8 @@ Each exists because it has at least two real uses; everything else is page-priva
 | `PhotoPicker` | Admin portrait upload, admin chapter photographs |
 | `PhotoChooser` and `PhotoCropper` | `PhotoPicker`, find form |
 | `TurnstileWidget` | Find form, report dialog |
-| `Dialog` | Lightbox, report dialog |
+| `Dialog` | Lightbox, report dialog, every confirmation |
+| `MailComposeForm` | Admin mailbox: a new email, and a reply |
 | `ConfirmDialog` | Admin confirmations: delete a rune, chapter or photograph |
 | `PhotoManager` | Admin portrait and chapter photographs |
 | `Button`, `TextField`, `TextArea`, `Select`, `RadioGroup`, `Switch`, `Field` | Every form (fields have a `boxed` or a `ruled` surface) |

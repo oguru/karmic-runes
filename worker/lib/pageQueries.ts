@@ -3,6 +3,7 @@ import { z } from "zod";
 import { parseEventCursor } from "./eventCursor";
 import {
   EVENTS_PAGE_SIZE,
+  MAIL_PAGE_SIZE,
   MAX_PAGE_SIZE,
   QUEUE_PAGE_SIZE,
   REPORTS_PAGE_SIZE,
@@ -23,6 +24,8 @@ export const stonesQuery = idPageQuery(STONES_PAGE_SIZE);
 export const queueQuery = idPageQuery(QUEUE_PAGE_SIZE);
 
 export const reportsQuery = idPageQuery(REPORTS_PAGE_SIZE);
+
+export const mailQuery = idPageQuery(MAIL_PAGE_SIZE);
 
 export const eventsQuery = z.object({
   before: z

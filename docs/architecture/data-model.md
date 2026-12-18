@@ -1,4 +1,4 @@
-﻿# Data model
+# Data model
 
 D1 (SQLite) is the single authority for what exists and what is public. KV holds photograph bytes only. Terms follow [CONTEXT.md](../../CONTEXT.md); in code a rune is a `stone` and a chapter is an `event`.
 
@@ -126,6 +126,22 @@ CREATE TABLE admin_sessions (
   expires_at INTEGER NOT NULL
 ) WITHOUT ROWID;
 
+-- added by migration 0009: the admin mailbox, never exposed through a public view
+CREATE TABLE mail_messages (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  direction TEXT NOT NULL CHECK (direction IN ('received', 'sent')),
+  origin TEXT NOT NULL CHECK (origin IN ('email', 'contact_form', 'admin')),
+  correspondent_name TEXT,
+  correspondent_email TEXT NOT NULL, -- the other person, lower case; groups messages into conversations
+  subject TEXT NOT NULL,
+  body TEXT NOT NULL, -- plain text only
+  message_id TEXT, -- the Message-ID of received email, so a reply can thread
+  is_partial INTEGER NOT NULL DEFAULT 0 CHECK (is_partial IN (0, 1)), -- attachments or the end of a long message were left out
+  created_at INTEGER NOT NULL,
+  read_at INTEGER, -- NULL = unread; mail sent from the app is stored as read
+  CHECK ((direction = 'sent') = (origin = 'admin'))
+);
+CREATE INDEX mail_messages_by_correspondent ON mail_messages (correspondent_email, id);
 CREATE TABLE settings (
   id INTEGER PRIMARY KEY CHECK (id = 1),
   submissions_enabled INTEGER NOT NULL CHECK (submissions_enabled IN (0, 1)),

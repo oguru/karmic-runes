@@ -69,6 +69,7 @@
   --radius-1: 0.75rem;
   --radius-2: 1.25rem;
   --radius-pill: 999px;
+  --rule-dotted: 3px dotted color-mix(in srgb, var(--colour-ink-soft) 35%, transparent);
   --shape-pebble-1: 52% 48% 55% 45% / 58% 44% 56% 42%;
   --shape-pebble-2: 46% 54% 42% 58% / 52% 60% 40% 48%;
   --shape-pebble-3: 58% 42% 50% 50% / 46% 54% 46% 54%;

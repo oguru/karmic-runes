@@ -13,6 +13,7 @@ Everything runs on free plans with no payment method on file. Limits were checke
 | Turnstile (Free) | Free, limits enforced | None | None | 20 widgets; verifications unlimited |
 | Email Routing (Free) | Free, unlimited inbound | None | None | Not applicable |
 | Email Sending (Workers Free, beta) | Free to verified destination addresses only | None | None | A send to any other recipient is refused with `E_RECIPIENT_PLAN_RESTRICTED`; no overage |
+| Resend (Free), admin mailbox only | Free, limits enforced | None | None | Past 100 emails a day or 3,000 a month a send is refused (429) and the mailbox says so; nothing is billed |
 | Cloudflare DNS and proxy (Free zone) | Free, limits enforced | None | None | Not applicable |
 | Google sign-in (basic scopes only) | Free | No billing account | **OAuth client deleted after 6 months unused**, restorable for about 30 days | See [admin-auth](admin-auth.md#google-client-lifecycle) |
 | *Rejected:* R2 | Free allowance, **card required** | Payment method needed to enable | n/a | Automatic overage billing |
@@ -49,6 +50,7 @@ None of the chosen services is in the overage, card-required, pausing or manual-
 | Turnstile | Widgets | 20; verifications unlimited |
 | | Token | Valid 300 s, single use; replay detection is eventually consistent |
 | Email Sending | Recipients | Workers Free: only verified destination addresses in the account (free, uncounted); any recipient needs Workers Paid |
+| Resend | Emails | 100 a day, 3,000 a month, 3 custom domains on Free; one verified domain is used ([operations](operations.md#admin-mailbox)) |
 | Email Routing | Rules, inbound size | 200 rules a domain, 200 destination addresses an account, 25 MiB a message |
 | WAF rate limiting (Free) | Rules | 1 rule, IP characteristic only, 10 s period |
 | Google | OAuth clients | Unused for 6 months are deleted |
@@ -62,6 +64,7 @@ None of the chosen services is in the overage, card-required, pausing or manual-
 - **KV writes (1,000 a day) allow about 500 photos a day** at two variants each, far above the submission caps.
 - **Turnstile replay detection is eventually consistent**, so we add our own single-use guard in D1.
 - **Email Sending is in beta and sends only to verified addresses on Free.** Contact notes go to one verified personal address, which is within the rule; the Worker never sends to a visitor, so no paid plan is needed ([operations](operations.md#contact-email)). Email Service also needs the zone on Cloudflare DNS and adds its own records, so it is set up after the zone is moved.
+- **Resend carries the admin mailbox's outgoing email**, because the Email Sending binding cannot write to anyone but verified addresses on Free. Its free plan needs no card and is far above one person's use ([operations](operations.md#admin-mailbox)).
 - **Google deletes unused OAuth clients after 6 months.** Signing in to admin at least monthly keeps it in use; no keep-alive requests are made.
 - **Cloudflare may terminate free services at its discretion** and owes no content retention, so backups are independent ([operations](operations.md#backups-and-restore)).
 - **A custom domain needs the zone on Cloudflare**, meaning nameservers move. Existing DNS records (email especially) must be copied first.
@@ -78,7 +81,7 @@ Assumes about 0.3 MB per photo (large about 250 KB plus thumbnail about 40 KB), 
 | 500 stones, 1,000 finds | 1,500 | 450 MB | 45% | 750 MB |
 | 500 stones, 2,500 finds | 3,000 | 900 MB | 90% (cap reached at about 2,170 finds) | 1,500 MB (cap reached at 1,600 photos) |
 
-D1 stays under 5 MB in every scenario (about 1 KB a stone, 0.6 KB an event). Two Images transformations per photo means 2,500 finds over a year is about 420 a month, against 5,000.
+D1 stays under 5 MB in every scenario (about 1 KB a stone, 0.6 KB an event), apart from the admin mailbox, which is capped at 2,000 messages of at most 20,000 characters (under 40 MB, against 500 MB). Two Images transformations per photo means 2,500 finds over a year is about 420 a month, against 5,000.
 
 ## First limit reached
 

@@ -3,7 +3,7 @@ import { z } from "zod";
 const CONTROL_CHARACTERS = /\p{Cc}/gu;
 const WHITESPACE_RUNS = /\s+/g;
 
-const cleanText = (value: string) =>
+export const cleanText = (value: string) =>
   value.replace(CONTROL_CHARACTERS, " ").replace(WHITESPACE_RUNS, " ").trim();
 
 const CONTROL_CHARACTERS_EXCEPT_NEWLINE = /(?!\n)\p{Cc}/gu;
@@ -14,7 +14,7 @@ const BLANK_LINE_RUNS = /\n{3,}/g;
 
 const blankToNull = (value: string) => (value === "" ? null : value);
 
-const cleanParagraphs = (value: string) =>
+export const cleanParagraphs = (value: string) =>
   value
     .replace(LINE_BREAKS, "\n")
     .replace(CONTROL_CHARACTERS_EXCEPT_NEWLINE, " ")

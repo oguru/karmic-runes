@@ -59,7 +59,7 @@
   display: grid;
   gap: var(--size-3);
   padding-block-start: var(--size-5);
-  border-block-start: 3px dotted color-mix(in srgb, var(--colour-ink-soft) 35%, transparent);
+  border-block-start: var(--rule-dotted);
 }
 
 .photo h2 {

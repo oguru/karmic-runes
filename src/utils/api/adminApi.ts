@@ -9,7 +9,10 @@ const FAILURE_MESSAGES: Record<string, string> = {
   invalid_transition: "That change is not allowed for this rune.",
   not_a_draft: "Only a draft that has never been published can be deleted.",
   invalid_request: "Check the fields and try again.",
-  not_found: "That no longer exists. Reload the page."
+  not_found: "That no longer exists. Reload the page.",
+  mail_not_configured: "Sending is not set up yet: the Resend key is missing.",
+  mail_limit_reached: "The sending limit has been reached. Try again later.",
+  mail_not_sent: "The email could not be sent. Please try again."
 };
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>

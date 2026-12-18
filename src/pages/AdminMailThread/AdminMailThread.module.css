@@ -1,0 +1,39 @@
+.messages {
+  display: grid;
+  gap: var(--size-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.message {
+  display: grid;
+  gap: var(--size-3);
+  padding: var(--size-4);
+  border: 0.125rem solid var(--colour-line);
+  border-radius: var(--radius-1);
+  background: var(--colour-paper-bright);
+}
+
+.sent {
+  margin-inline-start: var(--size-6);
+  background: var(--colour-paper-deep);
+}
+
+.message > * {
+  margin: 0;
+}
+
+.subject {
+  font-size: var(--text-lg);
+}
+
+.meta {
+  color: var(--colour-ink-soft);
+  font-size: var(--text-sm);
+}
+
+.body {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}

@@ -69,6 +69,43 @@
   line-height: 0.82;
 }
 
+.labelOnly {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--size-2) var(--size-5);
+  margin: 0;
+  padding: var(--size-3) 0;
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  font-weight: 500;
+  list-style: none;
+}
+
+.ruled {
+  border-block-start: var(--rule-dotted);
+}
+
+.labelOnly li {
+  display: flex;
+  align-items: center;
+  gap: var(--size-2);
+}
+
+.labelOnly svg {
+  flex: none;
+  color: var(--colour-lantern);
+  fill: color-mix(in srgb, var(--colour-lantern-soft) 60%, transparent);
+}
+
+.labelOnly .curse {
+  color: var(--colour-berry);
+}
+
+.labelOnly .curse svg {
+  color: inherit;
+  fill: color-mix(in srgb, var(--colour-berry) 25%, transparent);
+}
+
 @media (min-width: 48rem) {
   .lead {
     display: flex;

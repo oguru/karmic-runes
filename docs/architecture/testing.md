@@ -22,7 +22,8 @@ The `.feature` files in `e2e/features/` are the specification. They are written 
 - Admin forms, CRUD details, ordering, pagination and the wording variants of whereabouts.
 - The client photo pipeline and the camera and library pickers; they need real devices (POC-9 and the launch checklist).
 - Google sign-in itself, which needs a real Google account; checked by hand in Slice 2.2 and after any auth change.
-- The cleanup cron: its SQL touches only `rejected` and `processing` rows and is dry-run by hand once ([abuse-and-moderation](abuse-and-moderation.md#retention)).
+- The cleanup cron: its SQL touches only `rejected` and `processing` rows and mailbox messages older than 60 days, and is dry-run by hand once ([abuse-and-moderation](abuse-and-moderation.md#retention)).
+- The admin mailbox: its screens are admin CRUD, its inbound handler and Resend send need real email, so they are checked by hand ([operations](operations.md#admin-mailbox)); admin-only access is the shared check proven in `admin-access.feature`.
 - The real Images service. The local simulator (`sharp`) drops metadata itself, so C2 proves the upload path and the served result but not the WebP sanitiser, which is checked by hand when it changes; Cloudflare's behaviour is checked in POC-2 and by running `exiftool` on a served photograph before launch.
 - Performance and accessibility, covered by a Lighthouse and manual keyboard and screen-reader pass in Slice 5.2.
 

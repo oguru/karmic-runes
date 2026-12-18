@@ -51,6 +51,34 @@ export const router = createBrowserRouter([
         }
       },
       {
+        path: "mail",
+        lazy: async () => {
+          const [{ AdminMail }, { adminMailLoader }] = await Promise.all([
+            import("@/pages/AdminMail/AdminMail"),
+            import("@/pages/AdminMail/adminMailLoader")
+          ]);
+
+          return { Component: AdminMail, loader: adminMailLoader };
+        }
+      },
+      {
+        path: "mail/new",
+        lazy: async () => ({
+          Component: (await import("@/pages/AdminMailNew/AdminMailNew")).AdminMailNew
+        })
+      },
+      {
+        path: "mail/:id",
+        lazy: async () => {
+          const [{ AdminMailThread }, { adminMailThreadLoader }] = await Promise.all([
+            import("@/pages/AdminMailThread/AdminMailThread"),
+            import("@/pages/AdminMailThread/adminMailThreadLoader")
+          ]);
+
+          return { Component: AdminMailThread, loader: adminMailThreadLoader };
+        }
+      },
+      {
         path: "settings",
         lazy: async () => {
           const [{ AdminSettings }, { adminSettingsLoader }] = await Promise.all([

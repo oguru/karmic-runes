@@ -38,6 +38,7 @@
   fill: none;
   stroke: var(--colour-paper);
   stroke-dasharray: 1;
+  stroke-linecap: round;
   stroke-width: 20;
 }
 
@@ -45,12 +46,20 @@
   position: absolute;
   inset: 22% auto auto 0;
   display: grid;
-  place-items: center;
+  align-items: center;
   width: 28%;
   aspect-ratio: 1;
   color: var(--colour-moss);
   font-size: 3rem;
   rotate: -5deg;
+}
+
+.stone > svg {
+  justify-self: center;
+}
+
+.heading:focus-visible {
+  outline: none;
 }
 
 .pin {

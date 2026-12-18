@@ -2,12 +2,13 @@ import { Link, Outlet } from "react-router";
 
 import { Button } from "@/components/atoms/Button/Button";
 import {
+  ADMIN_MAIL_PAGE_PATH,
   ADMIN_PAGE_PATH,
   ADMIN_QUEUE_PAGE_PATH,
   ADMIN_SETTINGS_PAGE_PATH
 } from "@/constants/admin";
 import { SIGN_OUT_EVERYWHERE_PATH, SIGN_OUT_PATH } from "@/constants/auth";
-import { QUEUE_HEADING, SETTINGS_HEADING } from "@/constants/pageHeadings";
+import { MAIL_HEADING, QUEUE_HEADING, SETTINGS_HEADING } from "@/constants/pageHeadings";
 import { SITE_NAME } from "@/constants/site";
 import { useAdminSession } from "@/hooks/useAdminSession";
 import targets from "@/styles/targets.module.css";
@@ -31,6 +32,9 @@ export const AdminLayout = () => {
           </Link>
           <Link className={targets.tapTarget} to={ADMIN_QUEUE_PAGE_PATH}>
             {QUEUE_HEADING}
+          </Link>
+          <Link className={targets.tapTarget} to={ADMIN_MAIL_PAGE_PATH}>
+            {MAIL_HEADING}
           </Link>
           <Link className={targets.tapTarget} to={ADMIN_SETTINGS_PAGE_PATH}>
             {SETTINGS_HEADING}

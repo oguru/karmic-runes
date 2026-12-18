@@ -1,3 +1,6 @@
+import { MAIL_RETENTION_DAYS } from "@/constants/retention";
+import { CONTACT_EMAIL } from "@/constants/site";
+
 import styles from "./About.module.css";
 
 export const About = () => (
@@ -25,9 +28,10 @@ export const About = () => (
         Photographs are public, so please avoid faces, number plates and house numbers.
       </p>
       <p>
-        A note sent from the Contact page is emailed to me and is not kept on this site. Only a
-        scrambled network fingerprint is counted, for up to a day, to stop abuse. Your name and
-        address are used only to write back.
+        A note sent from the Contact page, or an email to {CONTACT_EMAIL}, reaches me by email and a
+        copy is kept in a private mailbox on this site for {MAIL_RETENTION_DAYS} days, so that I can
+        write back. Nobody else can read it. For a note, a scrambled network fingerprint is also
+        counted for up to a day, to stop abuse. Your name and address are used only to write back.
       </p>
       <p>
         If you choose to support us, the Ko-fi form opens inside the Support page. Nothing is sent

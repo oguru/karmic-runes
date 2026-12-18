@@ -48,7 +48,8 @@ Admin sign-in only: Worker <----> Google OpenID Connect
 | Identifiers | Public rune numbers are given on first publishing, one after another with no gaps (drafts have none) ([ADR-0001](../adr/0001-sequential-public-ids.md)) |
 | Photographs | Re-encoded to WebP on upload, no originals kept ([ADR-0002](../adr/0002-no-originals-retained.md)) |
 | Moderation | Approve before publishing by default, switchable |
-| Contact | Notes from `/contact` are emailed to the curator through Cloudflare Email Sending (the `EMAIL` binding) and are not stored |
+| Contact | Notes from `/contact` are emailed to the curator through Cloudflare Email Sending (the `EMAIL` binding), and a copy is kept for 60 days in the admin mailbox |
+| Mailbox | Admin-only: mail to `hello@` is forwarded to the inboxes and a plain-text copy kept in D1, the admin reads and answers it (sent through the Resend API) at `/admin/mail`; see [operations](operations.md#admin-mailbox) |
 | Admin | Google sign-in, one `sub` allowlist, sessions in D1 |
 | Tests | Critical-path end-to-end scenarios only |
 | Naming | "Rune" and "chapter" in copy, `stone` and `event` in code; `type`, never `kind`; UK English |
@@ -62,8 +63,9 @@ Admin sign-in only: Worker <----> Google OpenID Connect
 | `/:id/found` | The find form |
 | `/about` | About, privacy and terms |
 | `/support` | Why the runes are free, and a link out to the Ko-fi page (`KOFI_URL` in `src/constants/site.ts`) |
-| `/contact` | A note to the curator, sent by email (`?rune=N` fills the optional rune number); nothing is stored. Linked from the header, the footer and every rune page |
+| `/contact` | A note to the curator, sent by email (`?rune=N` fills the optional rune number) and kept in the admin mailbox for 60 days. Linked from the header, the footer and every rune page |
 | `/admin`, `/admin/:id`, `/admin/queue`, `/admin/settings` | Admin rune list, editor, finds and reports to review, and settings with usage, in their own layout |
+| `/admin/mail`, `/admin/mail/new`, `/admin/mail/:id` | Admin mailbox: the messages newest first, a new email, and a conversation with the reply form above it |
 | `/design/numbers` | `npm run dev` only, unlinked and `noindex`: mock-ups of ways to show a rune's number (`src/pages/DesignNumbers`), deleted once a direction is chosen |
 | `/design/contact` | `npm run dev` only, unlinked and `noindex`: three working arrangements of the contact page with a pretend send (`src/pages/DesignContact`; the letter, wired to `/contact`, is in `src/pages/Contact`), deleted once one is chosen |
 | `/sitemap.xml`, `/robots.txt` | Generated; admin, API and auth paths disallowed |
@@ -87,6 +89,7 @@ Admin sign-in only: Worker <----> Google OpenID Connect
 | `queue`, `events/:id/approve`, `events/:id/reject` | Pending finds oldest first, paged by `before` (the last find already listed), and the decision on one: it and its photographs become approved or rejected together, and a find that is not pending is a 404 |
 | `events/:id/moderation`, `images/:id/reject` | Edit or clear a pending find's place and comment, with an optional `moderation_note` (`PUT`); reject one pending photograph and leave the find as text (`POST`). Anything not pending is a 404 |
 | `reports`, `reports/:id/hide`, `reports/:id/dismiss` | Open reports newest first, paged by `before`, each with its chapter; hide rejects the chapter and its photographs and closes every open report on it, dismiss closes one. A report that is not open is a 404 |
+| `mail`, `mail/:id` | The mailbox newest first, paged by `before` (the id of the last message listed), without bodies; one conversation (every message to or from that address, newest first) which marks its received mail read, a message that does not exist being a 404; send an email (`POST`, JSON `to`, `subject`, `body`, optional `replyToId`: 201 with the id of the stored copy, or 503 `mail_not_configured`, 429 `mail_limit_reached`, 502 `mail_not_sent`); delete one message (`DELETE`, 204) |
 | `settings`, `usage` | Read and replace (`PUT`, 204) the switches, moderation mode, limits and storage cap, validated against the maxima (storage cap 950,000,000 bytes, transformations 5,000); read the counters against them: storage used, finds today, transformations this month, pending finds, open reports |
 
 Auth routes: `GET /auth/google`, `GET /auth/google/callback`, `POST /auth/logout`, `POST /auth/logout-everywhere`. Without `GOOGLE_CLIENT_ID` and `AUTH_COOKIE_SECRET` they answer 503.

@@ -6,7 +6,7 @@ The home of [karmic-runes.co.uk](https://karmic-runes.co.uk): a project of uniqu
 
 ## How it is built
 
-A single Cloudflare Worker with Static Assets, D1, Workers KV, the Images binding, Turnstile and Email Sending (the contact page), all on free plans. React, Vite and TypeScript on the front end; Hono on the Worker; Google sign-in for the one admin. No payment details, no keep-alive requests, no accounts for visitors. Linting and formatting use the repo's own ESLint and Prettier configs.
+A single Cloudflare Worker with Static Assets, D1, Workers KV, the Images binding, Turnstile, Email Sending (the contact page) and Resend (the admin mailbox), all on free plans. React, Vite and TypeScript on the front end; Hono on the Worker; Google sign-in for the one admin. No payment details, no keep-alive requests, no accounts for visitors. Linting and formatting use the repo's own ESLint and Prettier configs.
 
 ## Documentation
 
@@ -52,4 +52,4 @@ A fresh clone, or a changed `database_id` in `wrangler.jsonc` (which points the 
 
 To use real photographs for the sample runes without committing them, put `1.webp`, `2.jpg` and `3.jpg` (any of them) in `scripts/seed/local/originals/` (git-ignored), run `npm run db:seed:photos`, then `npm run db:seed`. Each is cut square around its gem (the crops are in `scripts/buildSeedPhotos.mjs`) and replaces that rune's placeholder; `db:seed` picks up whatever is in `scripts/seed/local/`. The photographs' ids come from their content, so a rebuilt photograph is never hidden behind a copy your browser cached an hour ago.
 
-Copy `.dev.vars.example` to `.dev.vars` for local secrets and the admin allowlist (git-ignored). `CONTACT_INBOX` can be any address locally: `/contact` does not send, it logs the email and writes it to `.wrangler/tmp/email/`. Sending for real is a one-off Cloudflare setup, in [operations](docs/architecture/operations.md#contact-email). To sign in locally, also set `PUBLIC_ORIGIN=http://localhost:5174` there and register `http://localhost:5174/auth/google/callback` on the Google client. Tooling choices and version pins are under [Tooling](docs/architecture/README.md#tooling).
+Copy `.dev.vars.example` to `.dev.vars` for local secrets and the admin allowlist (git-ignored). `CONTACT_INBOX` can be any address locally: `/contact` does not send, it logs the email and writes it to `.wrangler/tmp/email/`. Sending for real is a one-off Cloudflare setup, in [operations](docs/architecture/operations.md#contact-email). The admin mailbox at `/admin/mail` needs `npm run db:migrate` and, to send, a `RESEND_API_KEY` ([operations](docs/architecture/operations.md#admin-mailbox)). To sign in locally, also set `PUBLIC_ORIGIN=http://localhost:5174` there and register `http://localhost:5174/auth/google/callback` on the Google client. Tooling choices and version pins are under [Tooling](docs/architecture/README.md#tooling).

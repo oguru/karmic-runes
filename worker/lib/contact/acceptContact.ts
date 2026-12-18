@@ -7,6 +7,7 @@ import { verifyTurnstile } from "../finds/verifyTurnstile";
 import { nowInSeconds } from "../nowInSeconds";
 import { readInboxes } from "../readInboxes";
 import { parseContactInput } from "./contactInput";
+import { keepContactNote } from "./keepContactNote";
 import { sendContactEmail } from "./sendContactEmail";
 
 const NOTES_PER_NETWORK_PER_HOUR = 3;
@@ -15,9 +16,9 @@ const NOTES_PER_DAY = 40;
 const MAX_CONTACT_BYTES = 12_288;
 
 /**
- * Runs a note through the gates in `docs/architecture/abuse-and-moderation.md`, with nothing
- * stored but rate-limit counters, then emails it to the private inbox. Throws `FindRefusedError`
- * when refused, or when the inbox is not configured or the email cannot be sent.
+ * Runs a note through the gates in `docs/architecture/abuse-and-moderation.md`, then emails it to the
+ * private inbox and keeps a copy in the admin mailbox. Throws `FindRefusedError` when refused, or
+ * when the inbox is not configured or the email cannot be sent.
  */
 export const acceptContact = async (env: Env, request: Request): Promise<void> => {
   if (readInboxes(env.CONTACT_INBOX).length === 0)
@@ -53,5 +54,8 @@ export const acceptContact = async (env: Env, request: Request): Promise<void> =
     { refusal: "contact_limit_reached", now }
   );
 
-  await sendContactEmail(env, await parseContactInput(request));
+  const input = await parseContactInput(request);
+
+  await sendContactEmail(env, input);
+  await keepContactNote(env, input);
 };

@@ -1,4 +1,8 @@
-import { NETWORK_KEY_RETENTION_SECONDS, RATE_LIMIT_GRACE_SECONDS } from "@/constants/retention";
+import {
+  MAIL_RETENTION_SECONDS,
+  NETWORK_KEY_RETENTION_SECONDS,
+  RATE_LIMIT_GRACE_SECONDS
+} from "@/constants/retention";
 
 type Expiry = {
   name: string;
@@ -38,6 +42,13 @@ const EXPIRIES: Expiry[] = [
     condition: NETWORK_KEY_CONDITION,
     apply: "UPDATE reports SET ip_hash = NULL",
     cutoff: (now) => now - NETWORK_KEY_RETENTION_SECONDS
+  },
+  {
+    name: "mail",
+    table: "mail_messages",
+    condition: "created_at < ?1",
+    apply: "DELETE FROM mail_messages",
+    cutoff: (now) => now - MAIL_RETENTION_SECONDS
   }
 ];
 
@@ -59,8 +70,8 @@ const expire = async (db: D1Database, expiry: Expiry, now: number, dryRun: boole
 };
 
 /**
- * Deletes expired limiter rows and sessions and clears network keys past their retention. Returns
- * the number of rows each touched; a dry run only counts them.
+ * Deletes expired limiter rows, sessions and mail and clears network keys past their retention.
+ * Returns the number of rows each touched; a dry run only counts them.
  */
 export const expireRows = async (db: D1Database, now: number, dryRun: boolean) => {
   const counts = await Promise.all(EXPIRIES.map((expiry) => expire(db, expiry, now, dryRun)));

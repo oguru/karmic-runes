@@ -7,6 +7,10 @@
   color: var(--colour-ink);
 }
 
+.dialog:modal {
+  margin: auto;
+}
+
 .dialog::backdrop {
   background: var(--colour-night);
   opacity: 0.7;

@@ -80,7 +80,7 @@ No returned row means the limit is reached. `?4` is the limit and `?5` the cost 
 
 ## Contact notes
 
-`POST /api/contact` is the third anonymous write path and stores nothing: the note is emailed to `CONTACT_INBOX` and the only rows written are rate-limit counters, which expire with their window. The gates run in the same order as for finds, and the body is not read until Turnstile has passed:
+`POST /api/contact` is the third anonymous write path. The note is emailed to `CONTACT_INBOX` and a copy is kept for 60 days in the admin mailbox ([operations](operations.md#admin-mailbox)), readable only by the admin; the other rows written are rate-limit counters, which expire with their window. The gates run in the same order as for finds, and the body is not read until Turnstile has passed:
 
 | # | Gate | Refusal |
 |----|----|----|
@@ -89,7 +89,7 @@ No returned row means the limit is reached. `?4` is the limit and `?5` the cost 
 | 3 | Turnstile `siteverify` with action `contact`, then the single-use replay guard in D1 | 403 / 503 |
 | 4 | Limiter: 3 per network per hour, 6 per network per day, 40 per day overall (constants in `worker/lib/contact/acceptContact.ts`) | 429 `contact_limit_reached` |
 | 5 | Validate (Zod): name up to 80 characters, a valid email up to 254, message up to 2,000, optional rune number; control characters become spaces and runs of blank lines collapse | 422 `invalid_contact` |
-| 6 | Send through the `EMAIL` binding | 503 `contact_unavailable` |
+| 6 | Send through the `EMAIL` binding, then keep the copy (a failure to keep it is logged and never refuses the note) | 503 `contact_unavailable` |
 
 The email is sent **from** the site's own address with the visitor as `Reply-To`, never the other way round, so a visitor cannot make the site send as someone else. The display name is stripped of `<`, `>`, `"`, `\` and `@`. The failure log line names only the error code. `SUBMISSIONS_DISABLED` does not affect contact: it is a way to write to the curator when finds are paused.
 ## Kill switches
@@ -150,7 +150,7 @@ Every public chapter with a photograph has "Report this" (reason, optional note,
 | `ip_hash` on events and reports | 30 days | Set to null |
 | `processing` rows | 15 minutes | Deleted with any KV keys |
 | Rate-limit rows | Expiry plus 1 day | Deleted |
-| Contact notes | Never stored by the site; the email sits in the curator's own inbox | Deleted by the curator on request |
+| Admin mailbox (contact notes, mail to `hello@`, mail sent from the app) | 60 days from receipt, capped at 2,000 messages; plain text only, attachments never | Hard delete in the daily cleanup, or by the admin at any time |
 | Admin sessions | Until expiry | Deleted |
 | Pending finds | Until reviewed | Never auto-deleted |
 | Approved content | Indefinitely | Removed on request or takedown |
