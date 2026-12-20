@@ -1,7 +1,7 @@
 import { Link } from "react-router";
 
 import { Glyph } from "@/components/atoms/Glyph/Glyph";
-import { Seal } from "@/components/atoms/Seal/Seal";
+import { NumberTape } from "@/components/atoms/NumberTape/NumberTape";
 import { StonePhoto } from "@/components/atoms/StonePhoto/StonePhoto";
 import { usePortraitMorph } from "@/hooks/usePortraitMorph";
 import { type PublicStoneSummary } from "@/models/stones/PublicStoneSummary";
@@ -36,7 +36,7 @@ const WayStone = ({ stone }: WayStoneProps) => {
             <Glyph name="stone" />
           </span>
         )}
-        <Seal number={stone.id} size="small" pinned />
+        <NumberTape number={stone.id} pinned compact />
         <span className={styles.label}>
           <span className={styles.name}>{getStoneTitle(stone)}</span>
         </span>

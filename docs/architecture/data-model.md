@@ -42,7 +42,7 @@ CREATE TABLE stones (
   visibility TEXT NOT NULL DEFAULT 'draft' CHECK (visibility IN ('draft', 'published', 'archived')),
   featured INTEGER NOT NULL DEFAULT 0 CHECK (featured IN (0, 1)),
   karmic_power INTEGER NOT NULL DEFAULT 1 CHECK (karmic_power BETWEEN 1 AND 1000000), -- added by migration 0007; the starting value, see Karmic power below
-  pebble INTEGER CHECK (pebble IS NULL OR pebble BETWEEN 1 AND 5), -- added by migration 0005; the photograph's frame shape, NULL = chosen automatically from the number
+  pebble INTEGER CHECK (pebble IS NULL OR pebble BETWEEN 1 AND 6), -- added by migration 0005 and recreated by 0010 to allow the wide shape 6; the photograph's frame shape, NULL = chosen automatically from the number (never the wide shape)
   created_at INTEGER NOT NULL,
   updated_at INTEGER NOT NULL
 );
@@ -157,7 +157,7 @@ CREATE TABLE settings (
   home_order TEXT NOT NULL DEFAULT 'featured' CHECK (home_order IN ('featured', 'newest'))
 );
 
--- as redefined by migration 0003, which keys the views by `stones.number` (0005 adds `pebble`, 0007 adds `karmic_power`)
+-- as redefined by migration 0003, which keys the views by `stones.number` (0005 adds `pebble`, 0007 adds `karmic_power`, 0010 recreates `pebble`)
 CREATE VIEW public_stones AS
 SELECT number AS id, name, tagline, lore, painted_on, traits, visibility, featured, pebble, karmic_power
 FROM stones WHERE visibility IN ('published', 'archived');

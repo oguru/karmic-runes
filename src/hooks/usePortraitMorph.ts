@@ -1,8 +1,7 @@
 import { type MouseEvent, useState } from "react";
 import { useViewTransitionState } from "react-router";
 
-const isPlainLeftClick = (event: MouseEvent) =>
-  event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey;
+import { isPlainLeftClick } from "@/utils/view/isPlainLeftClick";
 
 /**
  * Lets a rune's portrait fly to its own page: `morph` is true on the link that was pressed while

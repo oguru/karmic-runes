@@ -4,11 +4,11 @@ import { CONTACT_LIMITS } from "@/constants/contact";
 
 import { FindRefusedError } from "../finds/findRefusals";
 import { parseJsonBody } from "../parseJsonBody";
-import { multilineText, requiredText } from "../textInput";
+import { emailAddress, multilineText, requiredText } from "../textInput";
 
 const contactSchema = z.object({
   name: requiredText(CONTACT_LIMITS.name),
-  email: z.string().trim().max(CONTACT_LIMITS.email).pipe(z.email()),
+  email: emailAddress(CONTACT_LIMITS.email),
   message: multilineText(CONTACT_LIMITS.message),
   runeNumber: z
     .number()

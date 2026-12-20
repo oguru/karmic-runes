@@ -24,7 +24,9 @@ type PhotoAdjusterProps = {
  * Lets the person change how a stored photograph is framed (turned, zoomed and moved about) with
  * the same cropper used when it was added, starting from its current `view`. Only the framing is
  * saved: the photograph is never re-encoded, so nothing is lost and **Reset** brings back the
- * whole of it. A photograph cannot be zoomed out past what was kept when it was added.
+ * whole of it. A photograph cannot be zoomed out past what was kept when it was added. It keeps
+ * the shape it was stored in, which is what a saved framing is measured against, so only the
+ * outline of a `frame` is used and never its proportions.
  */
 export const PhotoAdjuster = ({
   photoUrl,
@@ -51,7 +53,8 @@ export const PhotoAdjuster = ({
 
   if (!photo) return <p role="status">Loading the photograph…</p>;
 
-  const chosen = crop && clampPhotoView(cropToView(photo, frame?.aspect, crop));
+  const outline = frame && { pebble: frame.pebble };
+  const chosen = crop && clampPhotoView(cropToView(photo, undefined, crop));
   const unchanged = !chosen || isSamePhotoView(chosen, clampPhotoView(view));
 
   const save = async () => {
@@ -63,8 +66,8 @@ export const PhotoAdjuster = ({
       key={resets}
       photo={photo}
       busy={disabled}
-      frame={frame}
-      initialCrop={resets === 0 ? viewToCrop(photo, frame?.aspect, view) : undefined}
+      frame={outline}
+      initialCrop={resets === 0 ? viewToCrop(photo, undefined, view) : undefined}
       cancelLabel="Cancel"
       onCropChange={setCrop}
       onCancel={onCancel}

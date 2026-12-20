@@ -24,7 +24,7 @@ type StonePhotoProps = {
 /**
  * A photograph of a rune or of a find, shown as the admin framed it: turned, zoomed and moved
  * about within its frame, which leaves the stored photograph untouched. A `pebble` frame cuts it to
- * one of five organic outlines, a `snapshot` frame tucks it into a taped paper print and `plain` is
+ * one of the organic outlines, a `snapshot` frame tucks it into a taped paper print and `plain` is
  * a simple inked border. `square` crops it square, and `morph` names it for the view transition
  * between a card and its page.
  */

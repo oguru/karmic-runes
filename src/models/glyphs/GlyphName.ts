@@ -11,4 +11,6 @@ export type GlyphName =
   | "feather"
   | "star"
   | "heart"
-  | "envelope";
+  | "envelope"
+  | "sparkle"
+  | "paintbrush";

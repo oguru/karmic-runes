@@ -2,14 +2,15 @@ import { z } from "zod";
 
 import { FIND_FIELDS, FIND_LIMITS, MODERATION_NOTE_LIMIT } from "@/constants/finds";
 
-import { optionalText, requiredText } from "../textInput";
+import { optionalEmailAddress, optionalText, requiredText } from "../textInput";
 import { FindRefusedError } from "./findRefusals";
 
 const LINK_PATTERN = /https?:\/\/|www\./i;
 
 const findSchema = z.object({
   place: requiredText(FIND_LIMITS.place),
-  comment: optionalText(FIND_LIMITS.comment)
+  comment: optionalText(FIND_LIMITS.comment),
+  email: optionalEmailAddress(FIND_LIMITS.email)
 });
 
 export type FindInput = z.output<typeof findSchema>;
@@ -33,18 +34,23 @@ const readTextPart = (form: FormData, name: string) => {
 };
 
 /**
- * The text fields of a find, cleaned to plain single-line text and checked against their limits.
- * Throws `FindRefusedError` when a required one is missing or any is too long.
+ * The text fields of a find, cleaned to plain single-line text and checked against their limits,
+ * with the optional email address of a finder who wants to hear when someone else finds the rune.
+ * Throws `FindRefusedError` when a required field is missing, any is too long or the address is not
+ * one.
  */
 export const parseFindInput = (form: FormData): FindInput => {
   const parsed = findSchema.safeParse({
     place: readTextPart(form, FIND_FIELDS.place),
-    comment: readTextPart(form, FIND_FIELDS.comment)
+    comment: readTextPart(form, FIND_FIELDS.comment),
+    email: readTextPart(form, FIND_FIELDS.email)
   });
 
-  if (!parsed.success) throw new FindRefusedError("invalid_find");
+  if (parsed.success) return parsed.data;
 
-  return parsed.data;
+  const emailRefused = parsed.error.issues.some(({ path }) => path[0] === FIND_FIELDS.email);
+
+  throw new FindRefusedError(emailRefused ? "invalid_find_email" : "invalid_find");
 };
 
 /**

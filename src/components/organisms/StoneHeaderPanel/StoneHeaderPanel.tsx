@@ -1,7 +1,7 @@
 import { type ReactNode } from "react";
 
 import { Fireflies } from "@/components/atoms/Fireflies/Fireflies";
-import { Seal } from "@/components/atoms/Seal/Seal";
+import { NumberTape } from "@/components/atoms/NumberTape/NumberTape";
 import edges from "@/styles/edges.module.css";
 import { classNames } from "@/utils/view/classNames";
 
@@ -18,7 +18,7 @@ type StoneHeaderPanelProps = {
 
 /**
  * The night scene that opens a rune's page: its portrait glowing like a lantern with the number
- * seal stamped on its corner (a rune that was never published has no number yet), then heading,
+ * taped to its corner (a rune that was never published has no number yet), then heading,
  * tagline and any extra lines. The portrait floats gently when `floating` is set.
  */
 export const StoneHeaderPanel = ({
@@ -35,11 +35,11 @@ export const StoneHeaderPanel = ({
       {portrait && (
         <div className={styles.plate}>
           <div className={styles.portrait}>{portrait}</div>
-          <Seal number={number} pinned />
+          <NumberTape number={number} pinned />
         </div>
       )}
       <div className={styles.titles}>
-        {!portrait && <Seal number={number} />}
+        {!portrait && <NumberTape number={number} />}
         {heading}
         {tagline && <div className={styles.tagline}>{tagline}</div>}
         {children}

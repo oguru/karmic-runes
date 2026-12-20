@@ -31,8 +31,6 @@
 
 .title {
   margin: var(--size-2) 0 0;
-  font-size: var(--text-xl);
-  line-height: 1.1;
 }
 
 .link {
@@ -49,7 +47,7 @@
 .tagline {
   margin: 0;
   color: var(--colour-ink-soft);
-  font-size: var(--text-lg);
+  font-size: var(--text-base);
 }
 
 .footer {

@@ -3,6 +3,7 @@ import { Hono } from "hono";
 import { acceptFind } from "../lib/finds/acceptFind";
 import { notifyAdmin } from "../lib/finds/notifyAdmin";
 import { respondToRefusal } from "../lib/respondToRefusal";
+import { announceFind } from "../lib/watchers/announceFind";
 
 export const finds = new Hono<{ Bindings: Env }>();
 
@@ -12,9 +13,11 @@ finds.post("/stones/:id/finds", async (context) => {
 
     if (accepted.type === "repeated") return context.body(null, 200);
 
-    if (accepted.status === "pending") {
-      context.executionCtx.waitUntil(notifyAdmin(context.env, accepted.runeNumber));
-    }
+    context.executionCtx.waitUntil(
+      accepted.status === "pending"
+        ? notifyAdmin(context.env, accepted.runeNumber)
+        : announceFind(context.env, accepted.eventId)
+    );
 
     return context.body(null, 201);
   } catch (error) {

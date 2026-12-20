@@ -1,13 +1,33 @@
-.tape {
+.layer {
   position: absolute;
-  inset: 11% auto auto 14%;
+  inset: 0;
+  z-index: 1;
+  container-type: inline-size;
+  pointer-events: none;
+}
+
+.tape {
+  position: relative;
   display: grid;
   place-items: center;
   width: calc(6.2em + var(--digits, 1) * 1.1em);
   height: 2.7em;
+  margin: 0;
   filter: drop-shadow(0 0.05em 0.05em color-mix(in srgb, var(--colour-ink) 34%, transparent));
+  font-size: var(--text-base);
+  rotate: -3deg;
+}
+
+.pinned {
+  position: absolute;
+  inset: 11% auto auto 14%;
+  font-size: clamp(0.45rem, 4.4cqw, 1.5rem);
   rotate: -41deg;
   translate: -50% -50%;
+}
+
+.pinned.compact {
+  font-size: clamp(0.5rem, 6.8cqw, 1.1rem);
 }
 
 .strip {

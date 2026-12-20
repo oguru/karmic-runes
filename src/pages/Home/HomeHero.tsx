@@ -8,6 +8,7 @@ import { type PublicStoneSummary } from "@/models/stones/PublicStoneSummary";
 import edges from "@/styles/edges.module.css";
 import typography from "@/styles/typography.module.css";
 import { classNames } from "@/utils/view/classNames";
+import { scrollToSectionOnClick } from "@/utils/view/scroll";
 
 import { HeroScene } from "./HeroScene";
 import { HeroSign } from "./HeroSign";
@@ -46,13 +47,18 @@ export const HomeHero = ({ wayStones }: HomeHeroProps) => {
         </p>
         <p className={styles.actions}>
           {hasRunes && (
-            <ButtonLink tone="glow" to={`#${RUNES_SECTION_ID}`}>
+            <ButtonLink
+              tone="glow"
+              to={`#${RUNES_SECTION_ID}`}
+              onClick={scrollToSectionOnClick(RUNES_SECTION_ID)}
+            >
               Meet the runes
             </ButtonLink>
           )}
           <Link
             className={classNames(typography.hand, styles.secondaryLink)}
             to={`#${HOW_IT_WORKS_SECTION_ID}`}
+            onClick={scrollToSectionOnClick(HOW_IT_WORKS_SECTION_ID)}
           >
             How it works
           </Link>

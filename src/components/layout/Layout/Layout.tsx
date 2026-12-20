@@ -1,3 +1,4 @@
+import { useRef } from "react";
 import { Link, NavLink, Outlet, ScrollRestoration } from "react-router";
 
 import { RuneMark } from "@/components/atoms/RuneMark/RuneMark";
@@ -5,19 +6,22 @@ import { CONTACT_PATH, RUNES_SECTION_ID, SITE_NAME, SUPPORT_PATH } from "@/const
 import { useHeaderTone } from "@/hooks/useHeaderTone";
 import targets from "@/styles/targets.module.css";
 import { classNames } from "@/utils/view/classNames";
+import { scrollToSectionOnClick } from "@/utils/view/scroll";
 
+import { BackToTop } from "./BackToTop";
 import styles from "./Layout.module.css";
 import { SiteFooter } from "./SiteFooter";
 
 export const Layout = () => {
   const tone = useHeaderTone();
+  const headerRef = useRef<HTMLElement>(null);
 
   return (
     <>
       <a className={classNames(styles.skipLink, targets.tapTarget)} href="#main">
         Skip to content
       </a>
-      <header className={styles.header} data-tone={tone}>
+      <header ref={headerRef} tabIndex={-1} className={styles.header} data-tone={tone}>
         <Link
           className={classNames(styles.brand, targets.tapTarget)}
           to="/"
@@ -31,6 +35,7 @@ export const Layout = () => {
           <Link
             className={classNames(styles.navLink, styles.runesLink, targets.tapTarget)}
             to={`/#${RUNES_SECTION_ID}`}
+            onClick={scrollToSectionOnClick(RUNES_SECTION_ID)}
           >
             The runes
           </Link>
@@ -67,6 +72,7 @@ export const Layout = () => {
         <Outlet />
       </main>
       <SiteFooter />
+      <BackToTop returnFocusTo={headerRef} />
       <ScrollRestoration />
     </>
   );

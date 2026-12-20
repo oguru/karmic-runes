@@ -38,6 +38,21 @@ export const requiredText = (max: number) =>
 export const multilineText = (max: number) =>
   z.string().transform(cleanParagraphs).pipe(z.string().min(1).max(max));
 
+/** A well-formed email address of at most `max` characters, trimmed of surrounding space. */
+export const emailAddress = (max: number) => z.string().trim().max(max).pipe(z.email());
+
+/**
+ * An email address that may be missing or blank, which becomes null. It is stored in lower case so
+ * the same address typed two ways is one address.
+ */
+export const optionalEmailAddress = (max: number) =>
+  z
+    .string()
+    .optional()
+    .transform((value) => (value ?? "").trim().toLowerCase())
+    .pipe(z.union([z.literal(""), emailAddress(max)]))
+    .transform(blankToNull);
+
 /**
  * The same cleaning as `requiredText` for text that may be missing or blank, which becomes null.
  */

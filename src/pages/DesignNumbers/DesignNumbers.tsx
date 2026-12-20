@@ -94,7 +94,7 @@ export const DesignNumbers = () => (
       </p>
     </header>
     <div className={styles.brief}>
-      <BriefList title="What the current seal gets wrong" items={CRITIQUE} />
+      <BriefList title="What the wax seal gets wrong" items={CRITIQUE} />
       <BriefList title="What the concepts work from" items={PRINCIPLES} />
     </div>
     <section className={styles.picks} aria-labelledby="picks-title">

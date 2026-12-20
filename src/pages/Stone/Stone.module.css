@@ -3,6 +3,17 @@
   margin-inline: auto;
 }
 
+.detail {
+  display: flex;
+  align-items: center;
+  gap: var(--size-2);
+}
+
+.detail svg {
+  color: var(--colour-lantern-soft);
+  font-size: 1.35em;
+}
+
 .retired {
   display: flex;
   align-items: center;

@@ -1,8 +1,15 @@
+import { MAX_EMAIL_ADDRESS_LENGTH } from "./email";
+
 export const CONTACT_API_PATH = "/api/contact";
 
 export const CONTACT_RUNE_PARAM = "rune";
 
-export const CONTACT_LIMITS = { name: 80, email: 254, message: 2000, runeNumberDigits: 9 };
+export const CONTACT_LIMITS = {
+  name: 80,
+  email: MAX_EMAIL_ADDRESS_LENGTH,
+  message: 2000,
+  runeNumberDigits: 9
+};
 
 export const CONTACT_COPY = {
   heading: "Send me a little note",

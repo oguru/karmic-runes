@@ -1,0 +1,71 @@
+.button {
+  position: fixed;
+  inset-block-end: var(--size-3);
+  inset-inline-end: var(--size-3);
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  width: var(--size-tap);
+  height: var(--size-tap);
+  padding: 0;
+  border: 2px solid var(--colour-ink-soft);
+  border-radius: var(--shape-pebble-3);
+  background: var(--colour-paper-bright);
+  box-shadow: var(--shadow-paper);
+  color: var(--colour-ink);
+  font-size: 1.375rem;
+  cursor: pointer;
+  visibility: hidden;
+  opacity: 0;
+}
+
+.button svg {
+  rotate: -90deg;
+}
+
+.shown {
+  visibility: visible;
+  opacity: 1;
+}
+
+.button:focus-visible {
+  outline: var(--focus-width) solid var(--colour-ink);
+  outline-offset: var(--focus-offset);
+  box-shadow:
+    0 0 0 var(--focus-offset) var(--colour-paper-bright),
+    var(--shadow-paper);
+}
+
+@media (hover: hover) {
+  .button:hover {
+    background: var(--colour-lantern-soft);
+  }
+}
+
+@media (min-width: 48rem) {
+  .button {
+    inset-block-end: var(--size-5);
+    inset-inline-end: var(--size-5);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .button {
+    translate: 0 var(--size-2);
+    transition:
+      opacity var(--duration-base) var(--ease-out),
+      translate var(--duration-base) var(--ease-out),
+      visibility 0s linear var(--duration-base);
+  }
+
+  .shown {
+    translate: 0;
+    transition-delay: 0s;
+  }
+}
+
+@media print {
+  .button {
+    display: none;
+  }
+}

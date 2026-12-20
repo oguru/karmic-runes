@@ -4,6 +4,7 @@ export const RUNES_SECTION_ID = "runes";
 export const HOW_IT_WORKS_SECTION_ID = "how-it-works";
 export const SUPPORT_PATH = "support";
 export const CONTACT_PATH = "contact";
+export const UNSUBSCRIBE_PATH = "unsubscribe";
 export const CONTACT_EMAIL = "hello@karmic-runes.co.uk";
 export const KOFI_HANDLE = "karmicrunes";
 export const KOFI_URL = `https://ko-fi.com/${KOFI_HANDLE}`;

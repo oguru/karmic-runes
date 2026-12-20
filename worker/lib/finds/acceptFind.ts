@@ -30,7 +30,8 @@ import { readTurnstileToken, spendTurnstileToken } from "./turnstileToken";
 import { verifyTurnstile } from "./verifyTurnstile";
 
 export type AcceptedFind =
-  { type: "recorded"; runeNumber: number; status: FindStatus } | { type: "repeated" };
+  | { type: "recorded"; eventId: number; runeNumber: number; status: FindStatus }
+  | { type: "repeated" };
 
 const readRequestHeaders = (request: Request) => {
   const idempotencyKey = request.headers.get(IDEMPOTENCY_HEADER) ?? "";
@@ -161,5 +162,5 @@ export const acceptFind = async (
     prepareFinaliseFind(env.DB, reservation.id, status)
   ]);
 
-  return { type: "recorded", runeNumber, status };
+  return { type: "recorded", eventId: reservation.id, runeNumber, status };
 };

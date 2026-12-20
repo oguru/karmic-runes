@@ -28,8 +28,9 @@ export const REFERENCE_CONCEPTS: NumberConcept[] = [
   },
   {
     id: "current",
-    name: "Current",
-    summary: "The wax seal, shared by the grid, a rune's page and the hero.",
+    name: "Wax seal",
+    summary:
+      "The previous live design, shared by the grid, a rune's page and the hero until the masking tape replaced it.",
     rationale:
       "One component everywhere, which fixed the inconsistency, and a seal is an honest way of saying 'this one is numbered'.",
     watchFor:

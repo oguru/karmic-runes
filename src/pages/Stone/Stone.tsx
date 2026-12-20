@@ -49,8 +49,16 @@ export const Stone = () => {
           )
         }
       >
-        <p>Karmic power {formatKarmicPower(stone.karmicPower)}</p>
-        {stone.paintedOn && <p>Painted on {formatDate(new Date(stone.paintedOn))}</p>}
+        <p className={styles.detail}>
+          <Glyph name="sparkle" />
+          Karmic power {formatKarmicPower(stone.karmicPower)}
+        </p>
+        {stone.paintedOn && (
+          <p className={styles.detail}>
+            <Glyph name="paintbrush" />
+            Painted on {formatDate(new Date(stone.paintedOn))}
+          </p>
+        )}
       </StoneHeaderPanel>
       <div className={styles.page}>
         {stone.visibility === "archived" && (

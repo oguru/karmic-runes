@@ -17,3 +17,7 @@
 .pebble[data-pebble="5"] {
   border-radius: var(--shape-pebble-5);
 }
+
+.pebble[data-pebble="6"] {
+  border-radius: var(--shape-pebble-6);
+}

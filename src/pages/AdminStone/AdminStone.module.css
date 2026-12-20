@@ -21,8 +21,8 @@
 
 .swatch {
   flex: none;
-  width: var(--size-6);
   height: var(--size-6);
+  aspect-ratio: var(--swatch-aspect);
   border: 0.125rem solid var(--colour-ink);
   background: var(--colour-paper-deep);
 }

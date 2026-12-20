@@ -7,7 +7,7 @@
 
 .heading {
   margin-block-end: var(--size-6);
-  font-size: var(--text-3xl);
+  font-size: var(--text-2xl);
 }
 
 .steps {

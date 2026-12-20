@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { type CSSProperties, useState } from "react";
 import { useLoaderData } from "react-router";
 
 import { RadioGroup } from "@/components/atoms/RadioGroup/RadioGroup";
@@ -12,7 +12,7 @@ import { PhotoManager } from "@/components/organisms/PhotoManager/PhotoManager";
 import { StoneHeaderPanel } from "@/components/organisms/StoneHeaderPanel/StoneHeaderPanel";
 import { ADMIN_IMAGES_PATH, ADMIN_STONES_PATH } from "@/constants/admin";
 import { PROPERTIES_HEADING } from "@/constants/pageHeadings";
-import { PEBBLE_SHAPES } from "@/constants/pebbles";
+import { PEBBLE_ASPECTS, PEBBLE_SHAPES } from "@/constants/pebbles";
 import {
   KARMIC_POWER_LIMITS,
   PORTRAIT_ASPECT,
@@ -35,21 +35,29 @@ import { TraitsEditor } from "./TraitsEditor";
 
 const AUTOMATIC_SHAPE = "automatic";
 
+type SwatchStyle = CSSProperties & { "--swatch-aspect": number };
+
 const FRAME_SHAPE_OPTIONS = [
   { value: AUTOMATIC_SHAPE, label: "Automatic" },
-  ...PEBBLE_SHAPES.map((shape) => ({
-    value: `${shape}` as const,
-    label: (
-      <>
-        <span
-          className={classNames(styles.swatch, pebbles.pebble)}
-          data-pebble={shape}
-          aria-hidden="true"
-        />
-        Shape {shape}
-      </>
-    )
-  }))
+  ...PEBBLE_SHAPES.map((shape) => {
+    const swatchStyle: SwatchStyle = { "--swatch-aspect": PEBBLE_ASPECTS[shape] };
+
+    return {
+      value: `${shape}` as const,
+      label: (
+        <>
+          <span
+            className={classNames(styles.swatch, pebbles.pebble)}
+            data-pebble={shape}
+            style={swatchStyle}
+            aria-hidden="true"
+          />
+          Shape {shape}
+          {PEBBLE_ASPECTS[shape] > PORTRAIT_ASPECT && " (wide)"}
+        </>
+      )
+    };
+  })
 ];
 
 /**
@@ -147,7 +155,7 @@ export const AdminStone = () => {
             single
             images={stone.portraits}
             uploadPath={`${ADMIN_STONES_PATH}/${stone.id}/images`}
-            frame={{ aspect: PORTRAIT_ASPECT, pebble }}
+            frame={{ aspect: PEBBLE_ASPECTS[pebble], pebble }}
           />
         </div>
       </StoneSection>

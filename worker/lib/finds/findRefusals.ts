@@ -15,6 +15,10 @@ const FIND_REFUSALS = {
     status: 422,
     message: "Please say where you found the rune and what you did, then try again."
   },
+  invalid_find_email: {
+    status: 422,
+    message: "That email address does not look right. Please check it, or leave it blank."
+  },
   verification_failed: {
     status: 403,
     message: "We could not check that you are a person. Please try again."

@@ -10,6 +10,7 @@ import { findAdminChapter } from "../lib/findAdminChapter";
 import { decideFind, editPendingFind, type FindDecision } from "../lib/findModeration";
 import { findEditSchema } from "../lib/finds/findInput";
 import { parseJsonBody } from "../lib/parseJsonBody";
+import { announceFind } from "../lib/watchers/announceFind";
 
 const respondToDecision = async (context: Context<AdminEnv>, decision: FindDecision) => {
   const id = parseRuneNumber(context.req.param("id") ?? "");
@@ -17,6 +18,8 @@ const respondToDecision = async (context: Context<AdminEnv>, decision: FindDecis
   if (id === null || !(await decideFind(context.env.DB, id, decision))) {
     return context.json(NOT_FOUND, 404);
   }
+
+  if (decision === "approved") context.executionCtx.waitUntil(announceFind(context.env, id));
 
   return context.body(null, 204);
 };

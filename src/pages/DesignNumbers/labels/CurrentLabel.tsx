@@ -7,7 +7,7 @@ const SEAL_SIZES = { grid: "medium", header: "large", hero: "small" } as const s
   "small" | "medium" | "large"
 >;
 
-/** The live wax seal, at the size each place uses it. */
+/** The wax seal, at the size each place used it. */
 export const CurrentLabel = ({ number, context }: LabelProps) => (
   <Seal number={number} size={SEAL_SIZES[context]} pinned />
 );

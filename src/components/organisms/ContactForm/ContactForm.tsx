@@ -9,6 +9,7 @@ import { type ContactPartName, type ContactParts } from "@/models/contact/Contac
 import { type ContactStatus } from "@/models/contact/ContactStatus";
 import { type ContactSubmission } from "@/models/contact/ContactSubmission";
 import { classNames } from "@/utils/view/classNames";
+import { getScrollBehavior } from "@/utils/view/scroll";
 
 import styles from "./ContactForm.module.css";
 
@@ -55,13 +56,8 @@ export const ContactForm = ({
   useEffect(() => {
     if (status !== "sent") return;
 
-    const prefersStillness = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
     sentRef.current?.focus({ preventScroll: true });
-    sentRef.current?.scrollIntoView({
-      block: "center",
-      behavior: prefersStillness ? "auto" : "smooth"
-    });
+    sentRef.current?.scrollIntoView({ block: "center", behavior: getScrollBehavior() });
   }, [status]);
 
   const update = (patch: Partial<typeof draft>) =>
