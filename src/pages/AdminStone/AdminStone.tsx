@@ -19,6 +19,7 @@ import {
   STONE_LIMITS,
   STONE_PORTRAIT_SIZES
 } from "@/constants/stones";
+import { useChosenPhoto } from "@/hooks/useChosenPhoto";
 import { type AdminStoneFields } from "@/models/stones/AdminStoneFields";
 import layout from "@/styles/layout.module.css";
 import pebbles from "@/styles/pebbles.module.css";
@@ -61,15 +62,18 @@ const FRAME_SHAPE_OPTIONS = [
 ];
 
 /**
- * The rune's public page with every field editable in place. Edits are held here until Save;
- * photographs and chapters save as they are changed.
+ * The rune's public page with every field editable in place. Edits, and a portrait chosen and
+ * framed, are held here until Save or Publish; chapters and their photographs save as they are
+ * changed.
  */
 export const AdminStone = () => {
   const { stone, events } = useLoaderData<AdminStoneLoaderData>();
   const savedFields = toStoneFields(stone);
   const savedKey = JSON.stringify([stone.id, savedFields]);
   const [loadedKey, setLoadedKey] = useState(savedKey);
+  const [loadedStoneId, setLoadedStoneId] = useState(stone.id);
   const [fields, setFields] = useState(savedFields);
+  const portraitDraft = useChosenPhoto();
   const [portrait] = stone.portraits;
 
   if (savedKey !== loadedKey) {
@@ -77,7 +81,12 @@ export const AdminStone = () => {
     setFields(savedFields);
   }
 
-  const dirty = JSON.stringify([stone.id, fields]) !== loadedKey;
+  if (stone.id !== loadedStoneId) {
+    setLoadedStoneId(stone.id);
+    portraitDraft.choose(null);
+  }
+
+  const fieldsChanged = JSON.stringify([stone.id, fields]) !== loadedKey;
   const pebble = fields.pebble ?? getRunePersonality(stone.number ?? stone.id).pebble;
 
   const update = (patch: Partial<AdminStoneFields>) =>
@@ -85,7 +94,13 @@ export const AdminStone = () => {
 
   return (
     <article>
-      <StoneToolbar stone={stone} fields={fields} dirty={dirty} />
+      <StoneToolbar
+        stone={stone}
+        fields={fields}
+        fieldsChanged={fieldsChanged}
+        portrait={portraitDraft}
+        portraitAspect={PEBBLE_ASPECTS[pebble]}
+      />
       <Switch
         label="Featured on the home page"
         checked={fields.featured}
@@ -156,7 +171,9 @@ export const AdminStone = () => {
             images={stone.portraits}
             uploadPath={`${ADMIN_STONES_PATH}/${stone.id}/images`}
             frame={{ aspect: PEBBLE_ASPECTS[pebble], pebble }}
+            draft={portraitDraft}
           />
+          {portraitDraft.photo && <p>This photograph is used when you save or publish.</p>}
         </div>
       </StoneSection>
       <StoneSection headingId="story-heading" heading="The story">

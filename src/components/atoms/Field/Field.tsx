@@ -11,7 +11,7 @@ type ControlProps = { id: string; className: string; "aria-describedby": string 
 
 type FieldProps = {
   label: string;
-  hint?: string;
+  hint?: ReactNode;
   hideLabel?: boolean;
   glyph?: GlyphName;
   surface?: FieldSurface;

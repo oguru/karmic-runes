@@ -5,25 +5,17 @@
   overflow: visible;
 }
 
-.stone {
-  fill: var(--colour-paper);
+.light,
+.dark {
   stroke: var(--colour-ink);
   stroke-width: 2.5;
   stroke-linejoin: round;
 }
 
-.shade {
-  fill: var(--colour-paper-deep);
+.light {
+  fill: var(--colour-paper);
 }
 
-.rune {
-  fill: none;
-  stroke: var(--colour-berry);
-  stroke-width: 4.5;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.spark {
-  fill: var(--colour-lantern);
+.dark {
+  fill: var(--colour-berry);
 }

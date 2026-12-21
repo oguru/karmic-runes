@@ -15,13 +15,15 @@ type SubmitFindOptions = {
   onProgress: (fraction: number) => void;
 };
 
-const buildForm = (photo: Blob, { place, comment }: FindFields) => {
+const buildForm = (photo: Blob, { place, comment, email }: FindFields) => {
   const form = new FormData();
 
   form.append(FIND_FIELDS.photo, photo, UPLOAD_FILE_NAME);
   form.append(FIND_FIELDS.place, place.trim());
 
   if (comment.trim()) form.append(FIND_FIELDS.comment, comment.trim());
+
+  if (email.trim()) form.append(FIND_FIELDS.email, email.trim());
 
   return form;
 };

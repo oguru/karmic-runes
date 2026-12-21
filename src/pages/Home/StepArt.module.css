@@ -80,14 +80,11 @@
   stroke-width: 4;
 }
 
-.label {
-  fill: var(--colour-paper-deep);
+.address {
+  fill: none;
   stroke: var(--colour-ink);
-  stroke-width: 2;
-}
-
-.code {
-  fill: var(--colour-ink);
+  stroke-linecap: round;
+  stroke-width: 2.4;
 }
 
 .phone {

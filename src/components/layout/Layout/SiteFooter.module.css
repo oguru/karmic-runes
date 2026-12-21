@@ -33,6 +33,13 @@
   color: var(--colour-paper);
 }
 
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--size-2) var(--size-5);
+}
+
 .links a {
   color: var(--colour-lantern-soft);
 }

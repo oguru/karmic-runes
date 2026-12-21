@@ -18,6 +18,10 @@ _Avoid_: original photo, hero image, cover
 The flavour attributes of a rune, such as type, mood, blessing, power or alignment.
 _Avoid_: stats, attributes, properties
 
+**Karmic power**:
+A rune's starting value multiplied by its approved chapters, so it grows each time the rune is found. A finder takes on its power when they find the rune and shares in its growth as the rune is passed on.
+_Avoid_: points, score, level
+
 **Retired rune**:
 A rune the admin has taken out of circulation; its page stays readable but takes no new finds.
 _Avoid_: deleted, removed
@@ -53,6 +57,10 @@ _Avoid_: user, player, hunter
 **Visitor**:
 Anyone viewing the site.
 _Avoid_: user
+
+**Watcher**:
+A finder who left an email address with their find, and is told by email whenever someone else finds that rune, from the moment their find is approved until they unsubscribe.
+_Avoid_: subscriber, follower, user
 
 **Admin**:
 The one person who paints, releases and moderates the runes.

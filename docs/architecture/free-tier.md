@@ -13,7 +13,7 @@ Everything runs on free plans with no payment method on file. Limits were checke
 | Turnstile (Free) | Free, limits enforced | None | None | 20 widgets; verifications unlimited |
 | Email Routing (Free) | Free, unlimited inbound | None | None | Not applicable |
 | Email Sending (Workers Free, beta) | Free to verified destination addresses only | None | None | A send to any other recipient is refused with `E_RECIPIENT_PLAN_RESTRICTED`; no overage |
-| Resend (Free), admin mailbox only | Free, limits enforced | None | None | Past 100 emails a day or 3,000 a month a send is refused (429) and the mailbox says so; nothing is billed |
+| Resend (Free), admin mailbox and watcher emails | Free, limits enforced | None | None | Past 100 emails a day or 3,000 a month the mailbox is refused (429) and says so, and watcher emails are not sent and are lost (logged as `Mail refused`); nothing is billed |
 | Cloudflare DNS and proxy (Free zone) | Free, limits enforced | None | None | Not applicable |
 | Google sign-in (basic scopes only) | Free | No billing account | **OAuth client deleted after 6 months unused**, restorable for about 30 days | See [admin-auth](admin-auth.md#google-client-lifecycle) |
 | *Rejected:* R2 | Free allowance, **card required** | Payment method needed to enable | n/a | Automatic overage billing |
@@ -64,7 +64,7 @@ None of the chosen services is in the overage, card-required, pausing or manual-
 - **KV writes (1,000 a day) allow about 500 photos a day** at two variants each, far above the submission caps.
 - **Turnstile replay detection is eventually consistent**, so we add our own single-use guard in D1.
 - **Email Sending is in beta and sends only to verified addresses on Free.** Contact notes go to one verified personal address, which is within the rule; the Worker never sends to a visitor, so no paid plan is needed ([operations](operations.md#contact-email)). Email Service also needs the zone on Cloudflare DNS and adds its own records, so it is set up after the zone is moved.
-- **Resend carries the admin mailbox's outgoing email**, because the Email Sending binding cannot write to anyone but verified addresses on Free. Its free plan needs no card and is far above one person's use ([operations](operations.md#admin-mailbox)).
+- **Resend carries the admin mailbox's outgoing email and the emails to people watching a rune**, because the Email Sending binding cannot write to anyone but verified addresses on Free. Its free plan needs no card and is far above one person's use, but the 100 a day is shared: one find on a rune with 90 watchers uses most of a day ([operations](operations.md#admin-mailbox)).
 - **Google deletes unused OAuth clients after 6 months.** Signing in to admin at least monthly keeps it in use; no keep-alive requests are made.
 - **Cloudflare may terminate free services at its discretion** and owes no content retention, so backups are independent ([operations](operations.md#backups-and-restore)).
 - **A custom domain needs the zone on Cloudflare**, meaning nameservers move. Existing DNS records (email especially) must be copied first.

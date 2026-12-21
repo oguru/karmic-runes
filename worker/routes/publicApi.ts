@@ -15,6 +15,7 @@ import {
 } from "../lib/publicQueries";
 import { contact } from "./contact";
 import { finds } from "./finds";
+import { privacy } from "./privacy";
 import { reports } from "./reports";
 import { unsubscribe } from "./unsubscribe";
 
@@ -28,6 +29,7 @@ publicApi.use("*", async (context, next) => {
 publicApi.route("/", finds);
 publicApi.route("/", reports);
 publicApi.route("/", contact);
+publicApi.route("/", privacy);
 publicApi.route("/", unsubscribe);
 
 publicApi.get("/home", async (context) => context.json(await getHomeData(context.env.DB)));

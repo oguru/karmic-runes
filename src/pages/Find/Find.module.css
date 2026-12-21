@@ -98,6 +98,12 @@
 
 .submit {
   display: grid;
+  gap: var(--size-3);
+}
+
+.notice {
+  margin: 0;
+  font-size: var(--text-sm);
 }
 
 @media (min-width: 40rem) {

@@ -9,7 +9,7 @@ import { getStoneTitle } from "@/utils/view/stones";
 
 import styles from "./FindConfirmation.module.css";
 
-type FindConfirmationProps = { stone: PublicStone };
+type FindConfirmationProps = { stone: PublicStone; watching: boolean };
 
 const TRAIL_PATH = "M104 92C150 30 210 120 268 58";
 const TRAIL_MASK_ID = "find-trail-mask";
@@ -20,7 +20,7 @@ const TRAIL_MASK_ID = "find-trail-mask";
  * It replaces a long form, so it returns the page to the top before the first paint, where the
  * drawing starts, and moves focus to the heading because the button that had focus has gone.
  */
-export const FindConfirmation = ({ stone }: FindConfirmationProps) => {
+export const FindConfirmation = ({ stone, watching }: FindConfirmationProps) => {
   const [portrait] = stone.portraits;
   const headingRef = useRef<HTMLHeadingElement>(null);
 
@@ -62,6 +62,12 @@ export const FindConfirmation = ({ stone }: FindConfirmationProps) => {
         Please leave runes only where it is safe and allowed, and never in protected sites. Your
         photograph and words become public once they are approved.
       </p>
+      {watching && (
+        <p>
+          Once yours is approved, we&rsquo;ll email you whenever someone else finds this rune. Each
+          email has a link to stop them.
+        </p>
+      )}
       <p>
         <ButtonLink tone="quiet" to={`/${stone.id}`}>
           Back to {getStoneTitle(stone)}

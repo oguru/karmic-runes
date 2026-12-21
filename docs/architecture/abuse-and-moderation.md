@@ -92,6 +92,17 @@ No returned row means the limit is reached. `?4` is the limit and `?5` the cost 
 | 6 | Send through the `EMAIL` binding, then keep the copy (a failure to keep it is logged and never refuses the note) | 503 `contact_unavailable` |
 
 The email is sent **from** the site's own address with the visitor as `Reply-To`, never the other way round, so a visitor cannot make the site send as someone else. The display name is stripped of `<`, `>`, `"`, `\` and `@`. The failure log line names only the error code. `SUBMISSIONS_DISABLED` does not affect contact: it is a way to write to the curator when finds are paused.
+
+## Watcher emails
+
+The optional email on the find form is the one way a visitor can make the site write to someone else, so it is held back and limited ([data model](data-model.md#watchers)):
+
+- It rides on the find, through the same gates (Turnstile, limits, kill switch). A malformed address is refused with 422 `invalid_find_email`; it is stored lower case on the event only.
+- Nothing is sent, and nobody is subscribed, until the find is approved: by the admin in `manual` mode, or by the usual text checks in `auto` mode. A rejected find never subscribes anyone, and its address is deleted with the event at the purge.
+- An email holds only what the admin wrote about the rune and the find's place, never the finder's photograph or comment, so `auto` mode cannot be used to put chosen text in front of a list. A place with a link is held for review like any other.
+- Every email has an unsubscribe link and the mail apps' own one-click unsubscribe. The link opens a page that needs a button press, so a scanner that follows links unsubscribes nobody.
+- There is no confirmation email: an address typed by someone else receives only emails about a rune the admin approved a find on, each easy to stop. The volume is bounded by the find limits above and, in practice, by Resend's 100 emails a day ([free tier](free-tier.md)). If that proves abusable, add a confirmation step before subscribing.
+- A rune's watchers are not capped. A find on a rune with more watchers than the day's remaining Resend allowance goes partly or wholly unsent, and is not retried.
 ## Kill switches
 
 - **Settings** (`submissions_enabled`), toggled in admin.
@@ -152,6 +163,8 @@ Every public chapter with a photograph has "Report this" (reason, optional note,
 | Rate-limit rows | Expiry plus 1 day | Deleted |
 | Admin mailbox (contact notes, mail to `hello@`, mail sent from the app) | 60 days from receipt, capped at 2,000 messages; plain text only, attachments never | Hard delete in the daily cleanup, or by the admin at any time |
 | Admin sessions | Until expiry | Deleted |
+| A finder's email on their find (`events.notify_email`) | Until the find is approved or purged | Moved into watchers on approval; deleted with a rejected event at the purge |
+| Watchers (`watchers`) | Until they unsubscribe | Deleted by the unsubscribe link; the admin can delete the row from the database at any time |
 | Pending finds | Until reviewed | Never auto-deleted |
 | Approved content | Indefinitely | Removed on request or takedown |
 
@@ -162,7 +175,7 @@ The purge touches only `rejected` and `processing` rows and never `approved` one
 Not legal advice; check the regulator's current guidance.
 
 - **Online Safety Act.** A site where users share content is a user-to-user service, so illegal-content duties apply even when small. Ofcom expects an illegal-content risk assessment within three months of launch, recorded and reviewed yearly. For a low-risk service the basic measures are easy-to-find terms, a report tool backed by a process, the ability to review and remove illegal content quickly, and a named person responsible. The report button, takedown tools, About-page terms and a named contact cover these. Source: Ofcom, "Helping small services navigate the Online Safety Act".
-- **UK GDPR.** Photographs, comments and keyed-hash network keys may be personal data. Hashes are kept 30 days for abuse control; the About page says what is stored and how to ask for removal.
-- **PECR.** Only strictly necessary cookies are set (admin session and sign-in state), so no consent banner. POC-6 confirms what Turnstile stores.
+- **UK GDPR.** Photographs, comments and keyed-hash network keys may be personal data. Email addresses left to hear about a rune are personal data too. Articles 13 and 14 require privacy information at the point of collection, so the `/privacy` page (linked from the footer, the find form and the contact form) names the controller, the purposes and lawful basis (legitimate interests for finds, notes, reports and abuse control; consent for watcher emails), the retention above, recipients and international transfers (Cloudflare and Resend, in the US, under the UK-US data bridge with standard contractual clauses as back-up), the rights and the ICO complaint route. The ICO data protection fee may apply to the controller: check with the ICO's self-assessment (ico.org.uk/fee-checker).
+- **PECR.** Only strictly necessary cookies are set (admin session and sign-in state), so no consent banner, and the privacy policy lists them. Turnstile keeps `cf.turnstile.u` in local storage (strictly necessary for security, so exempt from consent, and disclosed); POC-6 confirms what it stores. Since the Data (Use and Access) Act 2025 the exemptions are in regulation 6 of PECR as amended. Watcher emails are only what the finder asked for, carry nothing promotional, and each has a working unsubscribe.
 - **Defamation.** The website-operator defence relies on a prompt complaints and takedown process, which reports and the runbook provide.
 - **Child sexual abuse material.** Never keep or share it; remove it and report it to the Internet Watch Foundation.

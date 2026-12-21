@@ -35,6 +35,7 @@
     "src/utils/math",
     "src/utils/photos/photoView.ts",
     "src/utils/runes",
-    "src/utils/view/images.ts"
+    "src/utils/view/images.ts",
+    "src/utils/view/stones.ts"
   ]
 }

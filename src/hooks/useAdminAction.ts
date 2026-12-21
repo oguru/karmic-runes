@@ -49,3 +49,6 @@ export const useAdminAction = () => {
 
   return { run, busy, error };
 };
+
+/** The `run` function of `useAdminAction`, for helpers that make several changes in turn. */
+export type AdminActionRunner = ReturnType<typeof useAdminAction>["run"];

@@ -1,16 +1,41 @@
-import { MAIL_RETENTION_DAYS } from "@/constants/retention";
-import { CONTACT_EMAIL } from "@/constants/site";
+import { Link } from "react-router";
 
-import styles from "./About.module.css";
+import { PROPERTIES_HEADING } from "@/constants/pageHeadings";
+import { HOW_THE_RUNES_WORK_SECTION_ID, PRIVACY_PATH } from "@/constants/site";
+import article from "@/styles/article.module.css";
 
 export const About = () => (
-  <article className={styles.about}>
+  <article className={article.article}>
     <h1>About Karmic Runes</h1>
-    <section aria-labelledby="what-heading">
-      <h2 id="what-heading">What this is</h2>
+    <section aria-labelledby="story-heading">
+      <h2 id="story-heading">Once upon a stone</h2>
       <p>
-        Karmic Runes are hand-painted stones, each with a number, a story and a journey. They are
-        released into the world for people to find, photograph and leave for the next person.
+        It all began years ago when we stumbled upon a little painted stone in Bristol which had an
+        inscription saying we could keep it or pass it on, with a request to share a photo on a
+        Facebook page that, sadly, we couldn&rsquo;t find.
+      </p>
+      <p>We loved the idea so much that we decided to carry it on, with a little extra magic.</p>
+      <p>
+        And so Karmic Runes were born. Each hand-painted runestone has its own name, story and
+        powers, and a place here to record its adventures as it travels from hand to hand.
+      </p>
+    </section>
+    <section aria-labelledby="how-heading" id={HOW_THE_RUNES_WORK_SECTION_ID}>
+      <h2 id="how-heading">How the runes work</h2>
+      <p>Every Karmic Rune holds two kinds of magic.</p>
+      <h3>Karmic Power</h3>
+      <p>
+        Each rune is born with a certain amount of karmic power. Every discovery adds that same
+        amount again. A rune born with 10 power grows to 20, then 30, and so on.
+      </p>
+      <p>
+        Once you&rsquo;ve found a rune, you&rsquo;re forever connected to its journey. Wherever it
+        travels, as its power grows, so does yours.
+      </p>
+      <h3>{PROPERTIES_HEADING}</h3>
+      <p>
+        Each rune carries its own unique gifts, bestowed upon you the moment you pick it up and
+        staying with you even after the rune has left your hands.
       </p>
     </section>
     <section aria-labelledby="taking-part-heading">
@@ -23,20 +48,15 @@ export const About = () => (
     <section aria-labelledby="privacy-heading">
       <h2 id="privacy-heading">Privacy</h2>
       <p>
-        There are no accounts and no tracking cookies. When you report a find we keep your
-        photograph and your words, plus a scrambled network fingerprint for 30 days to stop abuse.
-        Photographs are public, so please avoid faces, number plates and house numbers.
+        There are no accounts and no tracking cookies. Photographs, places and words from a find are
+        public once approved, so please avoid faces, number plates and house numbers. An email
+        address left with a find is never shown and every email has a link to stop them.
       </p>
       <p>
-        A note sent from the Contact page, or an email to {CONTACT_EMAIL}, reaches me by email and a
-        copy is kept in a private mailbox on this site for {MAIL_RETENTION_DAYS} days, so that I can
-        write back. Nobody else can read it. For a note, a scrambled network fingerprint is also
-        counted for up to a day, to stop abuse. Your name and address are used only to write back.
-      </p>
-      <p>
-        If you choose to support us, the Ko-fi form opens inside the Support page. Nothing is sent
-        to Ko-fi until you do, and then Ko-fi&rsquo;s own privacy policy applies, including any
-        cookies it sets.
+        <Link to={`/${PRIVACY_PATH}`} viewTransition>
+          Read the privacy policy
+        </Link>{" "}
+        for everything we keep, why, for how long and how to ask for it to be removed.
       </p>
     </section>
   </article>

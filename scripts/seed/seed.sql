@@ -1,3 +1,4 @@
+DELETE FROM watchers;
 DELETE FROM reports;
 DELETE FROM images;
 DELETE FROM events;

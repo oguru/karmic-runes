@@ -40,11 +40,19 @@
   stroke-linejoin: round;
 }
 
-.rune {
-  fill: none;
-  stroke: var(--colour-berry);
-  stroke-width: 1.4;
-  stroke-linecap: round;
+.karmaLight,
+.karmaDark {
+  stroke: var(--colour-ink);
+  stroke-width: 0.4;
+  stroke-linejoin: round;
+}
+
+.karmaLight {
+  fill: var(--colour-paper-bright);
+}
+
+.karmaDark {
+  fill: var(--colour-berry);
 }
 
 .frame {

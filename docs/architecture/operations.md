@@ -26,9 +26,10 @@ Accounts, configuration, deployment, backups, migration and runbooks for a one-p
 | `IP_HASH_SECRET` | Secret | Rotating only resets rate-limit counters |
 | `AUTH_COOKIE_SECRET` | Secret | Rotating invalidates in-flight sign-ins |
 | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` | Secrets, optional | Phone ping when a find is left pending: a Telegram message from the site's bot to your chat, naming the rune. Both are needed; [setup](#phone-alerts) |
+| `CONTROLLER_NAME` | Secret | The name of the person responsible for the data kept on the site (the UK GDPR "controller"), shown on `/privacy` only when a visitor presses "Show the name". A secret rather than a variable so it is not in the repo, the bundle or the page, and costs nothing. Set it with `npx wrangler secret put CONTROLLER_NAME`; unset, the button says the name could not be shown and points to `hello@` |
 | `CONTACT_INBOX` | Secret | The verified personal address, or several separated by commas, that contact notes, "a find is waiting" emails and the Worker's forwarding of `hello@` go to; never in the repo or the page. Unset, `POST /api/contact` answers 503 and no find email is sent |
 | `EMAIL` | Binding (`send_email`) | Sends the contact notes; in `wrangler.jsonc` |
-| `RESEND_API_KEY` | Secret, optional | Lets the admin mailbox send email to anyone, from `hello@`, through Resend. Unset, the mailbox still reads mail but sending answers 503. [Setup](#admin-mailbox) |
+| `RESEND_API_KEY` | Secret, optional | Lets the admin mailbox send email to anyone, from `hello@`, through Resend, and sends the emails to people watching a rune. Unset, the mailbox still reads mail but sending answers 503, and nobody watching a rune is emailed (the Worker logs `Watcher emails not sent: no mail key is set`). [Setup](#admin-mailbox) |
 
 `GOOGLE_CLIENT_ID` is in `wrangler.jsonc`. Locally, `.dev.vars` must override `PUBLIC_ORIGIN` with the dev server's address (`http://localhost:5174`), which must also be a redirect URI on the Google client; otherwise Google sends the browser back to production. Variables marked "dashboard" are set in the Cloudflare dashboard under the Worker's Settings, Variables and Secrets. `"keep_vars": true` in `wrangler.jsonc` stops `wrangler deploy` from deleting them; without it every deploy removes anything not in the file.
 
@@ -54,7 +55,7 @@ If a note is refused with "could not be sent", the Worker log has `contact email
 `/admin/mail` (signed in as the admin) lists, reads and answers email without leaving the site: mail sent to `hello@`, notes from `/contact`, and everything sent from the app, grouped into conversations by the other person's address. Receiving and forwarding work as in [Contact email](#contact-email) and never depend on the mailbox. It is plain text only, so nothing in an email can run or load anything, and it is free: D1 holds the messages and Resend sends them.
 
 - **What is kept.** Mail to `hello@` is forwarded as before, then the Worker keeps the plain text, sender, subject and `Message-ID`, never the attachments. Only the first 128 KiB of a message is read (the Free plan allows 10 ms of CPU per request and parsing costs about 1 ms per 100 KiB), which is the whole text of any ordinary email; a message with a photograph attached keeps its text and is marked as partial. HTML-only mail has no text to show, and the full email is always in the personal inbox. Past 2,000 stored messages nothing more is kept. Notes from `/contact` are kept in full after they have been emailed.
-- **Retention.** 60 days, enforced by the daily cleanup (`mail` in its log line), with a Delete button on each message for sooner. The About page says so.
+- **Retention.** 60 days, enforced by the daily cleanup (`mail` in its log line), with a Delete button on each message for sooner. The privacy policy says so.
 - **Sending.** Mail goes from `hello@` through the [Resend](https://resend.com) API, because the Email Sending binding may only write to verified addresses on Free. The free plan allows 100 emails a day and 3,000 a month, and the domain is already verified there for Thunderbird. Create an API key with Sending access limited to the domain at Resend, API Keys, then `npx wrangler secret put RESEND_API_KEY`. A reply carries `In-Reply-To` and `References`, so the other person's mail app keeps the thread together.
 - **Receiving needs the Worker rule.** Only mail that arrives through the `hello@` rule "Send to a Worker, `karmic-runes`" is kept. With a plain "Send to an email" rule the mail is forwarded but never reaches the mailbox.
 - **Logs.** `Mail refused: <status>` (Resend said no: 401 is a bad key, 403 an unverified domain, 429 the daily limit), `Mail not sent: <reason>`, `Mail copy not kept: <reason>` and `Contact note copy not kept: <reason>` (neither affects delivery), `Mailbox full`. None contains an address or any text.
@@ -120,10 +121,21 @@ It applies to the next request; browsers may keep a copy for up to an hour.
 
 **Cloudflare ends the account:** restore the backup into another account or host using the migration path; the addresses on the stones work again once the domain points at the new host.
 
+## Logging and retention to check
+
+Karmic Runes writes no access log and keeps no IP address (only a keyed hash for 30 days, and never in a log), and the privacy policy says so, so review what Cloudflare keeps on its side once after launch and after any change to the Worker's settings:
+
+- **Workers Logs and Logpush.** `observability` is not set in `wrangler.jsonc`, so Worker logs are not stored; leave it off. If it is ever turned on, set `head_sampling_rate` low and `invocation_logs` off, because an invocation log records each request, which could include the visitor's details, and note the retention in the privacy policy.
+- **`wrangler tail`.** Live only, nothing kept. The Worker logs counts, status codes and error names only, never an address, a name or any text ([Admin mailbox](#admin-mailbox)).
+- **Zone analytics and security events.** The dashboard shows request data (IP addresses, user agents) under Analytics and Security Events. Its retention is Cloudflare's, so read the current period there, do not export or forward it, and keep the privacy policy's "Who else handles your data" section true.
+- **Bot Fight Mode and similar.** If turned on, Cloudflare may set its own cookie (`__cf_bm`); check Application, Cookies in the browser's DevTools after any such change, because the privacy policy says no cookies are set.
+- **Turnstile.** The widget may keep `cf.turnstile.u` in local storage; the privacy policy discloses it. Re-check with DevTools if the widget or its settings change.
+- **D1, KV and email.** D1 Time Travel keeps 7 days of history and KV holds photographs until the purge deletes them; deleted rows and photographs are therefore recoverable by Cloudflare for a short while. Email Routing and Resend keep their own delivery logs under their own retention.
+
 ## Routine checks
 
 | When | Check |
 |----|----|
 | Monthly | Sign in to admin (keeps the Google client in use); clear pending finds and reports; read Cloudflare usage (Workers peak, KV storage, D1 size, Images transformations); run the backup; run the orphan check (KV keys without an `images` row) |
 | Quarterly | Re-verify the limits in [free-tier](free-tier.md), Email Sending (still in beta) included; confirm no payment method has been added anywhere |
-| Yearly | Restore drill; review the Online Safety Act risk assessment; renew domain if not automatic |
+| Yearly | Re-read the privacy policy against what the site stores and the [logging checklist](#logging-and-retention-to-check); restore drill; review the Online Safety Act risk assessment; renew domain if not automatic |

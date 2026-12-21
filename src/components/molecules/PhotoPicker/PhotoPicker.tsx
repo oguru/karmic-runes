@@ -7,8 +7,7 @@ import layout from "@/styles/layout.module.css";
 import { cropPhoto } from "@/utils/photos/cropPhoto";
 import { getPhotoProblemMessage } from "@/utils/photos/getPhotoProblemMessage";
 
-import { PhotoChooser } from "./PhotoChooser";
-import { PhotoCropper } from "./PhotoCropper";
+import { PhotoDraftPicker } from "./PhotoDraftPicker";
 
 type PhotoPickerProps = {
   disabled?: boolean;
@@ -17,13 +16,13 @@ type PhotoPickerProps = {
 };
 
 /**
- * Takes or chooses a photograph, lets the person frame it (drag or pinch, zoom, move) and sends it
- * once they confirm. `onUpload` resolves true when the photograph was accepted; the picker then
- * goes back to the start. When it is refused the framing is kept so it can be tried again. A
- * `frame` fixes the crop's proportions and shows its outline over the photograph.
+ * A `PhotoDraftPicker` that sends the photograph once the person confirms. `onUpload` resolves
+ * true when the photograph was accepted; the picker then goes back to the start. When it is
+ * refused the framing is kept so it can be tried again.
  */
 export const PhotoPicker = ({ disabled = false, frame, onUpload }: PhotoPickerProps) => {
-  const { photo, crop, setCrop, choose } = useChosenPhoto();
+  const draft = useChosenPhoto();
+  const { photo, crop, choose } = draft;
   const [problem, setProblem] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
 
@@ -42,23 +41,15 @@ export const PhotoPicker = ({ disabled = false, frame, onUpload }: PhotoPickerPr
     }
   };
 
-  if (!photo) return <PhotoChooser disabled={disabled} onChoose={choose} />;
-
   const isBusy = disabled || uploading;
 
   return (
     <div className={layout.stack}>
-      <PhotoCropper
-        photo={photo}
-        busy={isBusy}
-        frame={frame}
-        onCropChange={setCrop}
-        onCancel={() => choose(null)}
-      >
+      <PhotoDraftPicker draft={draft} disabled={isBusy} frame={frame}>
         <Button tone="primary" onClick={upload} disabled={isBusy || !crop}>
           Use this photo
         </Button>
-      </PhotoCropper>
+      </PhotoDraftPicker>
       {uploading && <p role="status">Uploading…</p>}
       {problem && <p role="alert">{problem}</p>}
     </div>

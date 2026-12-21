@@ -60,6 +60,7 @@ CREATE TABLE events (
   body TEXT CHECK (body IS NULL OR length(body) <= 1000),
   submission_id TEXT UNIQUE,
   ip_hash TEXT,
+  notify_email TEXT CHECK (notify_email IS NULL OR length(notify_email) <= 254), -- added by migration 0011: the finder's optional address, held until the find is approved, see Watchers below
   moderation_note TEXT,
   created_at INTEGER NOT NULL,
   moderated_at INTEGER,
@@ -142,6 +143,17 @@ CREATE TABLE mail_messages (
   CHECK ((direction = 'sent') = (origin = 'admin'))
 );
 CREATE INDEX mail_messages_by_correspondent ON mail_messages (correspondent_email, id);
+
+-- added by migration 0011: who asked to hear when a rune is found, never exposed through a public view
+CREATE TABLE watchers (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  stone_id INTEGER NOT NULL REFERENCES stones (id),
+  email TEXT NOT NULL CHECK (length(email) <= 254), -- lower case
+  token TEXT NOT NULL UNIQUE CHECK (length(token) = 22), -- 128 random bits, the unsubscribe link's only secret
+  created_at INTEGER NOT NULL,
+  UNIQUE (stone_id, email)
+);
+
 CREATE TABLE settings (
   id INTEGER PRIMARY KEY CHECK (id = 1),
   submissions_enabled INTEGER NOT NULL CHECK (submissions_enabled IN (0, 1)),
@@ -157,7 +169,7 @@ CREATE TABLE settings (
   home_order TEXT NOT NULL DEFAULT 'featured' CHECK (home_order IN ('featured', 'newest'))
 );
 
--- as redefined by migration 0003, which keys the views by `stones.number` (0005 adds `pebble`, 0007 adds `karmic_power`, 0010 recreates `pebble`)
+-- as redefined by migration 0003, which keys the views by `stones.number` (0005 adds `pebble`, 0007 adds `karmic_power`, 0010 recreates `pebble`; 0011 drops and recreates `public_events` and `public_images` unchanged, to add a column to `events`)
 CREATE VIEW public_stones AS
 SELECT number AS id, name, tagline, lore, painted_on, traits, visibility, featured, pebble, karmic_power
 FROM stones WHERE visibility IN ('published', 'archived');
@@ -202,7 +214,15 @@ Foreign keys have no `ON DELETE CASCADE` on purpose: deleting images means delet
 | `moved` | admin (public flow later) | Relocated without a fresh find | Yes |
 | `note` | admin | Story text with no movement | No |
 
-The find form asks only for a photograph, a place and an optional comment: it does not ask what the finder did with the rune. The `outcome` and `left_place` columns are left over from an earlier design and are neither written nor read. A later "passed on" flow reuses `moved`. Map support later adds nullable coordinate columns by migration.
+The find form asks only for a photograph, a place, an optional comment and an optional email address: it does not ask what the finder did with the rune. The `outcome` and `left_place` columns are left over from an earlier design and are neither written nor read. A later "passed on" flow reuses `moved`. Map support later adds nullable coordinate columns by migration.
+
+### Watchers
+
+A finder who types an email address asks to hear when someone else finds that rune. The address sits in `events.notify_email` while the find waits, so a find that is rejected never subscribes anyone. On approval, whether by the admin or by auto moderation, `worker/lib/watchers/announceFind.ts` runs once: it turns the finder into a `watchers` row for that rune (`notify_email` is then nulled), and emails every *other* watcher of the rune through Resend, in batches of 100. Watching has no end date: it stops when the watcher follows the link in any email, which deletes the row.
+
+- **Unsubscribe.** The link in each email opens `/unsubscribe/:token`, a page that asks for one click, so a mail scanner that opens links cannot unsubscribe anyone. Mail apps' own unsubscribe button posts straight to `POST /api/unsubscribe/:token` (`List-Unsubscribe` with `List-Unsubscribe-Post`). The token is 128 random bits and the only way to name a row; a used or unknown token answers 404.
+- **What an email contains.** The rune's portrait, number, name and tagline, which the admin wrote, and the find's place. Never the finder's photograph or comment, so approval by `auto` cannot be used to send chosen text to a list. The place is escaped and already held for review if it holds a link.
+- **How it is built.** The email is built in `worker/lib/watchers/composeWatcherEmail.ts` and `renderWatcherEmailHtml.ts`, with colours, fonts and spacing read from `src/styles/tokens.css` at build time (`emailTheme.ts`), so it follows the site's look. Resend's quota is shared with the admin mailbox ([free-tier](free-tier.md)).
 
 ### Whereabouts
 

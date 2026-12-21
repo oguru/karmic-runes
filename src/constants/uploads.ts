@@ -22,7 +22,11 @@ export const PHOTO_FIELD = "photo";
 export const UPLOAD_FILE_NAME = "photo.jpg";
 export const MAX_PHOTOS_PER_CHAPTER = 6;
 
+export const PHOTO_FILE_ACCEPT =
+  "image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif";
+
 export const CLIENT_MAX_ORIGINAL_BYTES = 20 * MEBIBYTE;
+export const CLIENT_MAX_HEIF_PIXELS = 50_000_000;
 export const CLIENT_LONG_EDGE = 1600;
 export const CLIENT_JPEG_QUALITY = 0.85;
 export const CLIENT_RETRY_JPEG_QUALITY = 0.7;

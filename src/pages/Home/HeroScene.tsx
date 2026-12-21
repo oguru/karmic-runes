@@ -1,5 +1,7 @@
 import { type CSSProperties } from "react";
 
+import { KarmaSymbol } from "@/components/atoms/KarmaSymbol/KarmaSymbol";
+
 import styles from "./HeroScene.module.css";
 
 const TRAIL_SEGMENTS = [
@@ -107,6 +109,7 @@ const GROUND_TILES = [
 ];
 
 const KARMA_TRANSFORM = "translate(850 430)";
+const KARMA_RADIUS = 72;
 
 type GroundLayerProps = { href: string };
 
@@ -203,13 +206,11 @@ export const HeroScene = () => (
     </g>
     <g transform={KARMA_TRANSFORM}>
       <g className={styles.karmaSymbol}>
-        <circle className={styles.karmaLight} r="72" />
-        <path
-          className={styles.karmaDark}
-          d="M0-72A72 72 0 0 1 0 72A36 36 0 0 1 0 0A36 36 0 0 0 0-72z"
+        <KarmaSymbol
+          radius={KARMA_RADIUS}
+          lightClassName={styles.karmaLight}
+          darkClassName={styles.karmaDark}
         />
-        <circle className={styles.karmaDark} cy="-36" r="12" />
-        <circle className={styles.karmaLight} cy="36" r="12" />
       </g>
     </g>
     <GroundLayer href="#hero-far-ground" />

@@ -3,6 +3,7 @@ import { detectPhotoFormat } from "@/utils/images/detectPhotoFormat";
 import { readFourCc } from "@/utils/images/readFourCc";
 
 import { type DecodedPhoto } from "./DecodedPhoto";
+import { decodeHeif } from "./decodeHeif";
 import { PhotoProblemError } from "./PhotoProblemError";
 
 const HEAD_BYTES = 16;
@@ -35,7 +36,7 @@ const decodeWithImageElement = async (file: Blob): Promise<DecodedPhoto> => {
   };
 };
 
-const decode = async (file: Blob): Promise<DecodedPhoto> => {
+const decodeNatively = async (file: Blob): Promise<DecodedPhoto> => {
   try {
     const bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
 
@@ -50,6 +51,18 @@ const decode = async (file: Blob): Promise<DecodedPhoto> => {
   }
 };
 
+/** Safari reads HEIC itself; every other browser falls back to the WebAssembly decoder. */
+const decode = async (file: Blob, heif: boolean): Promise<DecodedPhoto> => {
+  if (!heif) return decodeNatively(file);
+
+  try {
+    return await decodeNatively(file);
+  } catch {
+    return decodeHeif(file);
+  }
+};
+
+/** Checks the size and the first bytes of a chosen file, and says whether it is a HEIC photograph. */
 const checkFile = async (file: Blob) => {
   if (file.size > CLIENT_MAX_ORIGINAL_BYTES) {
     throw new PhotoProblemError(
@@ -59,25 +72,25 @@ const checkFile = async (file: Blob) => {
 
   const head = new Uint8Array(await file.slice(0, HEAD_BYTES).arrayBuffer());
 
-  if (isHeif(head)) {
+  if (isHeif(head)) return true;
+
+  if (!detectPhotoFormat(head)) {
     throw new PhotoProblemError(
-      "That photograph is in a format browsers cannot read (HEIC). Choose a JPEG, PNG or WebP image."
+      "That file is not a photograph. Choose a JPEG, PNG, WebP or HEIC image."
     );
   }
 
-  if (!detectPhotoFormat(head)) {
-    throw new PhotoProblemError("That file is not a photograph. Choose a JPEG, PNG or WebP image.");
-  }
+  return false;
 };
 
 /**
- * Checks and decodes a chosen photograph, upright, ready to be cropped with `cropPhoto`. The
+ * Checks and decodes a chosen photograph, upright, ready to be cropped with `cropPhoto`. HEIC
+ * photographs are decoded here too, so the server only ever receives what `cropPhoto` encodes. The
  * caller closes it when done.
  */
 export const readPhoto = async (file: Blob): Promise<DecodedPhoto> => {
-  await checkFile(file);
-
-  const photo = await decode(file);
+  const heif = await checkFile(file);
+  const photo = await decode(file, heif);
 
   if (Math.min(photo.width, photo.height) < MIN_SHORT_EDGE) {
     photo.close();

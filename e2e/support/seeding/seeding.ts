@@ -60,6 +60,7 @@ export const openSeeding = () => {
       INSERT INTO settings SELECT * FROM e2e_settings_defaults;
       DELETE FROM rate_limits;
       DELETE FROM admin_sessions;
+      DELETE FROM watchers;
       DELETE FROM reports;
       DELETE FROM images;
       DELETE FROM events;

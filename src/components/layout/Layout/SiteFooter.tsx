@@ -5,7 +5,7 @@ import { Fireflies } from "@/components/atoms/Fireflies/Fireflies";
 import { Horizon } from "@/components/atoms/Horizon/Horizon";
 import { RuneMark } from "@/components/atoms/RuneMark/RuneMark";
 import { Stamp } from "@/components/atoms/Stamp/Stamp";
-import { CONTACT_PATH } from "@/constants/site";
+import { CONTACT_PATH, PRIVACY_PATH } from "@/constants/site";
 import targets from "@/styles/targets.module.css";
 import typography from "@/styles/typography.module.css";
 import { classNames } from "@/utils/view/classNames";
@@ -31,7 +31,10 @@ export const SiteFooter = () => (
         </Link>
         <p className={styles.links}>
           <Link className={targets.tapTarget} to="/about" viewTransition>
-            About and privacy
+            About
+          </Link>
+          <Link className={targets.tapTarget} to={`/${PRIVACY_PATH}`} viewTransition>
+            Privacy policy
           </Link>
         </p>
       </div>

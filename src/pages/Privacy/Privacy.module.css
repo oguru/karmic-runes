@@ -1,0 +1,23 @@
+.updated {
+  color: var(--colour-ink-soft);
+  font-size: var(--text-sm);
+}
+
+.item {
+  margin-block-start: var(--size-5);
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--size-2) var(--size-4);
+  margin: 0;
+}
+
+.facts dt {
+  font-weight: 700;
+}
+
+.facts dd {
+  margin: 0;
+}

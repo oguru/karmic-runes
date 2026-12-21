@@ -1,9 +1,13 @@
+import { KarmaSymbol } from "@/components/atoms/KarmaSymbol/KarmaSymbol";
+
 import styles from "./Stamp.module.css";
 
 const WIDTH = 72;
 const HEIGHT = 88;
 const PITCH = 6;
 const HOLE_RADIUS = 1.5;
+const KARMA_TRANSFORM = "translate(34 55.2)";
+const KARMA_RADIUS = 4.4;
 
 const notches = (length: number, [dx, dy]: [number, number]) => {
   const count = Math.round(length / PITCH);
@@ -24,7 +28,7 @@ const PERFORATED_EDGE = [
 ].join("");
 
 /**
- * A postage stamp with a perforated edge: a small night scene with a painted rune on a hill.
+ * A postage stamp with a perforated edge: a small night scene with a pebble painted with the yin-yang on a hill.
  * Decorative only; it fills the width it is given.
  */
 export const Stamp = () => (
@@ -47,7 +51,13 @@ export const Stamp = () => (
       className={styles.pebble}
       d="M25 57c.8-6.5 5-9 9.5-9s8.5 3 8.5 8c0 4.5-4 6.5-9 6.5s-10-1.5-9-5.5z"
     />
-    <path className={styles.rune} d="M34.5 50.5v9M34.5 53.5l3-3M34.5 56.5l3-3" />
+    <g transform={KARMA_TRANSFORM}>
+      <KarmaSymbol
+        radius={KARMA_RADIUS}
+        lightClassName={styles.karmaLight}
+        darkClassName={styles.karmaDark}
+      />
+    </g>
     <rect className={styles.frame} x="9.5" y="9.5" width="53" height="57" rx="1" />
     <text className={styles.value} x="8" y="80">
       1st

@@ -2,6 +2,7 @@ import { type ChangeEvent, useRef, useState } from "react";
 
 import { Button } from "@/components/atoms/Button/Button";
 import { Glyph } from "@/components/atoms/Glyph/Glyph";
+import { PHOTO_FILE_ACCEPT } from "@/constants/uploads";
 import layout from "@/styles/layout.module.css";
 import { type DecodedPhoto } from "@/utils/photos/DecodedPhoto";
 import { getPhotoProblemMessage } from "@/utils/photos/getPhotoProblemMessage";
@@ -60,7 +61,7 @@ export const PhotoChooser = ({ disabled = false, onChoose }: PhotoChooserProps) 
         ref={cameraInput}
         className={styles.input}
         type="file"
-        accept="image/jpeg,image/png,image/webp"
+        accept={PHOTO_FILE_ACCEPT}
         capture="environment"
         onChange={handleChoice}
       />
@@ -68,7 +69,7 @@ export const PhotoChooser = ({ disabled = false, onChoose }: PhotoChooserProps) 
         ref={libraryInput}
         className={styles.input}
         type="file"
-        accept="image/jpeg,image/png,image/webp"
+        accept={PHOTO_FILE_ACCEPT}
         onChange={handleChoice}
       />
       {preparing && <p role="status">Preparing your photograph…</p>}

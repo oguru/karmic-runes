@@ -2,6 +2,7 @@ import { type FormEvent, type ReactNode, useEffect, useRef, useState } from "rea
 
 import { Button } from "@/components/atoms/Button/Button";
 import { Glyph } from "@/components/atoms/Glyph/Glyph";
+import { PrivacyLink } from "@/components/atoms/PrivacyLink/PrivacyLink";
 import { TextArea } from "@/components/atoms/TextArea/TextArea";
 import { TextField } from "@/components/atoms/TextField/TextField";
 import { CONTACT_COPY, CONTACT_LIMITS } from "@/constants/contact";
@@ -148,7 +149,11 @@ export const ContactForm = ({
         )}
       </div>
     ),
-    privacy: <p className={classNames(styles.privacy, classes.privacy)}>{CONTACT_COPY.privacy}</p>,
+    privacy: (
+      <p className={classNames(styles.privacy, classes.privacy)}>
+        {CONTACT_COPY.privacy} <PrivacyLink />
+      </p>
+    ),
     verification,
     failure: failure && (
       <p

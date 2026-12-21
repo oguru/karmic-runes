@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { Link, useNavigate } from "react-router";
+import { useId, useRef, useState } from "react";
+import { Link, useNavigate, useRevalidator } from "react-router";
 
 import { Button } from "@/components/atoms/Button/Button";
 import { ConfirmDialog } from "@/components/molecules/ConfirmDialog/ConfirmDialog";
@@ -15,26 +15,125 @@ import { type AdminStoneFields } from "@/models/stones/AdminStoneFields";
 import { type StoneVisibility } from "@/models/stones/StoneVisibility";
 import layout from "@/styles/layout.module.css";
 import targets from "@/styles/targets.module.css";
+import { replacePhoto, uploadPhoto } from "@/utils/api/adminPhotos";
+import { type ChosenPhoto } from "@/utils/photos/ChosenPhoto";
+import { cropPhoto } from "@/utils/photos/cropPhoto";
+import { getPhotoProblemMessage } from "@/utils/photos/getPhotoProblemMessage";
 import { getAdminStoneTitle } from "@/utils/view/stones";
 
 import styles from "./AdminStone.module.css";
+import { getMissingPublishRequirements, getStoneFieldProblems } from "./stoneProblems";
 
-type StoneToolbarProps = { stone: AdminStone; fields: AdminStoneFields; dirty: boolean };
+type StoneToolbarProps = {
+  stone: AdminStone;
+  fields: AdminStoneFields;
+  fieldsChanged: boolean;
+  portrait: ChosenPhoto;
+  portraitAspect: number;
+};
 
 /**
  * The editor's controls: the rune's state, Save, the visibility changes it may make now, and
- * deleting a draft.
+ * deleting a draft. Save sends the changed fields and any portrait chosen but not yet sent; so
+ * does publishing or reinstating, so those never wait for a separate save. What would stop one of
+ * them is shown as the rune is edited, and pressing it then moves focus to that message.
  */
-export const StoneToolbar = ({ stone, fields, dirty }: StoneToolbarProps) => {
-  const { run, busy, error } = useAdminAction();
+export const StoneToolbar = ({
+  stone,
+  fields,
+  fieldsChanged,
+  portrait,
+  portraitAspect
+}: StoneToolbarProps) => {
+  const { run, busy: acting, error } = useAdminAction();
+  const { revalidate } = useRevalidator();
   const navigate = useNavigate();
+  const problemsId = useId();
+  const problems = useRef<HTMLDivElement>(null);
+  const [saving, setSaving] = useState(false);
+  const [photoProblem, setPhotoProblem] = useState<string | null>(null);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const stonePath = `${ADMIN_STONES_PATH}/${stone.id}`;
   const isNeverPublished = stone.visibility === "draft" && stone.number === null;
-  const missing = stone.missingForPublishing.map((item) => PUBLISH_REQUIREMENT_LABELS[item]);
+  const busy = saving || acting;
+  const hasChanges = fieldsChanged || portrait.photo !== null;
+  const fieldProblems = getStoneFieldProblems(fields);
+  const missing = getMissingPublishRequirements(stone, fields, portrait.photo !== null).map(
+    (item) => PUBLISH_REQUIREMENT_LABELS[item]
+  );
+  const failure = photoProblem ?? error;
 
-  const changeVisibility = (visibility: StoneVisibility) =>
-    run(`${stonePath}/visibility`, { method: "PUT", body: { visibility } });
+  const savesChanges = (visibility: StoneVisibility | null) =>
+    visibility === null || visibility === "published";
+
+  const isBlocked = (visibility: StoneVisibility | null) =>
+    (savesChanges(visibility) && fieldProblems.length > 0) ||
+    (visibility === "published" && missing.length > 0);
+
+  const savePortrait = async () => {
+    const { photo, crop, choose } = portrait;
+
+    if (!photo || !crop) return true;
+
+    try {
+      const cropped = await cropPhoto(photo, crop, portraitAspect);
+      const uploadPath = `${stonePath}/images`;
+      const [current] = stone.portraits;
+      const saved = current
+        ? await replacePhoto(run, {
+            uploadPath,
+            images: stone.portraits,
+            replaced: current,
+            photo: cropped,
+            refresh: false
+          })
+        : (await uploadPhoto(run, uploadPath, cropped, false)) !== null;
+
+      if (saved) choose(null);
+
+      return saved;
+    } catch (problem) {
+      setPhotoProblem(getPhotoProblemMessage(problem));
+
+      return false;
+    }
+  };
+
+  const saveChanges = async () => {
+    if (fieldsChanged) {
+      const saved = await run(stonePath, { method: "PUT", body: fields }, { refresh: false });
+
+      if (!saved) return false;
+    }
+
+    return savePortrait();
+  };
+
+  const apply = async (visibility: StoneVisibility | null) => {
+    if (isBlocked(visibility)) {
+      problems.current?.focus();
+
+      return;
+    }
+
+    setPhotoProblem(null);
+    setSaving(true);
+
+    try {
+      if (savesChanges(visibility) && !(await saveChanges())) return;
+
+      if (visibility) {
+        await run(
+          `${stonePath}/visibility`,
+          { method: "PUT", body: { visibility } },
+          { refresh: false }
+        );
+      }
+    } finally {
+      await revalidate();
+      setSaving(false);
+    }
+  };
 
   const remove = async () => {
     const response = await run(stonePath, { method: "DELETE" }, { refresh: false });
@@ -47,20 +146,22 @@ export const StoneToolbar = ({ stone, fields, dirty }: StoneToolbarProps) => {
       <h1>Editing {getAdminStoneTitle(stone)}</h1>
       <p>
         {VISIBILITY_LABELS[stone.visibility]}
-        {dirty && " · Unsaved changes"}
+        {hasChanges && " · Unsaved changes"}
       </p>
       <div className={layout.actions}>
         <Button
-          onClick={() => run(stonePath, { method: "PUT", body: fields })}
-          disabled={busy || !dirty}
+          onClick={() => apply(null)}
+          disabled={busy || !hasChanges}
+          aria-describedby={isBlocked(null) ? problemsId : undefined}
         >
           Save changes
         </Button>
         {VISIBILITY_TRANSITIONS[stone.visibility].map(({ to, label }) => (
           <Button
             key={to}
-            onClick={() => changeVisibility(to)}
-            disabled={busy || dirty || (to === "published" && missing.length > 0)}
+            onClick={() => apply(to)}
+            disabled={busy}
+            aria-describedby={isBlocked(to) ? problemsId : undefined}
           >
             {label}
           </Button>
@@ -76,11 +177,21 @@ export const StoneToolbar = ({ stone, fields, dirty }: StoneToolbarProps) => {
           </Link>
         )}
       </div>
-      {dirty && <p>Save your changes before changing whether the rune is shown.</p>}
-      {stone.visibility !== "published" && missing.length > 0 && (
-        <p>To publish, this rune needs {missing.join(", ")}.</p>
-      )}
-      {error && <p role="alert">{error}</p>}
+      <div
+        ref={problems}
+        id={problemsId}
+        className={styles.problems}
+        tabIndex={-1}
+        aria-live="polite"
+      >
+        {fieldProblems.map((problem) => (
+          <p key={problem}>{problem}</p>
+        ))}
+        {stone.visibility !== "published" && missing.length > 0 && (
+          <p>To publish, this rune needs {missing.join(", ")}.</p>
+        )}
+      </div>
+      {failure && <p role="alert">{failure}</p>}
       {confirmingDelete && (
         <ConfirmDialog
           title="Delete this draft?"

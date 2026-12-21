@@ -1,7 +1,9 @@
 import { type FormEvent, useEffect, useId, useRef, useState } from "react";
 
 import { Button } from "@/components/atoms/Button/Button";
+import { ButtonLink } from "@/components/atoms/Button/ButtonLink";
 import { Glyph } from "@/components/atoms/Glyph/Glyph";
+import { PrivacyLink } from "@/components/atoms/PrivacyLink/PrivacyLink";
 import { StonePhoto } from "@/components/atoms/StonePhoto/StonePhoto";
 import { TextArea } from "@/components/atoms/TextArea/TextArea";
 import { TextField } from "@/components/atoms/TextField/TextField";
@@ -9,6 +11,7 @@ import { PhotoChooser } from "@/components/molecules/PhotoPicker/PhotoChooser";
 import { PhotoCropper } from "@/components/molecules/PhotoPicker/PhotoCropper";
 import { TurnstileWidget } from "@/components/molecules/TurnstileWidget/TurnstileWidget";
 import { FIND_LIMITS } from "@/constants/finds";
+import { HOW_THE_RUNES_WORK_SECTION_ID } from "@/constants/site";
 import { useChosenPhoto } from "@/hooks/useChosenPhoto";
 import { type FindFields } from "@/models/finds/FindFields";
 import { type PublicStone } from "@/models/stones/PublicStone";
@@ -31,7 +34,7 @@ export const FindForm = ({ stone }: FindFormProps) => {
     useFindSubmission(stone.id);
   const { photo, crop, setCrop, choose } = useChosenPhoto();
   const [photoFailure, setPhotoFailure] = useState<string | null>(null);
-  const [draft, setDraft] = useState<FindFields>({ place: "", comment: "" });
+  const [draft, setDraft] = useState<FindFields>({ place: "", comment: "", email: "" });
   const [triedWithoutPhoto, setTriedWithoutPhoto] = useState(false);
   const summaryRef = useRef<HTMLParagraphElement>(null);
   const summaryId = useId();
@@ -43,7 +46,9 @@ export const FindForm = ({ stone }: FindFormProps) => {
     if (summary) summaryRef.current?.focus();
   }, [summary]);
 
-  if (sent || window.location.hash === "#preview-sent") return <FindConfirmation stone={stone} />;
+  if (sent || window.location.hash === "#preview-sent") {
+    return <FindConfirmation stone={stone} watching={draft.email.trim() !== ""} />;
+  }
 
   const choosePhoto = (next: DecodedPhoto | null) => {
     choose(next);
@@ -83,11 +88,20 @@ export const FindForm = ({ stone }: FindFormProps) => {
           <h1>Found {getStoneTitle(stone)}?</h1>
         </div>
         <p className={styles.lead}>
-          You receive a rune&rsquo;s powers when you find it and pick it up for the first time.
+          The moment you pick up a rune, its gifts are bestowed upon you. Its karmic power becomes
+          yours too, growing with every person who finds it after you.
         </p>
+        <p>Leave it somewhere new and wonderful to strengthen its karmic blessing.</p>
         <p>
-          Its karmic blessing is enhanced if you decide to leave it somewhere new and interesting
-          for someone else to find.
+          <ButtonLink
+            tone="text"
+            to={`/about#${HOW_THE_RUNES_WORK_SECTION_ID}`}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            How the runes work
+            <Glyph name="arrow" />
+          </ButtonLink>
         </p>
       </div>
       <div
@@ -100,7 +114,6 @@ export const FindForm = ({ stone }: FindFormProps) => {
           <Glyph name="camera" />
           Your photograph
         </h2>
-        <p>Photographs are public. Please avoid faces, number plates and house numbers.</p>
         {photo ? (
           <PhotoCropper
             photo={photo}
@@ -131,6 +144,25 @@ export const FindForm = ({ stone }: FindFormProps) => {
         disabled={sending}
         onChange={(event) => update({ comment: event.target.value })}
       />
+      <TextField
+        glyph="envelope"
+        label="Email me if someone else finds it (optional)"
+        hint={
+          <>
+            Once your find is approved, we&rsquo;ll email you each time another finder adds to this
+            rune&rsquo;s journey. Every email has an unsubscribe link, and your address is never
+            shown on the site. <PrivacyLink />
+          </>
+        }
+        name="email"
+        type="email"
+        autoComplete="email"
+        inputMode="email"
+        maxLength={FIND_LIMITS.email}
+        value={draft.email}
+        disabled={sending}
+        onChange={(event) => update({ email: event.target.value })}
+      />
       <TurnstileWidget key={verificationRound} action="find" onToken={setTurnstileToken} />
       {summary && (
         <p id={summaryId} ref={summaryRef} className={styles.summary} role="alert" tabIndex={-1}>
@@ -143,6 +175,9 @@ export const FindForm = ({ stone }: FindFormProps) => {
         </p>
       )}
       <div className={styles.submit}>
+        <p className={styles.notice}>
+          Submissions are public. Please avoid including personal information. <PrivacyLink />
+        </p>
         <Button tone="primary" type="submit" disabled={!canSend}>
           Send my find
           <Glyph name="arrow" />

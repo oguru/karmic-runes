@@ -36,6 +36,7 @@
     "@fontsource/nothing-you-could-do": "^5.3.1",
     "hono": "^5.0.3",
     "jose": "^6.3.1",
+    "libheif-js": "^1.23.7",
     "oauth4webapi": "^3.8.9",
     "postal-mime": "^4.2.1",
     "react": "^19.3.1",

@@ -184,6 +184,6 @@ Each becomes a slice when chosen.
 | Variant sizes and qualities | POC-2 | 1,600 px at 80, 640 px at 75 |
 | Google consent mode | POC-8 | Personal; else External in Testing |
 | Use of the Rate Limiting binding and WAF rule | POC-7 | D1 limiter only |
-| Client HEIC handling | POC-9 | Restricted `accept`, friendly error |
+| Client HEIC handling | POC-9 | HEIC decoded in the browser (libheif WebAssembly in a worker, JPEG out); confirm on a real iPhone and Android |
 | JPEG `og` variant | POC-10 | Not built |
 | KV backup fetch mechanism | POC-12 | `wrangler kv key get` loop |

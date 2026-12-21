@@ -50,6 +50,7 @@ Admin sign-in only: Worker <----> Google OpenID Connect
 | Moderation | Approve before publishing by default, switchable |
 | Contact | Notes from `/contact` are emailed to the curator through Cloudflare Email Sending (the `EMAIL` binding), and a copy is kept for 60 days in the admin mailbox |
 | Mailbox | Admin-only: mail to `hello@` is forwarded to the inboxes and a plain-text copy kept in D1, the admin reads and answers it (sent through the Resend API) at `/admin/mail`; see [operations](operations.md#admin-mailbox) |
+| Watchers | A finder can leave an email address to hear when someone else finds that rune. After approval they are emailed through Resend, with an unsubscribe link in every email; see [data model](data-model.md#watchers) |
 | Admin | Google sign-in, one `sub` allowlist, sessions in D1 |
 | Tests | Critical-path end-to-end scenarios only |
 | Naming | "Rune" and "chapter" in copy, `stone` and `event` in code; `type`, never `kind`; UK English |
@@ -61,7 +62,9 @@ Admin sign-in only: Worker <----> Google OpenID Connect
 | `/` | Home |
 | `/:id` | A rune (digits only; `/008` and `/8/` redirect to `/8`) |
 | `/:id/found` | The find form |
-| `/about` | About, privacy and terms |
+| `/unsubscribe/:token` | Stops a watcher's emails for one rune once they press the button; `noindex`, linked only from those emails |
+| `/about` | About: what the runes are, how karmic power and properties work (`#how-the-runes-work`, linked from the find form), how to take part and a privacy summary |
+| `/privacy` | The privacy policy; `noindex` and not in the sitemap. Linked from the footer, the find form, the contact form and the About page |
 | `/support` | Why the runes are free, and a link out to the Ko-fi page (`KOFI_URL` in `src/constants/site.ts`) |
 | `/contact` | A note to the curator, sent by email (`?rune=N` fills the optional rune number) and kept in the admin mailbox for 60 days. Linked from the header, the footer and every rune page |
 | `/admin`, `/admin/:id`, `/admin/queue`, `/admin/settings` | Admin rune list, editor, finds and reports to review, and settings with usage, in their own layout |
@@ -75,7 +78,9 @@ Admin sign-in only: Worker <----> Google OpenID Connect
 | `GET /api/stones` | Published runes, paged by `before` |
 | `GET /api/stones/:id` | One rune with its whereabouts |
 | `GET /api/stones/:id/events` | Approved chapters, paged by `before` |
-| `POST /api/stones/:id/finds` | Submit a find (multipart, with Turnstile and idempotency headers) |
+| `POST /api/stones/:id/finds` | Submit a find (multipart, with Turnstile and idempotency headers; `place`, `comment`, optional `email` to hear about later finds) |
+| `GET /api/privacy/controller` | The name of the person responsible for the site's data, from the `CONTROLLER_NAME` secret, for the privacy page's "Show the name" button: 200 `{ name }`, or 404 when the secret is unset. It is in neither the code nor the pages |
+| `POST /api/unsubscribe/:token` | Stop a watcher's emails for one rune: 200 with the rune's `id` and `name`, or 404 for a token already used or never issued. Also the target of mail apps' one-click unsubscribe |
 | `POST /api/reports` | Report a chapter (JSON `eventId`, `reason`, optional `note`, with the Turnstile header): 201, or 200 when this network already reported it |
 | `POST /api/contact` | Email a note to the curator (JSON `name`, `email`, `message`, optional `runeNumber`, with the Turnstile header): 201, with the visitor's address as `Reply-To`; see [abuse](abuse-and-moderation.md#contact-notes) |
 | `GET /images/:id`, `/images/:id/thumb` | Approved photographs |
@@ -128,6 +133,7 @@ Target shape of `wrangler.jsonc`. The file exists from Slice 1.1 without the rou
 Set by `worker/lib/securityHeaders.ts` on every response (a header a route already set is kept, as for photographs), with `public/_headers` covering hashed assets (long cache, `nosniff`). The Content-Security-Policy is skipped under `npm run dev`, whose hot reloading needs inline scripts and styles; `npm run preview` and the scenarios run with it:
 
 - `Content-Security-Policy`: `default-src 'self'; script-src 'self' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com https://ko-fi.com; connect-src 'self' https://challenges.cloudflare.com; img-src 'self' data: blob:; style-src 'self'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'`. Inline styles are avoided. The policy was audited in Slice 5.3 against a production build: no violations on the public pages, the find form or the admin screens. `https://ko-fi.com` is allowed as a frame only, for the Support page's donation dialog; none of Ko-fi's script or styles run on the site.
+- The HEIC decoder ([uploads](uploads.md#client-pipeline-ux-only)) is a same-origin module worker running WebAssembly from `/assets/*`. `default-src 'self'` covers the worker, and since static assets carry no CSP header the policy needs no `'wasm-unsafe-eval'`; a CSP added to `/assets/*` would.
 - `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy: geolocation=(self), camera=(), microphone=()`, and HSTS once launch checks pass.
 - The inlined page data escapes `<` so it can never close its script element.
 

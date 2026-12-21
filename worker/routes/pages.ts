@@ -1,7 +1,13 @@
 import { type Context, Hono } from "hono";
 
 import { DESIGN_CONTACT_PATH, DESIGN_NUMBERS_PATH } from "@/constants/design";
-import { CONTACT_PATH, SITE_NAME, SUPPORT_PATH } from "@/constants/site";
+import {
+  CONTACT_PATH,
+  PRIVACY_PATH,
+  SITE_NAME,
+  SUPPORT_PATH,
+  UNSUBSCRIBE_PATH
+} from "@/constants/site";
 import { parseRuneNumber } from "@/utils/runes/parseRuneNumber";
 
 import { encodeEventCursor } from "../lib/eventCursor";
@@ -20,6 +26,9 @@ const SUPPORT_DESCRIPTION =
 const CONTACT_DESCRIPTION =
   "A question, a story about a stone, or just hello. Write to the person who paints and hides the runes.";
 const FIND_DESCRIPTION = "Tell us where you found this rune and share a photograph.";
+const PRIVACY_DESCRIPTION =
+  "What Karmic Runes keeps about you, why, for how long and how to ask for it to be removed.";
+const UNSUBSCRIBE_DESCRIPTION = "Stop the emails about a rune being found.";
 const ADMIN_DESCRIPTION = "Admin area for the curator of Karmic Runes.";
 
 export const renderNotFound = (context: PageContext) =>
@@ -120,6 +129,28 @@ pages.get(`/${CONTACT_PATH}`, (context) =>
     title: `Send me a little note | ${SITE_NAME}`,
     description: CONTACT_DESCRIPTION,
     data: null
+  })
+);
+
+pages.get(`/${PRIVACY_PATH}`, (context) =>
+  renderShell(context, {
+    status: 200,
+    path: `/${PRIVACY_PATH}`,
+    title: `Privacy policy | ${SITE_NAME}`,
+    description: PRIVACY_DESCRIPTION,
+    data: null,
+    noindex: true
+  })
+);
+
+pages.get(`/${UNSUBSCRIBE_PATH}/:token`, (context) =>
+  renderShell(context, {
+    status: 200,
+    path: new URL(context.req.url).pathname,
+    title: `Stop these emails | ${SITE_NAME}`,
+    description: UNSUBSCRIBE_DESCRIPTION,
+    data: null,
+    noindex: true
   })
 );
 
