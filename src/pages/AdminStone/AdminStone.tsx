@@ -6,6 +6,7 @@ import { StonePhoto } from "@/components/atoms/StonePhoto/StonePhoto";
 import { Switch } from "@/components/atoms/Switch/Switch";
 import { TextArea } from "@/components/atoms/TextArea/TextArea";
 import { TextField } from "@/components/atoms/TextField/TextField";
+import { RuneNumberSelect } from "@/components/molecules/RuneNumberSelect/RuneNumberSelect";
 import { StoneSection } from "@/components/molecules/StoneSection/StoneSection";
 import { Whereabouts } from "@/components/molecules/Whereabouts/Whereabouts";
 import { PhotoManager } from "@/components/organisms/PhotoManager/PhotoManager";
@@ -67,7 +68,7 @@ const FRAME_SHAPE_OPTIONS = [
  * changed.
  */
 export const AdminStone = () => {
-  const { stone, events } = useLoaderData<AdminStoneLoaderData>();
+  const { stone, events, freeNumbers } = useLoaderData<AdminStoneLoaderData>();
   const savedFields = toStoneFields(stone);
   const savedKey = JSON.stringify([stone.id, savedFields]);
   const [loadedKey, setLoadedKey] = useState(savedKey);
@@ -87,7 +88,7 @@ export const AdminStone = () => {
   }
 
   const fieldsChanged = JSON.stringify([stone.id, fields]) !== loadedKey;
-  const pebble = fields.pebble ?? getRunePersonality(stone.number ?? stone.id).pebble;
+  const pebble = fields.pebble ?? getRunePersonality(fields.number ?? stone.id).pebble;
 
   const update = (patch: Partial<AdminStoneFields>) =>
     setFields((current) => ({ ...current, ...patch }));
@@ -107,7 +108,7 @@ export const AdminStone = () => {
         onChange={(event) => update({ featured: event.target.checked })}
       />
       <StoneHeaderPanel
-        number={stone.number}
+        number={fields.number}
         heading={
           <TextField
             label="Name"
@@ -135,6 +136,13 @@ export const AdminStone = () => {
           )
         }
       >
+        {stone.visibility === "draft" && (
+          <RuneNumberSelect
+            numbers={freeNumbers}
+            value={fields.number}
+            onChange={(number) => update({ number })}
+          />
+        )}
         <TextField
           label="Painted on"
           type="date"

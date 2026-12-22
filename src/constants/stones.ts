@@ -13,6 +13,11 @@ export const STONE_LIMITS = {
 
 export const KARMIC_POWER_LIMITS = { min: 1, max: 1_000_000 };
 
+export const MAX_RUNE_NUMBER = 999_999_999;
+
+/** How many numbers beyond the highest one in use are offered when choosing a rune's number. */
+export const RUNE_NUMBER_LOOKAHEAD = 100;
+
 export const CURSE_LABEL = "Curse";
 
 export const STONE_PORTRAIT_SIZES = "(min-width: 48rem) 24rem, 80vw";
@@ -45,6 +50,7 @@ export const VISIBILITY_LABELS: Record<StoneVisibility, string> = {
 };
 
 export const PUBLISH_REQUIREMENT_LABELS: Record<PublishRequirement, string> = {
+  number: "a number",
   name: "a name",
   portrait: "a portrait",
   release_place: "a release chapter with a place"

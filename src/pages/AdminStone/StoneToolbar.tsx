@@ -34,7 +34,7 @@ type StoneToolbarProps = {
 
 /**
  * The editor's controls: the rune's state, Save, the visibility changes it may make now, and
- * deleting a draft. Save sends the changed fields and any portrait chosen but not yet sent; so
+ * deleting the rune. Save sends the changed fields and any portrait chosen but not yet sent; so
  * does publishing or reinstating, so those never wait for a separate save. What would stop one of
  * them is shown as the rune is edited, and pressing it then moves focus to that message.
  */
@@ -54,7 +54,7 @@ export const StoneToolbar = ({
   const [photoProblem, setPhotoProblem] = useState<string | null>(null);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const stonePath = `${ADMIN_STONES_PATH}/${stone.id}`;
-  const isNeverPublished = stone.visibility === "draft" && stone.number === null;
+  const isLive = stone.visibility !== "draft";
   const busy = saving || acting;
   const hasChanges = fieldsChanged || portrait.photo !== null;
   const fieldProblems = getStoneFieldProblems(fields);
@@ -166,12 +166,10 @@ export const StoneToolbar = ({
             {label}
           </Button>
         ))}
-        {isNeverPublished && (
-          <Button onClick={() => setConfirmingDelete(true)} disabled={busy}>
-            Delete this draft
-          </Button>
-        )}
-        {stone.number !== null && stone.visibility !== "draft" && (
+        <Button onClick={() => setConfirmingDelete(true)} disabled={busy}>
+          Delete this rune
+        </Button>
+        {stone.number !== null && isLive && (
           <Link className={targets.tapTarget} to={`/${stone.number}`}>
             View public page
           </Link>
@@ -194,9 +192,13 @@ export const StoneToolbar = ({
       {failure && <p role="alert">{failure}</p>}
       {confirmingDelete && (
         <ConfirmDialog
-          title="Delete this draft?"
-          message="The rune, its chapters and its photographs are deleted for good."
-          confirmLabel="Delete draft"
+          title="Delete this rune?"
+          message={`The rune, its chapters and its photographs are deleted for good${
+            isLive && stone.number !== null
+              ? `, its page at /${stone.number} stops working and the number can be chosen again`
+              : ""
+          }.`}
+          confirmLabel="Delete rune"
           busy={busy}
           onConfirm={remove}
           onCancel={() => setConfirmingDelete(false)}

@@ -12,6 +12,7 @@ import {
   CHAPTER_LIMITS,
   IMAGE_ALT_LIMIT,
   KARMIC_POWER_LIMITS,
+  MAX_RUNE_NUMBER,
   STONE_LIMITS
 } from "@/constants/stones";
 import { secondsFromDateOnly } from "@/utils/dates/dateOnly";
@@ -24,7 +25,12 @@ const blankToNull = (value: string) => (value === "" ? null : value);
 
 const optionalText = (max: number) => z.string().trim().max(max).transform(blankToNull);
 
+const runeNumberSchema = z.int().min(1).max(MAX_RUNE_NUMBER).nullable();
+
+export const newStoneSchema = z.object({ number: runeNumberSchema });
+
 export const stoneFieldsSchema = z.object({
+  number: runeNumberSchema,
   name: optionalText(STONE_LIMITS.name),
   tagline: optionalText(STONE_LIMITS.tagline),
   lore: z.string().trim().max(STONE_LIMITS.lore),

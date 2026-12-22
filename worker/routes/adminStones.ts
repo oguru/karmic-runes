@@ -4,20 +4,26 @@ import { VISIBILITY_TRANSITIONS } from "@/constants/stones";
 import { parseRuneNumber } from "@/utils/runes/parseRuneNumber";
 
 import { createChapter } from "../lib/adminEventQueries";
-import { chapterFieldsSchema, stoneFieldsSchema, visibilitySchema } from "../lib/adminInput";
+import {
+  chapterFieldsSchema,
+  newStoneSchema,
+  stoneFieldsSchema,
+  visibilitySchema
+} from "../lib/adminInput";
 import {
   createDraftStone,
   deleteStone,
   findMissingPublishRequirements,
   getAdminStone,
   getVisibility,
-  hasPublicNumber,
+  isNumberLive,
+  listFreeRuneNumbers,
   setVisibility,
   stoneExists,
   updateStone
 } from "../lib/adminQueries";
 import { type AdminEnv } from "../lib/adminSession";
-import { INVALID_REQUEST, NOT_FOUND } from "../lib/apiErrors";
+import { INVALID_REQUEST, NOT_FOUND, NUMBER_TAKEN } from "../lib/apiErrors";
 import { encodeEventCursor } from "../lib/eventCursor";
 import { eventsQuery, stonesQuery } from "../lib/pageQueries";
 import { toApiPage } from "../lib/paging";
@@ -37,8 +43,22 @@ adminStones.get("/", async (context) => {
   return context.json(toApiPage(page, String));
 });
 
+adminStones.get("/numbers", async (context) =>
+  context.json({ numbers: await listFreeRuneNumbers(context.env.DB) })
+);
+
 adminStones.post("/", async (context) => {
-  const id = await createDraftStone(context.env.DB);
+  const body = await parseJsonBody(context.req.raw, newStoneSchema);
+
+  if (!body.success) return context.json(INVALID_REQUEST, 400);
+
+  const { number } = body.data;
+
+  if (number !== null && (await isNumberLive(context.env.DB, number))) {
+    return context.json(NUMBER_TAKEN, 409);
+  }
+
+  const id = await createDraftStone(context.env.DB, number);
 
   return context.json({ id }, 201);
 });
@@ -53,11 +73,19 @@ adminStones.get("/:id", async (context) => {
 adminStones.put("/:id", async (context) => {
   const id = parseRuneNumber(context.req.param("id"));
 
-  if (id === null || !(await stoneExists(context.env.DB, id))) return context.json(NOT_FOUND, 404);
+  const current = id === null ? null : await getVisibility(context.env.DB, id);
+
+  if (id === null || current === null) return context.json(NOT_FOUND, 404);
 
   const fields = await parseJsonBody(context.req.raw, stoneFieldsSchema);
 
   if (!fields.success) return context.json(INVALID_REQUEST, 400);
+
+  const { number } = fields.data;
+
+  if (current === "draft" && number !== null && (await isNumberLive(context.env.DB, number))) {
+    return context.json(NUMBER_TAKEN, 409);
+  }
 
   await updateStone(context.env.DB, id, fields.data);
 
@@ -95,10 +123,6 @@ adminStones.delete("/:id", async (context) => {
   const current = id === null ? null : await getVisibility(context.env.DB, id);
 
   if (id === null || current === null) return context.json(NOT_FOUND, 404);
-  if (current !== "draft" || (await hasPublicNumber(context.env.DB, id))) {
-    return context.json({ error: "not_a_draft" }, 409);
-  }
-
   await deleteStone(context.env.DB, context.env.PHOTOS, id);
 
   return context.body(null, 204);

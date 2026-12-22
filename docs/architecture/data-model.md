@@ -20,11 +20,10 @@ D1 (SQLite) is the single authority for what exists and what is public. KV holds
 | Short random (`/k7f2`) | Unguessable | Not memorable or ordered, needs collision handling, secrecy is not needed | No |
 
 - `stones.id` is an internal key (`INTEGER PRIMARY KEY AUTOINCREMENT`) used by the admin screens and every foreign key. It is never public.
-- `stones.number` is the public number. It is `NULL` for a draft and is given the first time the stone is published (the highest number plus one, in the same statement as the visibility change), so numbers run one after another with no gaps. It is kept for good: unpublishing or archiving never removes it, and a stone that has a number can never be deleted, so a number is never reissued or left empty. Only a draft that was never published may be hard-deleted, and as it has no number nothing is lost.
+- `stones.number` is the public number, chosen by the admin from a dropdown (`GET /api/admin/stones/numbers`: every number from 1 to `RUNE_NUMBER_LOOKAHEAD` beyond the highest one chosen, except those a published or archived stone has). It is `NULL` until chosen, and publishing needs one. Only a published or archived stone holds its number: the unique index `stones_live_number` covers those two states, so drafts may share a number. When a stone is published, in the same batch as the visibility change, every other draft that had chosen its number loses that choice. A draft's number cannot be taken by a live stone when it is chosen (409 `number_taken`), and a live stone's number cannot be changed. Unpublishing leaves the number as a draft's choice, so it is free for anything else to publish. Any stone may be hard-deleted, which frees its number.
 - The public views key stones by that number: `public_stones.id` and the `stone_id` of `public_events` and `public_images` are `stones.number`. Public code only ever sees numbers, and the one public write path (a find) turns the number into the internal id first (`findPublicStoneByNumber`).
 - Canonical URL `/8`. `/008` and `/8/` redirect with 301; non-digits and more than 9 digits are 404.
 - Draft and never-issued numbers both return 404, so unreleased numbers cannot be probed.
-- To start at an existing number, insert the first stone with an explicit `number`; the next is the highest plus one.
 - Image ids are 128 random bits, base64url (22 characters), and appear in `/images/<id>`. They are unguessable but not secrets: D1 status, not secrecy, protects pending photos.
 - Addresses written on stones are forever: `PUBLIC_ORIGIN` is configuration, not code. Keep the domain on auto-renew.
 
@@ -33,7 +32,7 @@ D1 (SQLite) is the single authority for what exists and what is public. KV holds
 ```sql
 CREATE TABLE stones (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
-  number INTEGER CHECK (number IS NULL OR number > 0), -- added by migration 0003, with a unique index; set on first publishing
+  number INTEGER CHECK (number IS NULL OR number > 0), -- added by migration 0003; chosen by the admin, unique among published and archived stones (index from migration 0012)
   name TEXT CHECK (name IS NULL OR length(name) <= 60),
   tagline TEXT CHECK (tagline IS NULL OR length(tagline) <= 140),
   lore TEXT NOT NULL DEFAULT '' CHECK (length(lore) <= 4000),
@@ -194,12 +193,12 @@ The migration inserts the single `settings` row using the values in [abuse-and-m
 
 **A photograph's framing** is the `view_*` columns: quarter turns, zoom, and the centre of the visible part as fractions of the frame at zoom 1 (kept inside the photograph, so `x` stays between `0.5 / zoom` and `1 - 0.5 / zoom`). The admin changes it without touching the stored bytes (`PUT /api/admin/images/:id/view`), and the page applies it with CSS (`StonePhoto`), so a reframe is instant, free and reversible, and nothing is re-encoded. It can only show what was stored: zoom is capped where the visible part would be under 320 px of the stored photograph, and the share image (`og:image`) is the stored photograph as it was uploaded. A framed photograph is served from its large variant only, as `srcset` does not suit a zoomed one.
 
-Foreign keys have no `ON DELETE CASCADE` on purpose: deleting images means deleting KV values first, which only code can do. Code deletes reports, then images, then events, in that order.
+Foreign keys have no `ON DELETE CASCADE` on purpose: deleting images means deleting KV values first, which only code can do. Code deletes reports, then images, then events, then watchers, in that order.
 
 ## Stones
 
 - `visibility`: `draft` (admin only), `published` (listed, accepts finds), `archived` ("retired": page stays readable, unlisted, no new finds).
-- Allowed changes: draft to published, published to draft (unpublish) or archived, archived to published. Only a draft that was never published (no `number`) can be deleted, which removes its chapters and photographs too. Publishing needs a name, an approved portrait and an approved `released` chapter with a place; the API refuses it otherwise and lists what is missing.
+- Allowed changes: draft to published, published to draft (unpublish) or archived, archived to published. A stone of any visibility can be deleted, which removes its chapters, photographs and watchers too. Publishing needs a number, a name, an approved portrait and an approved `released` chapter with a place; the API refuses it otherwise and lists what is missing.
 - Everything else flavourful is a trait: `traits` is an ordered JSON array of `{ "label": "Alignment", "value": "Chaotic Good" }` (at most 8, label up to 24 characters, value up to 80 and optional, rendered as plain text). A trait with no value is shown as its label alone ("Telekinesis"). Blessing, power and alignment live here.
 - **Karmic power** is read, not stored: `stones.karmic_power` is the admin's starting value (1 to 1,000,000, default 1), and the power shown is that value multiplied by the number of approved chapters (a starting value of 10 gives 10, 20, 30 and so on), with the release counting as the first, so a rune shows its starting value until it has a second chapter. It is computed once in `worker/lib/karmicPower.ts`.
 - **Cursed stones need no schema.** A curse and how to lift it are two traits plus a line of lore. If the idea sticks and needs filtering or a dedicated panel, promote it to columns by migration then.

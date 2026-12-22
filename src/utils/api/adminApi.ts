@@ -7,7 +7,7 @@ const FALLBACK_FAILURE = "That did not work. Please try again.";
 const FAILURE_MESSAGES: Record<string, string> = {
   not_ready: "This rune is not ready to be published yet.",
   invalid_transition: "That change is not allowed for this rune.",
-  not_a_draft: "Only a draft that has never been published can be deleted.",
+  number_taken: "A published rune already has that number. Choose another.",
   invalid_request: "Check the fields and try again.",
   not_found: "That no longer exists. Reload the page.",
   mail_not_configured: "Sending is not set up yet: the Resend key is missing.",

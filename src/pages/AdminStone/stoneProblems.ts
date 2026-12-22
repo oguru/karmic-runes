@@ -32,16 +32,18 @@ export const getStoneFieldProblems = ({ startingKarmicPower, traits }: AdminSton
 };
 
 /**
- * What publishing still needs. The name is judged as typed and the portrait counts once one is
- * chosen, as both are saved with the publish; the release chapter is only what the server has.
+ * What publishing still needs. The number and name are judged as set and the portrait counts once
+ * one is chosen, as all three are saved with the publish; the release chapter is only what the
+ * server has.
  */
 export const getMissingPublishRequirements = (
   { missingForPublishing }: AdminStone,
-  { name }: AdminStoneFields,
+  { number, name }: AdminStoneFields,
   hasChosenPortrait: boolean
 ) => {
   const missing: PublishRequirement[] = [];
 
+  if (number === null) missing.push("number");
   if (name.trim() === "") missing.push("name");
   if (missingForPublishing.includes("portrait") && !hasChosenPortrait) missing.push("portrait");
   if (missingForPublishing.includes("release_place")) missing.push("release_place");

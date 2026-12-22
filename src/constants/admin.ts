@@ -6,6 +6,7 @@ export const ADMIN_MAIL_PAGE_PATH = "/admin/mail";
 export const ADMIN_NEW_MAIL_PAGE_PATH = "/admin/mail/new";
 
 export const ADMIN_STONES_PATH = "/api/admin/stones";
+export const ADMIN_FREE_NUMBERS_PATH = "/api/admin/stones/numbers";
 export const ADMIN_EVENTS_PATH = "/api/admin/events";
 export const ADMIN_IMAGES_PATH = "/api/admin/images";
 export const ADMIN_QUEUE_PATH = "/api/admin/queue";
