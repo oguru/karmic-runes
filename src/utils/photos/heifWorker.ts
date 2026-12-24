@@ -12,10 +12,10 @@ const RGBA_CHANNELS = 4;
  * page, and because decoding takes seconds. The caller ends the worker, which frees the decoder's
  * memory.
  */
-const decode = async (file: Blob): Promise<HeifDecodeResponse> => {
+const decode = async (bytes: Uint8Array<ArrayBuffer>): Promise<HeifDecodeResponse> => {
   const wasmBinary = new Uint8Array(await (await fetch(heifWasmUrl)).arrayBuffer());
   const { HeifDecoder } = createLibheif({ wasmBinary });
-  const [image] = new HeifDecoder().decode(new Uint8Array(await file.arrayBuffer()));
+  const [image] = new HeifDecoder().decode(bytes);
 
   if (!image) return { type: "unreadable" };
 
@@ -32,8 +32,10 @@ const decode = async (file: Blob): Promise<HeifDecodeResponse> => {
   return pixels ? { type: "decoded", width, height, pixels } : { type: "unreadable" };
 };
 
-self.onmessage = async ({ data }: MessageEvent<Blob>) => {
-  const response = await decode(data).catch((): HeifDecodeResponse => ({ type: "unreadable" }));
+self.onmessage = async ({ data }: MessageEvent<ArrayBuffer>) => {
+  const response = await decode(new Uint8Array(data)).catch(
+    (): HeifDecodeResponse => ({ type: "unreadable" })
+  );
 
   self.postMessage(response, {
     transfer: response.type === "decoded" ? [response.pixels.buffer] : []
