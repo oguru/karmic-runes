@@ -11,6 +11,7 @@ import { PhotoChooser } from "@/components/molecules/PhotoPicker/PhotoChooser";
 import { PhotoCropper } from "@/components/molecules/PhotoPicker/PhotoCropper";
 import { TurnstileWidget } from "@/components/molecules/TurnstileWidget/TurnstileWidget";
 import { FIND_LIMITS } from "@/constants/finds";
+import { PRIVACY_PHOTOGRAPHS_SECTION_ID } from "@/constants/privacy";
 import { HOW_THE_RUNES_WORK_SECTION_ID } from "@/constants/site";
 import { useChosenPhoto } from "@/hooks/useChosenPhoto";
 import { type FindFields } from "@/models/finds/FindFields";
@@ -38,9 +39,12 @@ export const FindForm = ({ stone }: FindFormProps) => {
   const [triedWithoutPhoto, setTriedWithoutPhoto] = useState(false);
   const summaryRef = useRef<HTMLParagraphElement>(null);
   const summaryId = useId();
+  const photoHintId = useId();
   const [portrait] = stone.portraits;
   const photoMissing = triedWithoutPhoto && !photo;
   const summary = photoMissing ? MISSING_PHOTO : (photoFailure ?? failure);
+  const photoDescribedBy =
+    [photoHintId, photoMissing && summaryId].filter(Boolean).join(" ") || undefined;
 
   useEffect(() => {
     if (summary) summaryRef.current?.focus();
@@ -107,13 +111,19 @@ export const FindForm = ({ stone }: FindFormProps) => {
       <div
         role="group"
         aria-labelledby="photo-heading"
-        aria-describedby={photoMissing ? summaryId : undefined}
+        aria-describedby={photoDescribedBy}
         className={styles.photo}
       >
         <h2 id="photo-heading">
           <Glyph name="camera" />
-          Your photograph
+          Photograph of the rune
         </h2>
+        <p id={photoHintId} className={styles.photoHint}>
+          Once your find is approved, the photograph is public on this rune&rsquo;s page. Show the
+          rune where you found it if you can, and avoid number plates, house numbers, faces unless
+          everyone in the shot is happy to appear, and other identifying details.{" "}
+          <PrivacyLink section={PRIVACY_PHOTOGRAPHS_SECTION_ID} />
+        </p>
         {photo ? (
           <PhotoCropper
             photo={photo}

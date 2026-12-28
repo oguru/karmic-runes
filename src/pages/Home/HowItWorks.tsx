@@ -11,7 +11,7 @@ import { FindArt, LeaveArt, ScanArt } from "./StepArt";
 type Step = { text: string; art: ReactNode };
 
 const STEPS: Step[] = [
-  { text: "Find a rune hidden somewhere near you.", art: <FindArt /> },
+  { text: "Find a rune hidden somewhere near you and gain its blessing.", art: <FindArt /> },
   {
     text: "Visit its web address to read its story and share where you found it.",
     art: <ScanArt />

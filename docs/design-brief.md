@@ -75,7 +75,7 @@ States: unknown or draft shows NotFound; archived shows a "This rune has retired
 
 One column, large targets, usable one-handed:
 
-1. Photograph: **Take a photo** and **Choose a photo**, then a crop frame (drag to reposition, pinch or slider to zoom) that is the preview, with "Choose another" and no confirm step (the crop is applied when the find is sent), and a progress bar while sending.
+1. Photograph of the rune: heading and a short hint that approved photographs are public, to show the rune if possible, and to avoid faces unless everyone pictured is happy to appear, number plates, house numbers and similar details, with a **Privacy policy** link to the Photographs section. **Take a photo** and **Choose a photo**, then a crop frame (drag to reposition, pinch or slider to zoom) that is the preview, with "Choose another" and no confirm step (the crop is applied when the find is sent), and a progress bar while sending.
 2. Where did you find it? Required, with the hint "A town or landmark is plenty. No need for an exact spot."
 3. Anything to say? Optional, 500 characters with a counter.
 4. Email me if someone else finds it. Optional, with an envelope glyph and the hint that the address is used once the find is approved, every email has an unsubscribe link, and it is never shown on the site, ending with a "Privacy policy" link.

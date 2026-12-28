@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
 
 import { Button } from "@/components/atoms/Button/Button";
-import { PRIVACY_LAST_UPDATED } from "@/constants/privacy";
+import { PRIVACY_LAST_UPDATED, PRIVACY_PHOTOGRAPHS_SECTION_ID } from "@/constants/privacy";
 import {
   MAIL_RETENTION_DAYS,
   NETWORK_KEY_RETENTION_DAYS,
@@ -129,8 +129,8 @@ export const Privacy = () => {
           </div>
         ))}
       </section>
-      <section aria-labelledby="photographs-heading">
-        <h2 id="photographs-heading">Photographs</h2>
+      <section aria-labelledby={PRIVACY_PHOTOGRAPHS_SECTION_ID}>
+        <h2 id={PRIVACY_PHOTOGRAPHS_SECTION_ID}>Photographs</h2>
         <p>
           Your original photograph and its file name are never kept. Your browser shrinks and
           re-saves the picture before it is sent, and the site keeps only resized copies under
