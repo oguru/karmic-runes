@@ -8,9 +8,10 @@ const UNREADABLE_MESSAGE = "That HEIC photograph could not be read. Try another 
 const TOO_LARGE_MESSAGE =
   "That photograph has too many pixels to prepare here. Choose a smaller one, or take it at a lower resolution.";
 
-const runHeifWorker = (file: Blob) =>
+const runHeifWorker = (bytes: Uint8Array<ArrayBuffer>) =>
   new Promise<HeifDecodeResponse>((resolve, reject) => {
     const worker = new Worker(new URL("./heifWorker.ts", import.meta.url), { type: "module" });
+    const buffer = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength);
 
     worker.onmessage = ({ data }: MessageEvent<HeifDecodeResponse>) => {
       worker.terminate();
@@ -20,7 +21,7 @@ const runHeifWorker = (file: Blob) =>
       worker.terminate();
       reject(new PhotoProblemError(PHOTO_PREPARE_FAILURE));
     };
-    worker.postMessage(file);
+    worker.postMessage(buffer, { transfer: [buffer] });
   });
 
 /**
@@ -28,8 +29,8 @@ const runHeifWorker = (file: Blob) =>
  * cannot read HEIC themselves (everything but Safari). The decoder is only fetched when it is
  * needed. The caller closes the result, like any other decoded photograph.
  */
-export const decodeHeif = async (file: Blob): Promise<DecodedPhoto> => {
-  const response = await runHeifWorker(file);
+export const decodeHeif = async (bytes: Uint8Array<ArrayBuffer>): Promise<DecodedPhoto> => {
+  const response = await runHeifWorker(bytes);
 
   if (response.type === "unreadable") throw new PhotoProblemError(UNREADABLE_MESSAGE);
   if (response.type === "too_large") throw new PhotoProblemError(TOO_LARGE_MESSAGE);
